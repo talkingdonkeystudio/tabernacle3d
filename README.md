@@ -1,3 +1,5 @@
+Live Demo: https://talkingdonkeystudio.com/tabernacle/
+
 # Tabernacle of Moses — 3D Reconstruction
 
 An explorable, biblically grounded 3D reconstruction of the Tabernacle of
