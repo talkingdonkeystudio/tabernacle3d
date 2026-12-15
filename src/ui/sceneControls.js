@@ -16,9 +16,11 @@
 // OPTIONAL and hidden by default (D-6), the altar fire cites Lev 6:12–13
 // (in docs/source-verses/ since the 2026-12-14 sweep).
 //
-// Placement: top-centre, collapsible <details> — clear of the HUD
-// (top-left), walk button (top-right), object list (bottom-right), tour
-// card (bottom-centre) and fp-help (bottom-left, walk mode only).
+// Placement: top-right, collapsible <details>, stacked directly below the
+// walk button (top:12px, ~34px tall) — clear of the HUD (top-left), object
+// list + info panel (bottom-right; the info panel opens NEXT TO the list),
+// tour card (bottom-centre, or top-left below the HUD while the camera is
+// inside the tent) and fp-help (bottom-left, walk mode only).
 // ============================================================================
 
 // Layer keys exactly as SceneManager.setCoveringLayerVisible expects them,
@@ -35,12 +37,14 @@ export function createSceneControls(sceneManager, { onStartTour } = {}) {
   const root = document.createElement('div');
   root.id = 'scene-controls';
   root.style.cssText = [
-    'position:fixed', 'top:12px', 'left:50%', 'transform:translateX(-50%)',
+    // Top-right corner, below the walk button (same slot convention as the
+    // info panel: top:56px right:12px).
+    'position:fixed', 'top:56px', 'right:12px',
     'z-index:11',
     'font:12px/1.5 system-ui, sans-serif', 'color:#e8e2d4',
     'background:rgba(11,14,20,0.85)',
     'border:1px solid rgba(232,226,212,0.25)', 'border-radius:8px',
-    'padding:8px 12px', 'max-width:420px',
+    'padding:8px 12px', 'max-width:min(420px, calc(100vw - 24px))',
   ].join(';');
 
   const details = document.createElement('details');
@@ -159,7 +163,7 @@ export function createSceneControls(sceneManager, { onStartTour } = {}) {
 
   const overlayCb = addCheckbox(
     "Manna urn + Aaron's rod",
-    '(per Hebrews 9:4 — OPTIONAL overlay, D-6; tablets only by default)',
+    '(per Hebrews 9:4 — OPTIONAL overlay, D-6; ark turns see-through)',
     false, // HIDDEN by default (D-6)
     (checked) => sceneManager.setArkContentsOverlayVisible(checked)
   );

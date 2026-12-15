@@ -18,8 +18,12 @@
 //     as a Box3Helper named 'tourHighlight' (cool blue, distinct from the
 //     info panel's gold 'infoPanelHighlight'; raycast stubbed). Removed on
 //     exit (scene children back to baseline).
-//   - Card UI: bottom-centre, step counter, title, concise narration, refs,
-//     Prev / Pause-Resume / Next / Exit buttons. Auto-advance dwell of
+//   - Card UI: ADAPTIVE placement — bottom-centre for exterior viewpoints,
+//     top-left below the navigation HUD while the CAMERA is inside the
+//     tabernacle (the interior stops' view of the Most Holy Place
+//     furnishings must stay clear; scene choice). Step counter, title,
+//     concise narration, refs, Prev / Pause-Resume / Next / Exit buttons.
+//     Auto-advance dwell of
 //     TOUR_DWELL_MS per stop (SCENE CHOICE — the spec says nothing about
 //     timing); pause freezes the dwell timer; the last stop does not wrap
 //     (auto-advance pauses there instead).
@@ -36,6 +40,7 @@
 import * as THREE from 'three';
 import { TOUR_STOPS } from '../data/tourContent.js';
 import { getObjectById } from '../data/objectData.js';
+import { TENT_ANCHORS } from '../config/layout.js';
 
 const TOUR_TRANSITION_S = 1.6; // SCENE CHOICE — spec silent on timing
 const TOUR_DWELL_MS = 12000; // SCENE CHOICE — auto-advance dwell per stop
@@ -63,8 +68,11 @@ export function createTour(sceneManager) {
   card.id = 'tour-card';
   card.setAttribute('role', 'region');
   card.setAttribute('aria-label', 'Guided tour');
+  // Geometry (top/left/bottom/transform) is owned by positionCard() below —
+  // placement is ADAPTIVE: bottom-centre outside the tent, top-left below
+  // the navigation HUD inside it.
   card.style.cssText = [
-    'position:fixed', 'bottom:12px', 'left:50%', 'transform:translateX(-50%)',
+    'position:fixed',
     'z-index:12', 'display:none',
     'width:min(560px, calc(100vw - 24px))',
     'font:13px/1.5 system-ui, sans-serif', 'color:#e8e2d4',
@@ -116,6 +124,42 @@ export function createTour(sceneManager) {
   card.appendChild(refsEl);
   card.appendChild(buttonsEl);
   document.body.appendChild(card);
+
+  // ------------------------------------------------- adaptive placement
+  // "Inside the tabernacle" = camera within the tent footprint (between the
+  // west and east faces, north and south faces — TENT_ANCHORS, layout.js).
+  // The bottom-centre card blocked the interior stops' view, so while the
+  // CAMERA is inside the card moves to the top-left, directly below the
+  // navigation HUD (top:12px; ~80px tall → bottom edge ~92px; 100px leaves
+  // a small gap). Exterior viewpoints keep the original bottom-centre slot.
+  // Placement follows the LIVE camera position (update() runs it every
+  // tick, including mid-flight); the DOM is written only on change.
+  function isInsideTabernacle(pos) {
+    return (
+      pos.x >= TENT_ANCHORS.westFaceX && pos.x <= TENT_ANCHORS.eastFaceX &&
+      pos.z >= TENT_ANCHORS.northFaceZ && pos.z <= TENT_ANCHORS.southFaceZ
+    );
+  }
+
+  let cardPlacement = null; // 'top' | 'bottom' — last applied
+
+  function positionCard() {
+    const inside = isInsideTabernacle(sceneManager.camera.position);
+    const placement = inside ? 'top' : 'bottom';
+    if (placement === cardPlacement) return;
+    cardPlacement = placement;
+    if (inside) {
+      card.style.top = '100px';
+      card.style.left = '12px';
+      card.style.bottom = 'auto';
+      card.style.transform = 'none';
+    } else {
+      card.style.top = 'auto';
+      card.style.bottom = '12px';
+      card.style.left = '50%';
+      card.style.transform = 'translateX(-50%)';
+    }
+  }
 
   // --------------------------------------------------------------- highlight
   function clearHighlight() {
@@ -214,6 +258,7 @@ export function createTour(sceneManager) {
     active = true;
     paused = false;
     card.style.display = 'block';
+    positionCard(); // correct slot from the first visible frame
     goToStop(0);
     return true;
   }
@@ -284,6 +329,7 @@ export function createTour(sceneManager) {
    */
   function update(dt) {
     if (!active && !transition) return false;
+    positionCard(); // adaptive slot follows the live camera position
     if (transition) {
       transition.t += dt;
       const k = easeInOutCubic(Math.min(1, transition.t / TOUR_TRANSITION_S));
@@ -346,6 +392,8 @@ export function createTour(sceneManager) {
     isActive: () => active,
     isPaused: () => paused,
     stopIndex: () => stopIndex,
+    /** 'top' | 'bottom' — current adaptive card slot (self-check). */
+    getCardPlacement: () => cardPlacement,
     stopCount: TOUR_STOPS.length,
     transitionActive: () => transition !== null,
     /** Current camera pose as arrays (self-check assertions). */

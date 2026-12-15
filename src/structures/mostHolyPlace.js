@@ -52,7 +52,10 @@ import {
  * Build the Most Holy Place furnishings group (ark + mercy seat + cherubim
  * + poles/rings + contents).
  * @param {Object<string, THREE.Material>} materials — from createMaterials()
- * @returns {{ group: THREE.Group, diagnostics: Object }}
+ * @returns {{ group: THREE.Group, diagnostics: Object,
+ *   setContentsSeeThrough: (on: boolean) => void }} — see-through view
+ *   helper (D-6): turns the ark body + mercy seat semi-transparent so the
+ *   contents become visible while the Heb 9:4 overlay is enabled.
  */
 export function buildMostHolyPlace(materials) {
   const group = new THREE.Group();
@@ -147,19 +150,19 @@ export function buildMostHolyPlace(materials) {
       id: 'tabletsOfTheCovenant',
       refs: ['Ex 25:16', 'Ex 31:18', '1 Kgs 8:9'],
       certainty: 'explicit',
-      note: '"You shall put into the ark the testimony that I shall give you" (25:16 — explicit: the two tablets of stone, 31:18). At the dedication "nothing was found in the ark except the two tablets of stone" (1 Kgs 8:9 — explicit). Tablet size/shape NOT stated — inferred (two upright slabs). Stone material is builder-local (the catalog has no stone key). Contents sit INSIDE the sealed ark — not visible from outside; the group exists for the T11 metadata/UI.',
+      note: '"You shall put into the ark the testimony that I shall give you" (25:16 — explicit: the two tablets of stone, 31:18). At the dedication "nothing was found in the ark except the two tablets of stone" (1 Kgs 8:9 — explicit). Tablet size/shape NOT stated — inferred (two upright slabs). Stone material is builder-local (the catalog has no stone key). Contents sit INSIDE the sealed ark — hidden by the opaque gold shell by default; the D-6 see-through view (ark body + mercy seat semi-transparent while the contents overlay is enabled) reveals them in the scene.',
     },
     mannaUrn: {
       id: 'mannaUrn',
       refs: ['Heb 9:4', 'Ex 16:32', 'Ex 16:33', 'Ex 16:34'],
       certainty: 'explicit',
-      note: 'A "golden urn holding the manna" is listed among what was IN the ark (Heb 9:4 — explicit, first-century description). Exodus: an omer of manna in a jar "before the testimony... to be kept" (16:33–34 — explicit). D-6: presented as an OPTIONAL OVERLAY labeled "per Hebrews 9:4", hidden by default; shape/size inferred.',
+      note: 'A "golden urn holding the manna" is listed among what was IN the ark (Heb 9:4 — explicit, first-century description). Exodus: an omer of manna in a jar "before the testimony... to be kept" (16:33–34 — explicit). D-6: presented as an OPTIONAL OVERLAY labeled "per Hebrews 9:4", hidden by default; enabling it turns the ark see-through so the contents are visible; shape/size inferred.',
     },
     aaronsRod: {
       id: 'aaronsRod',
       refs: ['Num 17:10', 'Num 17:8', 'Heb 9:4'],
       certainty: 'explicit',
-      note: '"Put back the staff of Aaron before the testimony, to be kept as a sign" (Num 17:10 — explicit; the staff that budded, 17:8). Listed among the ark\'s contents in Heb 9:4 — explicit. D-6: presented as an OPTIONAL OVERLAY labeled "per Hebrews 9:4", hidden by default; the budding is historical narrative, not depicted. Size inferred.',
+      note: '"Put back the staff of Aaron before the testimony, to be kept as a sign" (Num 17:10 — explicit; the staff that budded, 17:8). Listed among the ark\'s contents in Heb 9:4 — explicit. D-6: presented as an OPTIONAL OVERLAY labeled "per Hebrews 9:4", hidden by default; enabling it turns the ark see-through so the contents are visible; the budding is historical narrative, not depicted. Size inferred.',
     },
   };
 
@@ -201,9 +204,18 @@ export function buildMostHolyPlace(materials) {
   // Body: the visible surface is the gold overlay (25:11 "inside and out");
   // the acacia core is interior (rendering convention, cf. the showbread
   // table). Dimensions explicit (25:10).
+  //
+  // D-6 SEE-THROUGH VIEW: bodyMat/seatMat are PRIVATE CLONES of the shared
+  // catalog materials (goldOverlay/goldSolid are also used by the poles,
+  // molding, rings, cherubim, lampstand...), so the semi-transparent state
+  // used while the contents overlay is shown cannot leak onto other gold
+  // objects. With the overlay off they are visually identical to the
+  // catalog materials.
+  const bodyMat = materials.goldOverlay.clone();
+  const seatMat = materials.goldSolid.clone();
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(A.lengthM, A.heightM, A.widthM),
-    materials.goldOverlay,
+    bodyMat,
   );
   body.position.set(cx, A.heightM / 2, cz);
   body.castShadow = true;
@@ -292,7 +304,7 @@ export function buildMostHolyPlace(materials) {
   const seatTopY = A.heightM + seatThickness;
   const mercySeat = new THREE.Mesh(
     new THREE.BoxGeometry(A.mercySeat.lengthM, seatThickness, A.mercySeat.widthM),
-    materials.goldSolid,
+    seatMat, // private clone — see the see-through view note at the body
   );
   mercySeat.position.set(cx, A.heightM + seatThickness / 2, cz);
   mercySeat.castShadow = true;
@@ -385,8 +397,9 @@ export function buildMostHolyPlace(materials) {
   // ==================================================================
   // CONTENTS — tablets by default (25:16; 1 Kgs 8:9); manna urn + Aaron's
   // rod as a Hebrews 9:4 overlay, HIDDEN by default (D-6). All sizes
-  // INFERRED. The contents sit inside the sealed ark — physically not
-  // visible from outside; the groups exist for the T11 metadata/UI.
+  // INFERRED. The contents sit inside the sealed ark — hidden behind the
+  // opaque gold shell; enabling the overlay turns the body + mercy seat
+  // semi-transparent (the see-through view) so they become visible.
   // ==================================================================
   // Two stone tablets, upright slabs side by side (25:16; 31:18; 1 Kgs
   // 8:9 — explicit existence; size/shape inferred). Builder-local stone
@@ -438,6 +451,19 @@ export function buildMostHolyPlace(materials) {
   overlayGroup.visible = false;
   diagnostics.contents.overlayDefaultVisible = overlayGroup.visible;
   diagnostics.contents.overlayVisible = overlayGroup.visible;
+
+  // D-6 SEE-THROUGH VIEW: while the overlay is enabled, SceneManager calls
+  // this to turn the ark body + mercy seat semi-transparent so the contents
+  // inside (tablets, urn, rod) are actually visible. SCENE CHOICE: the
+  // transparency is a visualization aid — the sealed ark is opaque by
+  // default; no biblical claim changes.
+  const setContentsSeeThrough = (on) => {
+    for (const mat of [bodyMat, seatMat]) {
+      mat.transparent = on;
+      mat.opacity = on ? 0.3 : 1;
+      mat.needsUpdate = true;
+    }
+  };
 
   // ------------------------------------------------------------------
   // Wing overshadow check (25:20; 37:9 — explicit): every wing tip must
@@ -508,5 +534,5 @@ export function buildMostHolyPlace(materials) {
       (A.contents.mannaUrn !== 'optional-overlay' &&
         A.contents.aaronsRod !== 'optional-overlay');
 
-  return { group, diagnostics };
+  return { group, diagnostics, setContentsSeeThrough };
 }

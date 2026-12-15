@@ -127,7 +127,7 @@ export const OBJECTS = [
     name: 'The Bronze Altar of Burnt Offering',
     partIds: ['burntAltarBoard', 'altarLedge', 'altarHorn', 'altarGrating', 'altarRing', 'altarPole', 'altarUtensil', 'altarFire'],
     dims: `${cubits(5)} × ${cubits(5)} square × ${cubits(3)} high (Ex 27:1–2; 38:1–2 — explicit). Board thickness 0.25 c, ledge band, and ~0.5-cubit horns INFERRED (U-10; text silent). Placement: centered on the court axis, ~5 cubits east of the door plane — inferred (U-5).`,
-    materials: 'Shittim (acacia) wood overlaid with bronze (Ex 27:1; 38:1 — explicit); grating of bronze (27:4; 38:4 — explicit); rings bronze (27:4 — explicit); poles acacia overlaid with bronze (27:6 — explicit); utensils ALL bronze (27:3; 38:3 — explicit). The fire is a scene representation (inferred).',
+    materials: 'Shittim (acacia) wood overlaid with bronze (Ex 27:1; 38:1 — explicit); grating of bronze (27:4; 38:4 — explicit); rings bronze (27:4 — explicit); poles acacia overlaid with bronze (27:6 — explicit); utensils ALL bronze (27:3; 38:3 — explicit). The fire is an animated scene representation (inferred).',
     function: 'The altar of burnt offering — place of sacrifice on the court axis. Fire kindled on it and kept burning continuously (Lev 6:12–13 — explicit); carried on poles through the rings when Israel traveled (Num 4:8 — explicit).',
     refs: [
       'Ex 27:1', 'Ex 27:2', 'Ex 27:3', 'Ex 27:4', 'Ex 27:5', 'Ex 27:6',
@@ -140,7 +140,7 @@ export const OBJECTS = [
         key: 'theFire',
         title: 'The perpetual fire (and a source-traceability debt)',
         body: [
-          'Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV — Lev 6 now in docs/source-verses/, fetched 2026-12-14). The flame geometry, colors, and light are a scene representation (inferred), toggleable for inspection.',
+          'Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV — Lev 6 now in docs/source-verses/, fetched 2026-12-14). The flame is an animated scene representation (inferred): shader-driven flame tongues swaying over a bed of glowing coals, with rising sparks and flickering light — toggleable for inspection.',
         ],
       },
       {
@@ -154,7 +154,7 @@ export const OBJECTS = [
           'altarRing [explicit] · refs: Ex 27:4; Ex 27:7 — Four bronze rings at the net\'s four corners (27:4 — explicit). Exact offsets are not stated: rings modeled on the pole lines at the corners so the poles pass through them (27:7); offsets inferred.',
           'altarPole [explicit] · refs: Ex 27:6; Ex 27:7; Num 4:8 — Poles of acacia wood overlaid with bronze (27:6 — explicit), put through the rings so the poles are on the two sides when carried (27:7 — explicit; Num 4:8 confirms carrying). Pole LENGTH and the count of 2 (one pair per side) are inferred.',
           'altarUtensil [explicit] · refs: Ex 27:3; Ex 38:3; Num 4:14 — Pots for ashes, shovels, basins, forks, and fire pans — "all its utensils of bronze" (27:3; 38:3 — explicit; Num 4:14 lists the same set). NO counts or positions are given — the scene counts (2 of each) and placement are inferred.',
-          'altarFire [explicit] · refs: Lev 6:12–13; Ex 27:3 — Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV — Lev 6 now in docs/source-verses/, fetched 2026-12-14). The flame geometry, colors, and light are a scene representation (inferred), toggleable for inspection.',
+          'altarFire [explicit] · refs: Lev 6:12–13; Ex 27:3 — Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV — Lev 6 now in docs/source-verses/, fetched 2026-12-14). The flame is an animated scene representation (inferred): shader-driven flame tongues swaying over a bed of glowing coals, with rising sparks and flickering light — toggleable for inspection.',
         ],
       },
     ],
@@ -597,7 +597,7 @@ export const OBJECTS = [
         key: 'parts',
         title: 'Per-part note — verbatim from mostHolyPlace.js metadata',
         body: [
-          'tabletsOfTheCovenant [explicit] · refs: Ex 25:16; Ex 31:18; 1 Kgs 8:9 — "You shall put into the ark the testimony that I shall give you" (25:16 — explicit: the two tablets of stone, 31:18). At the dedication "nothing was found in the ark except the two tablets of stone" (1 Kgs 8:9 — explicit). Tablet size/shape NOT stated — inferred (two upright slabs). Stone material is builder-local (the catalog has no stone key). Contents sit INSIDE the sealed ark — not visible from outside; the group exists for the T11 metadata/UI.',
+          'tabletsOfTheCovenant [explicit] · refs: Ex 25:16; Ex 31:18; 1 Kgs 8:9 — "You shall put into the ark the testimony that I shall give you" (25:16 — explicit: the two tablets of stone, 31:18). At the dedication "nothing was found in the ark except the two tablets of stone" (1 Kgs 8:9 — explicit). Tablet size/shape NOT stated — inferred (two upright slabs). Stone material is builder-local (the catalog has no stone key). Contents sit INSIDE the sealed ark — hidden by the opaque gold shell by default; the D-6 see-through view (ark body + mercy seat semi-transparent while the contents overlay is enabled) reveals them in the scene.',
         ],
       },
     ],
@@ -616,7 +616,7 @@ export const OBJECTS = [
         key: 'parts',
         title: 'Per-part note — verbatim from mostHolyPlace.js metadata',
         body: [
-          'mannaUrn [explicit] · refs: Heb 9:4; Ex 16:32; Ex 16:33; Ex 16:34 — A "golden urn holding the manna" is listed among what was IN the ark (Heb 9:4 — explicit, first-century description). Exodus: an omer of manna in a jar "before the testimony... to be kept" (16:33–34 — explicit). D-6: presented as an OPTIONAL OVERLAY labeled "per Hebrews 9:4", hidden by default; shape/size inferred.',
+          'mannaUrn [explicit] · refs: Heb 9:4; Ex 16:32; Ex 16:33; Ex 16:34 — A "golden urn holding the manna" is listed among what was IN the ark (Heb 9:4 — explicit, first-century description). Exodus: an omer of manna in a jar "before the testimony... to be kept" (16:33–34 — explicit). D-6: presented as an OPTIONAL OVERLAY labeled "per Hebrews 9:4", hidden by default; enabling it turns the ark see-through so the contents are visible; shape/size inferred.',
         ],
       },
     ],
@@ -635,7 +635,7 @@ export const OBJECTS = [
         key: 'parts',
         title: 'Per-part note — verbatim from mostHolyPlace.js metadata',
         body: [
-          'aaronsRod [explicit] · refs: Num 17:10; Num 17:8; Heb 9:4 — "Put back the staff of Aaron before the testimony, to be kept as a sign" (Num 17:10 — explicit; the staff that budded, 17:8). Listed among the ark\'s contents in Heb 9:4 — explicit. D-6: presented as an OPTIONAL OVERLAY labeled "per Hebrews 9:4", hidden by default; the budding is historical narrative, not depicted. Size inferred.',
+          'aaronsRod [explicit] · refs: Num 17:10; Num 17:8; Heb 9:4 — "Put back the staff of Aaron before the testimony, to be kept as a sign" (Num 17:10 — explicit; the staff that budded, 17:8). Listed among the ark\'s contents in Heb 9:4 — explicit. D-6: presented as an OPTIONAL OVERLAY labeled "per Hebrews 9:4", hidden by default; enabling it turns the ark see-through so the contents are visible; the budding is historical narrative, not depicted. Size inferred.',
         ],
       },
     ],

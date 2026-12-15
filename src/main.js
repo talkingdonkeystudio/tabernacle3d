@@ -84,27 +84,12 @@ hud.style.cssText = [
   'border-radius:8px', 'padding:10px 14px', 'max-width:340px',
   'pointer-events:none',
 ].join(';');
+// Navigation keys only — the walk-mode movement keys (WASD/arrows, Shift)
+// live in fp-help, which appears when walk mode is active.
 hud.innerHTML = `
-  <strong>Tabernacle of Moses — 3D (T12: tour + panels + walk)</strong><br/>
-  Drag: orbit &nbsp;·&nbsp; Wheel: zoom &nbsp;·&nbsp; Right-drag: pan &nbsp;·&nbsp;
+  Drag: orbit &nbsp;·&nbsp; Wheel: zoom &nbsp;·&nbsp; Right-drag: pan<br/>
   V: walk mode &nbsp;·&nbsp; F: exit walk mode<br/>
-  Click an object: information panel &nbsp;·&nbsp; Objects list: bottom-right
-  &nbsp;·&nbsp; Esc: close panel / exit tour<br/>
-  Guided tour + scene toggles: top-centre &nbsp;·&nbsp; Tour card:
-  bottom-centre (Prev / Pause / Next / Exit)<br/>
-  ${ORIENTATION.note}<br/>
-  <span style="opacity:0.75">Court (60 posts + gate screen), tent frame
-  (48 boards, 96 sockets), five-layer coverings, the bronze altar with
-  perpetual fire + laver, the Holy Place furniture (showbread table,
-  seven-lamp lampstand, golden altar of incense), the Most Holy
-  furnishings (ark, mercy seat, cherubim, poles; manna-urn/Aaron's-rod
-  overlay hidden per D-6), the veil (4 gold-overlaid pillars, gold hooks,
-  silver bases) and the tent-door screen (5 pillars, bronze bases) are
-  built; first-person navigation (T10), info panels (T11) and the 14-stop
-  guided tour (T12) are live. Scene controls (top-centre): cutaway,
-  covering-layer peel, altar fire, lampstand flames, incense smoke, and
-  the optional Heb 9:4 ark-contents overlay. Dimensions per Exodus
-  25–40; inferred placements are labeled in the docs.</span>
+  Esc: close panel / exit tour
 `;
 container.appendChild(hud);
 
@@ -885,6 +870,8 @@ function runSelfCheck() {
         highlightPresent: tourHl(),
         sceneChildren: sceneManager.scene.children.length,
         counterOk: t.card.textContent.includes('stop 1 of 14'),
+        // Stop 1 is far outside the court → bottom-centre slot.
+        cardAtBottom: t.getCardPlacement() === 'bottom',
       };
       // Deterministic auto-advance: 100 ms dwell + one 150 ms tick.
       const realDwell = t.dwellMs;
@@ -917,6 +904,18 @@ function runSelfCheck() {
           !near3(pose.target, stop.target) ||
           !tourHl()
         ) {
+          walkOk = false;
+        }
+        // Adaptive card placement (UI): the stop's own pose decides inside
+        // vs outside — recomputed here from TENT_ANCHORS, independently of
+        // tour.js's own test. Interior stops (7–13) → 'top', exterior →
+        // 'bottom'.
+        const inside =
+          stop.pos[0] >= TENT_ANCHORS.westFaceX &&
+          stop.pos[0] <= TENT_ANCHORS.eastFaceX &&
+          stop.pos[2] >= TENT_ANCHORS.northFaceZ &&
+          stop.pos[2] <= TENT_ANCHORS.southFaceZ;
+        if (t.getCardPlacement() !== (inside ? 'top' : 'bottom')) {
           walkOk = false;
         }
       }

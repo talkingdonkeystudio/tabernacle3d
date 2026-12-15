@@ -20,7 +20,10 @@
 //     placement NOT stated — inferred scene choices.
 //   * Fire: kept burning on the altar (Lev 6:12–13 ESV — perpetual fire is
 //     explicit; Lev 6 now in docs/source-verses/, fetched 2026-12-14 in the
-//     T13 source sweep). Flame geometry/light are a labeled scene choice.
+//     T13 source sweep). The flame is an ANIMATED scene representation
+//     (inferred): shader-driven flame tongues swaying over a bed of glowing
+//     coals, rising sparks, flickering light — driven per frame by the
+//     SceneManager render loop via the returned updateFire(elapsed).
 //   * Basin (laver): ONE bronze bowl + ONE bronze foot (30:17–21; 38:8 —
 //     explicit, singular; the foot is bronze, explicit). FOR WASHING hands
 //     and feet, priests only (30:18–21 — explicit). Placement "between the
@@ -41,7 +44,9 @@ import { cubits, ALTAR, LAVER, TENT_ANCHORS } from '../config/layout.js';
 /**
  * Build the court furnishings group (altar + laver + utensils + fire).
  * @param {Object<string, THREE.Material>} materials — from createMaterials()
- * @returns {{ group: THREE.Group, diagnostics: Object }}
+ * @returns {{ group: THREE.Group, diagnostics: Object,
+ *   updateFire: (elapsedSeconds: number) => void }} — updateFire drives the
+ *   altar-fire animation; call it every frame (the SceneManager loop does).
  */
 export function buildCourtFurnishings(materials) {
   const group = new THREE.Group();
@@ -122,7 +127,7 @@ export function buildCourtFurnishings(materials) {
       id: 'altarFire',
       refs: ['Lev 6:12–13', 'Ex 27:3'],
       certainty: 'explicit',
-      note: 'Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV — Lev 6 now in docs/source-verses/, fetched 2026-12-14). The flame geometry, colors, and light are a scene representation (inferred), toggleable for inspection.',
+      note: 'Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV — Lev 6 now in docs/source-verses/, fetched 2026-12-14). The flame is an animated scene representation (inferred): shader-driven flame tongues swaying over a bed of glowing coals, with rising sparks and flickering light — toggleable for inspection.',
     },
     laverBowl: {
       id: 'laverBowl',
@@ -466,46 +471,308 @@ export function buildCourtFurnishings(materials) {
 
   // ------------------------------------------------------------------
   // Fire — kept burning on the altar (Lev 6:12–13 ESV — explicit). The
-  // flame cones + point light are a scene REPRESENTATION (inferred), in a
-  // named subgroup so SceneManager.setAltarFireVisible() can toggle them.
+  // flame is an ANIMATED scene REPRESENTATION (inferred): a bed of glowing
+  // coals in the altar's open top, shader-driven flame tongues that sway
+  // and lick (simplex-noise vertex displacement + height color ramp),
+  // rising sparks (GPU-animated points — no per-frame CPU work), and a
+  // flickering point light. Everything lives in the named subgroup so
+  // SceneManager.setAltarFireVisible() toggles them; the returned
+  // updateFire(elapsed) is driven from the SceneManager render loop.
   // ------------------------------------------------------------------
-  const flameMat = new THREE.MeshBasicMaterial({
-    color: 0xff7a1a,
-    transparent: true,
-    opacity: 0.85,
+
+  // Deterministic PRNG (mulberry32) — the coal/spark scatter is stable
+  // across reloads and self-check runs.
+  const rng = (() => {
+    let s = 0x9e3779b9;
+    return () => {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  })();
+
+  const fireBaseY = H + 0.02; // flames/sparks rise from the coal bed
+
+  // --- Coal bed: dark base disc + emissive coal chunks (grounds the fire
+  // on the altar top instead of leaving cones suspended in the air) -------
+  const coalBaseMat = new THREE.MeshStandardMaterial({
+    color: 0x14100c,
+    emissive: 0x30100a,
+    emissiveIntensity: 0.5,
+    roughness: 0.95,
   });
-  const flameCoreMat = new THREE.MeshBasicMaterial({
-    color: 0xffd23f,
-    transparent: true,
-    opacity: 0.95,
+  const coalMat = new THREE.MeshStandardMaterial({
+    color: 0x1c120c,
+    emissive: 0xff3d00,
+    emissiveIntensity: 0.9,
+    roughness: 0.9,
   });
-  const flameSpots = [
-    [0, 0, 0.5],
-    [0.35, 0.2, 0.38],
-    [-0.3, 0.25, 0.34],
-    [0.15, -0.35, 0.42],
-    [-0.25, -0.2, 0.3],
-  ];
-  for (const [fx, fz, fh] of flameSpots) {
-    const outer = new THREE.Mesh(
-      new THREE.ConeGeometry(0.14, fh, 8),
-      flameMat
+  const coalBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.8, 0.84, 0.06, 24),
+    coalBaseMat
+  );
+  coalBase.position.set(cx, H - 0.01, cz);
+  tag(coalBase, 'altarFire');
+  fireGroup.add(coalBase);
+  for (let i = 0; i < 14; i++) {
+    const coal = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.05 + rng() * 0.06, 0),
+      coalMat
     );
-    outer.position.set(cx + fx, H + fh / 2 - 0.05, cz + fz);
-    tag(outer, 'altarFire');
-    fireGroup.add(outer);
-    const core = new THREE.Mesh(
-      new THREE.ConeGeometry(0.07, fh * 0.55, 8),
-      flameCoreMat
+    const rad = 0.68 * Math.sqrt(rng());
+    const ang = rng() * Math.PI * 2;
+    coal.position.set(
+      cx + Math.cos(ang) * rad,
+      H + 0.03 + rng() * 0.05,
+      cz + Math.sin(ang) * rad
     );
-    core.position.set(cx + fx, H + (fh * 0.55) / 2 - 0.05, cz + fz);
-    tag(core, 'altarFire');
-    fireGroup.add(core);
+    coal.rotation.set(rng() * Math.PI, rng() * Math.PI, rng() * Math.PI);
+    tag(coal, 'altarFire');
+    fireGroup.add(coal);
   }
+
+  // --- Flame tongues: lathed teardrop profiles, animated in the shader ---
+  // Ashima 3D simplex noise (MIT — Ian McEwan, Asha Arts), vertex stage.
+  const SNOISE_GLSL = `
+    vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
+    vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+    float snoise(vec3 v) {
+      const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+      const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+      vec3 i = floor(v + dot(v, C.yyy));
+      vec3 x0 = v - i + dot(i, C.xxx);
+      vec3 g = step(x0.yzx, x0.xyz);
+      vec3 l = 1.0 - g;
+      vec3 i1 = min(g.xyz, l.zxy);
+      vec3 i2 = max(g.xyz, l.zxy);
+      vec3 x1 = x0 - i1 + C.xxx;
+      vec3 x2 = x0 - i2 + C.yyy;
+      vec3 x3 = x0 - D.yyy;
+      i = mod289(i);
+      vec4 p = permute(permute(permute(
+          i.z + vec4(0.0, i1.z, i2.z, 1.0))
+        + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+        + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+      float n_ = 0.142857142857;
+      vec3 ns = n_ * D.wyz - D.xzx;
+      vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+      vec4 x_ = floor(j * ns.z);
+      vec4 y_ = floor(j - 7.0 * x_);
+      vec4 x = x_ * ns.x + ns.yyyy;
+      vec4 y = y_ * ns.x + ns.yyyy;
+      vec4 h = 1.0 - abs(x) - abs(y);
+      vec4 b0 = vec4(x.xy, y.xy);
+      vec4 b1 = vec4(x.zw, y.zw);
+      vec4 s0 = floor(b0) * 2.0 + 1.0;
+      vec4 s1 = floor(b1) * 2.0 + 1.0;
+      vec4 sh = -step(h, vec4(0.0));
+      vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+      vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+      vec3 p0 = vec3(a0.xy, h.x);
+      vec3 p1 = vec3(a0.zw, h.y);
+      vec3 p2 = vec3(a1.xy, h.z);
+      vec3 p3 = vec3(a1.zw, h.w);
+      vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+      p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+      vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+      m = m * m;
+      return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+    }
+  `;
+
+  const FLAME_VERT = `
+    uniform float uTime;
+    uniform float uSeed;
+    uniform float uHeight;
+    varying float vH;
+    varying vec3 vNormalV;
+    varying vec3 vViewDir;
+    ${SNOISE_GLSL}
+    void main() {
+      vH = clamp(position.y / uHeight, 0.0, 1.0);
+      vec3 p = position;
+      float t = uTime * 2.1 + uSeed * 19.0;
+      // Lateral sway grows toward the tip (quadratic) — licking motion.
+      float sway = uHeight * 0.16 * vH * vH;
+      p.x += snoise(vec3(p.x * 2.3, p.y * 1.6 - t * 0.8, uSeed)) * sway;
+      p.z += snoise(vec3(p.z * 2.3 + 41.3, p.y * 1.6 - t * 0.8, uSeed + 7.7)) * sway;
+      // Tip curl + slow breathing width.
+      p.y += snoise(vec3(p.x * 3.1, p.y * 2.2 - t, uSeed + 3.3)) * uHeight * 0.05 * vH;
+      float breathe = 1.0 + 0.09 * sin(t * 1.4 + uSeed * 6.0);
+      p.xz *= mix(1.0, breathe, vH);
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      vNormalV = normalize(normalMatrix * normal);
+      vViewDir = normalize(-mv.xyz);
+      gl_Position = projectionMatrix * mv;
+    }
+  `;
+
+  const FLAME_FRAG = `
+    uniform float uTime;
+    uniform float uSeed;
+    varying float vH;
+    varying vec3 vNormalV;
+    varying vec3 vViewDir;
+    void main() {
+      // Height ramp: white-hot base → yellow-orange → deep red tip.
+      vec3 col = mix(vec3(1.0, 0.93, 0.55), vec3(1.0, 0.55, 0.08),
+                     smoothstep(0.0, 0.5, vH));
+      col = mix(col, vec3(0.8, 0.12, 0.02), smoothstep(0.5, 1.0, vH));
+      // Flicker modulation.
+      col *= 0.9 + 0.1 * sin(uTime * 12.0 + uSeed * 40.0 + vH * 8.0);
+      // Soft silhouette: faces seen at a grazing angle fade out.
+      float facing = abs(dot(normalize(vNormalV), normalize(vViewDir)));
+      float a = 0.55 + 0.45 * (1.0 - smoothstep(0.5, 1.0, vH));
+      a *= smoothstep(0.0, 0.5, facing);
+      a *= 0.85 + 0.15 * sin(uTime * 10.0 + uSeed * 23.0);
+      gl_FragColor = vec4(col, a * 0.92);
+    }
+  `;
+
+  // Teardrop flame profile (unit height), lathed and scaled per tongue.
+  const FLAME_PROFILE = [
+    [0.02, 0.0], [0.155, 0.06], [0.195, 0.18], [0.165, 0.38],
+    [0.11, 0.58], [0.055, 0.76], [0.015, 0.92], [0.002, 1.0],
+  ];
+  const makeFlameGeometry = (rScale, hScale) =>
+    new THREE.LatheGeometry(
+      FLAME_PROFILE.map(([r, y]) => new THREE.Vector2(r * rScale, y * hScale)),
+      20
+    );
+
+  // One central tongue + four offset ones (positions echo the old static
+  // layout; heights/scales are scene choices). Each tongue gets its own
+  // material clone (own uniforms: seed + height).
+  const flameSpots = [
+    { x: 0, z: 0, r: 1.0, h: 0.95 },
+    { x: 0.35, z: 0.2, r: 0.62, h: 0.6 },
+    { x: -0.3, z: 0.25, r: 0.58, h: 0.55 },
+    { x: 0.15, z: -0.35, r: 0.66, h: 0.65 },
+    { x: -0.25, z: -0.2, r: 0.5, h: 0.5 },
+  ];
+  const flameMaterials = [];
+  flameSpots.forEach((s, i) => {
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: FLAME_VERT,
+      fragmentShader: FLAME_FRAG,
+      uniforms: {
+        uTime: { value: 0 },
+        uSeed: { value: i * 0.618 + 0.13 },
+        uHeight: { value: s.h },
+      },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const flame = new THREE.Mesh(makeFlameGeometry(s.r, s.h), mat);
+    flame.position.set(cx + s.x, fireBaseY, cz + s.z);
+    tag(flame, 'altarFire');
+    fireGroup.add(flame);
+    flameMaterials.push(mat);
+  });
+
+  // --- Rising sparks: GPU-animated points (age = fract(time·speed+seed),
+  // so the vertex shader does all the work — no per-frame CPU updates) ----
+  const SPARK_COUNT = 90;
+  const sparkPos = new Float32Array(SPARK_COUNT * 3);
+  const sparkSeed = new Float32Array(SPARK_COUNT);
+  const sparkSpeed = new Float32Array(SPARK_COUNT);
+  const sparkSize = new Float32Array(SPARK_COUNT);
+  for (let i = 0; i < SPARK_COUNT; i++) {
+    const rad = 0.5 * Math.sqrt(rng());
+    const ang = rng() * Math.PI * 2;
+    sparkPos[i * 3] = Math.cos(ang) * rad;
+    sparkPos[i * 3 + 1] = 0;
+    sparkPos[i * 3 + 2] = Math.sin(ang) * rad;
+    sparkSeed[i] = rng();
+    sparkSpeed[i] = 0.25 + rng() * 0.3; // life cycles per second
+    sparkSize[i] = 0.05 + rng() * 0.07; // world-ish units
+  }
+  const sparkGeo = new THREE.BufferGeometry();
+  sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+  sparkGeo.setAttribute('aSeed', new THREE.BufferAttribute(sparkSeed, 1));
+  sparkGeo.setAttribute('aSpeed', new THREE.BufferAttribute(sparkSpeed, 1));
+  sparkGeo.setAttribute('aSize', new THREE.BufferAttribute(sparkSize, 1));
+  const sparkMat = new THREE.ShaderMaterial({
+    vertexShader: `
+      uniform float uTime;
+      uniform float uScale;
+      attribute float aSeed;
+      attribute float aSpeed;
+      attribute float aSize;
+      varying float vAge;
+      void main() {
+        float age = fract(uTime * aSpeed + aSeed);
+        vAge = age;
+        vec3 p = position;
+        p.y += age * (1.05 + aSeed * 0.85);
+        float swirl = age * 6.28318 + aSeed * 40.0;
+        p.x += sin(swirl) * 0.11 * age;
+        p.z += cos(swirl * 0.9 + aSeed * 13.0) * 0.11 * age;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float px = aSize * (1.0 - age * 0.6) * uScale / max(1.0, -mv.z);
+        gl_PointSize = clamp(px, 1.5, 60.0);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      varying float vAge;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float glow = smoothstep(0.5, 0.05, d);
+        vec3 col = mix(vec3(1.0, 0.85, 0.35), vec3(1.0, 0.3, 0.05), vAge);
+        float a = glow * smoothstep(0.0, 0.08, vAge) * (1.0 - vAge);
+        gl_FragColor = vec4(col, a * 0.9);
+      }
+    `,
+    uniforms: { uTime: { value: 0 }, uScale: { value: 700 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const sparks = new THREE.Points(sparkGeo, sparkMat);
+  sparks.position.set(cx, fireBaseY, cz);
+  sparks.raycast = () => {}; // never intercept selection rays
+  fireGroup.add(sparks);
+
+  // --- Flickering light (animated in updateFire below) --------------------
   const fireLight = new THREE.PointLight(0xff8a3a, 6, 9, 2);
-  fireLight.position.set(cx, H + 0.35, cz);
+  fireLight.position.set(cx, H + 0.5, cz);
   fireLight.name = 'furnishings.altarFireLight';
   fireGroup.add(fireLight);
+
+  // Per-frame animation driver — the SceneManager render loop calls this
+  // with elapsed seconds. Cheap: uniform writes + a few trig terms, no
+  // per-frame allocation. Skips entirely while the fire is toggled off.
+  function updateFire(elapsed) {
+    if (!fireGroup.visible) return;
+    const t = elapsed;
+    for (const m of flameMaterials) m.uniforms.uTime.value = t;
+    sparkMat.uniforms.uTime.value = t;
+    // Perspective point-size scale (viewport-dependent; cheap to refresh —
+    // also picks up window resizes / DPR changes).
+    sparkMat.uniforms.uScale.value =
+      (window.innerHeight || 800) *
+      Math.min(window.devicePixelRatio || 1, 2) *
+      0.9;
+    // Light flicker — layered incommensurate sines stand in for noise.
+    const flick =
+      0.55 * Math.sin(t * 9.3) +
+      0.3 * Math.sin(t * 15.7 + 1.3) +
+      0.15 * Math.sin(t * 23.1 + 4.2);
+    fireLight.intensity = 6.5 + 2.4 * flick;
+    fireLight.position.x = cx + 0.05 * Math.sin(t * 7.1);
+    fireLight.position.z = cz + 0.05 * Math.cos(t * 8.3);
+    // Coal glow breathes with the flicker.
+    coalMat.emissiveIntensity =
+      0.85 +
+      0.3 *
+        (0.5 + 0.5 * Math.sin(t * 3.7 + 1.0)) *
+        (0.6 + 0.4 * (flick * 0.5 + 0.5));
+  }
 
   // ------------------------------------------------------------------
   // Basin (laver) — ONE bronze bowl + ONE bronze foot (30:17–21; 38:8 —
@@ -632,5 +899,5 @@ export function buildCourtFurnishings(materials) {
     // Altar near face = door plane + 5-cubit walkway (U-5, derived):
     Math.abs(altarNearFaceX - (doorPlaneX + cubits(5))) < eps;
 
-  return { group, diagnostics };
+  return { group, diagnostics, updateFire };
 }

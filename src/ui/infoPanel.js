@@ -9,7 +9,11 @@
 // - Accessible object list: every catalogued object (src/data/objectData.js)
 //   is a real <button> — keyboard/screen-reader reachable, independent of
 //   the 3D view.
-// - Side panel (max-width 360px, right side): name, dimensions, materials,
+// - Side panel (max-width 360px, placed NEXT TO the object selection list
+//   in the bottom-right corner — to its left, bottom-aligned; the list
+//   matches its height from the start — cap height before opening, rendered
+//   height while open — and scrolls; stacked above it on narrow viewports):
+//   name, dimensions, materials,
 //   function, references, certainty TEXT badge (never colour alone), and
 //   <details> sections for expanded details — concise summaries by default
 //   so the panel never overwhelms the 3D view (§3.4).
@@ -57,9 +61,17 @@ export function createInfoPanel(sceneManager) {
   style.id = 'info-panel-styles';
   style.textContent = `
     #info-panel {
-      position: fixed; top: 56px; right: 12px; z-index: 12;
+      /* Defaults only — positionPanel() places the open panel next to the
+         object list (bottom-right) on open / list toggle / resize. */
+      position: fixed; bottom: 12px; right: 12px; z-index: 12;
       width: min(360px, calc(100vw - 24px));
-      max-height: calc(100vh - 150px); overflow-y: auto;
+      /* border-box: the max-height cap IS the total rendered height
+         (padding + border included), so the object list can match it
+         exactly — from the start (cap) and while open (rendered). */
+      box-sizing: border-box;
+      /* Height cap reduced a further 10% (45% of the original max) — UI
+         choice. syncListToPanel() matches the list's height to this. */
+      max-height: calc((100vh - 150px) * 0.45); overflow-y: auto;
       font: 13px/1.55 system-ui, sans-serif; color: #e8e2d4;
       background: rgba(11, 14, 20, 0.92);
       border: 1px solid rgba(232, 226, 212, 0.3); border-radius: 10px;
@@ -184,6 +196,131 @@ export function createInfoPanel(sceneManager) {
   listWrap.appendChild(listDetails);
   document.body.appendChild(listWrap);
 
+  // ------------------------------------------------------------- positioning
+  // The open panel appears NEXT TO the object selection panel: to the
+  // list's LEFT, bottom-aligned (12px gap) — it no longer covers the scene
+  // controls in the old top-right slot. Narrow viewports where side-by-side
+  // doesn't fit stack the panel ABOVE the list instead, capped to the
+  // space available above it. Runs on open, on list toggle (the list's
+  // size changes between collapsed/expanded), and on resize.
+  const PANEL_GAP_PX = 12;
+  // 'beside' (normal) | 'above' (narrow viewport) — set by positionPanel(),
+  // read by syncListToPanel(): in 'above' mode the panel's inline cap is
+  // DERIVED from the list's top edge, so matching the list to the panel's
+  // rendered height would be circular (it oscillates between two sizes);
+  // there the list simply keeps the CSS cap height.
+  let placementMode = 'beside';
+  function positionPanel() {
+    const listRect = listWrap.getBoundingClientRect();
+    const panelW = Math.min(360, window.innerWidth - 24);
+    if (listRect.left >= panelW + PANEL_GAP_PX * 2) {
+      // Beside the list: right edge PANEL_GAP_PX left of the list's left.
+      placementMode = 'beside';
+      panel.style.top = 'auto';
+      panel.style.bottom = '12px';
+      panel.style.right =
+        `${window.innerWidth - listRect.left + PANEL_GAP_PX}px`;
+      panel.style.maxHeight = ''; // the CSS cap applies
+    } else {
+      // Above the list: bottom edge PANEL_GAP_PX over the list's top.
+      placementMode = 'above';
+      panel.style.top = 'auto';
+      panel.style.right = '12px';
+      panel.style.bottom =
+        `${window.innerHeight - listRect.top + PANEL_GAP_PX}px`;
+      panel.style.maxHeight =
+        `${Math.max(120, listRect.top - PANEL_GAP_PX * 2)}px`;
+    }
+  }
+
+  listDetails.addEventListener('toggle', () => {
+    refreshPanelLayout(); // an expanded list is sized from the start,
+    // even before the info panel has ever been opened
+  });
+  window.addEventListener('resize', () => {
+    // The cap is viewport-based (vh): re-sync while either panel is up.
+    if (isOpen() || listDetails.open) refreshPanelLayout();
+  });
+
+  // Height match: the object list's height equals the info panel's — the
+  // panel's RENDERED height while it is open, its max-height CAP before
+  // anything is opened (so the list is matched from the start). Both panels
+  // are bottom-aligned at 12px, so equal heights align the top edges.
+  // Collapsed list → natural sizing.
+  //
+  // The buttons area is the scroll container, but FLEXBOX CANNOT REACH IT:
+  // <details> wraps its non-summary children in an internal content box, so
+  // .ip-buttons never becomes a flex item (verified headlessly — it stayed
+  // at its natural ~580px inside a 150px list, no scrollbar). Instead we
+  // MEASURE the space above the buttons (summary + hint + margins, fully
+  // accounted for by their rendered positions) and cap .ip-buttons to the
+  // exact remainder — its overflow-y: auto then engages with a working
+  // scrollbar, and summary/hint stay pinned above it.
+  function resetListSizing() {
+    listWrap.style.height = '';
+    listWrap.style.boxSizing = '';
+    listWrap.style.overflow = '';
+    buttons.style.maxHeight = '';
+  }
+
+  function panelCapPx() {
+    // The CSS max-height cap as a resolved px value — viewport units
+    // resolve even while the panel is display:none. Any inline override
+    // (ABOVE-mode placement) is IGNORED — temporarily cleared — because
+    // the cap is the "from the start" height the list must match.
+    const inline = panel.style.maxHeight;
+    if (inline) panel.style.maxHeight = '';
+    const px = parseFloat(getComputedStyle(panel).maxHeight);
+    if (inline) panel.style.maxHeight = inline;
+    return Number.isFinite(px) && px > 0 ? px : null;
+  }
+
+  function syncListToPanel() {
+    if (!listDetails.open) return resetListSizing();
+    // Beside: match the panel's RENDERED height while it is open (exact —
+    // the placement is bottom-aligned and does not depend on the list's
+    // height). Above: the panel's cap is derived from the list's top, so
+    // matching would be circular — the list keeps the CSS cap instead.
+    const h =
+      isOpen() && placementMode === 'beside'
+        ? panel.offsetHeight
+        : panelCapPx();
+    if (h === null) return resetListSizing();
+    // Outer box: exactly the panel's height.
+    listWrap.style.boxSizing = 'border-box';
+    listWrap.style.height = `${h}px`;
+    listWrap.style.overflow = 'hidden'; // safety net: never bleed past h
+    // Buttons area: uncapped for the measure pass, then capped to exactly
+    // the remaining space. max-height never shifts an element's top edge,
+    // so the measured top stays valid after the cap is applied.
+    //
+    // Arithmetic: h (border-box) = topChrome + above + buttonsH +
+    // bottomChrome, where topChrome = wrap's border+padding + the
+    // summary/hint stack. btnTop - wrapRect.top IS topChrome + above, so
+    // buttonsH = h - thatOffset - bottomChrome. (Subtracting the top
+    // border/padding from the offset as well would under-subtract by
+    // exactly that amount — the list would overflow its box.)
+    buttons.style.maxHeight = 'none';
+    const wrapRect = listWrap.getBoundingClientRect();
+    const btnTop = buttons.getBoundingClientRect().top;
+    const cs = getComputedStyle(listWrap);
+    const offset = btnTop - wrapRect.top; // top chrome + content above
+    const below =
+      parseFloat(cs.borderBottomWidth) + parseFloat(cs.paddingBottom);
+    buttons.style.maxHeight = `${Math.max(40, h - offset - below)}px`;
+  }
+
+  // Position + height-match pipeline. While the panel is CLOSED, placement
+  // is skipped entirely — positionPanel() would write an inline max-height
+  // onto the hidden panel (ABOVE mode), polluting panelCapPx() — and only
+  // the list sync runs (to the CSS cap, "from the start").
+  function refreshPanelLayout() {
+    if (!isOpen()) return syncListToPanel();
+    positionPanel();
+    syncListToPanel();
+    positionPanel();
+  }
+
   // -------------------------------------------------------------- highlight
   function clearHighlight() {
     if (highlight) {
@@ -296,6 +433,7 @@ export function createInfoPanel(sceneManager) {
     currentPart = part || null;
     renderPanel(entry, currentPart);
     panel.style.display = 'block';
+    refreshPanelLayout(); // next to the list + height match
     setHighlight(entry);
   }
 
@@ -303,6 +441,8 @@ export function createInfoPanel(sceneManager) {
     currentEntry = null;
     currentPart = null;
     panel.style.display = 'none';
+    panel.style.maxHeight = ''; // clear any inline cap override (above mode)
+    syncListToPanel(); // an expanded list stays matched (to the cap)
     clearHighlight();
   }
 

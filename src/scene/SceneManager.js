@@ -206,9 +206,15 @@ export class SceneManager {
   // 30:17–21; 38:1–8; 40:6, 30; Lev 6:12–13).
   // ------------------------------------------------------------------------
   _addCourtFurnishings() {
-    const { group, diagnostics } = buildCourtFurnishings(this.materials);
+    const { group, diagnostics, updateFire } = buildCourtFurnishings(
+      this.materials
+    );
     this.furnishingsGroup = group;
     this.furnishingsDiagnostics = diagnostics;
+    // Per-frame altar-fire animation driver (shader time uniform, light
+    // flicker, coal glow). Driven from start()'s loop; the builder skips
+    // it while the fire is toggled off.
+    this.updateAltarFire = updateFire;
     this.scene.add(group);
   }
 
@@ -268,23 +274,30 @@ export class SceneManager {
   // diagnostics feed ?selfcheck=1.
   // ------------------------------------------------------------------------
   _addMostHolyPlace() {
-    const { group, diagnostics } = buildMostHolyPlace(this.materials);
+    const { group, diagnostics, setContentsSeeThrough } =
+      buildMostHolyPlace(this.materials);
     this.mostHolyGroup = group;
     this.mostHolyDiagnostics = diagnostics;
+    this.mostHolySetContentsSeeThrough = setContentsSeeThrough;
     this.scene.add(group);
   }
 
   // Toggle hook for the ark contents overlay (manna urn + Aaron's rod per
   // Heb 9:4; HIDDEN by default — D-6 presents the 1 Kgs 8:9 vs Heb 9:4
-  // tension honestly). Tablets are always present. UI wiring deferred to
-  // T11/T12; the headless self-check exercises the hook. Returns true when
-  // the overlay group matched.
+  // tension honestly). Tablets are always present. Enabling the overlay
+  // ALSO turns the ark body + mercy seat semi-transparent (the D-6
+  // see-through view — a visualization aid) so the contents inside are
+  // actually visible. The headless self-check exercises the hook. Returns
+  // true when the overlay group matched.
   setArkContentsOverlayVisible(visible) {
     if (!this.mostHolyGroup) return false;
     const overlay = this.mostHolyGroup.getObjectByName('mostHolyPlace.contentsOverlay');
     if (!overlay) return false;
     overlay.visible = visible;
     this.mostHolyDiagnostics.contents.overlayVisible = visible;
+    if (this.mostHolySetContentsSeeThrough) {
+      this.mostHolySetContentsSeeThrough(visible);
+    }
     return true;
   }
 
@@ -391,6 +404,9 @@ export class SceneManager {
       // deterministic self-check bypasses this loop and calls the hook's
       // consumer (tour.update) directly with a fixed dt.
       if (this.onFrame) this.onFrame(dt);
+      // T06: altar-fire animation (shader time + flicker + coal glow),
+      // driven by elapsed seconds so it stays smooth under frame hitches.
+      if (this.updateAltarFire) this.updateAltarFire(clock.elapsedTime);
       this.renderer.render(this.scene, this.camera);
       if (first) {
         first = false;
