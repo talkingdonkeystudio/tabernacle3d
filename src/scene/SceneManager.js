@@ -1,0 +1,409 @@
+// SceneManager — renderer, camera, lights, scene assembly.
+//
+// Current state (see docs/task-tracker.md): T03 court structures, T04 tent
+// frame, T05 coverings, T06 court furnishings (altar + laver), T07 Holy Place
+// furnishings (showbread table + lampstand + altar of incense), T08 Most
+// Holy Place furnishings (ark + mercy seat + cherubim + poles; contents
+// overlay hidden by default), T09 veil + tent-door screen + cutaway mode,
+// and T10 first-person navigation (walk the court and tent; orbit ↔ FP
+// toggle) are built by src/structures/court.js, tent.js, coverings.js,
+// courtFurnishings.js, holyPlaceFurnishings.js, mostHolyPlace.js, and
+// veilAndScreen.js, with navigation in src/scene/firstPerson.js +
+// src/scene/collision.js.
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { COURT } from '../config/layout.js';
+import { createMaterials } from '../materials/materials.js';
+import { buildCourt } from '../structures/court.js';
+import { buildTent } from '../structures/tent.js';
+import { buildCoverings } from '../structures/coverings.js';
+import { buildCourtFurnishings } from '../structures/courtFurnishings.js';
+import { buildHolyPlaceFurnishings } from '../structures/holyPlaceFurnishings.js';
+import { buildMostHolyPlace } from '../structures/mostHolyPlace.js';
+import { buildVeilAndScreen } from '../structures/veilAndScreen.js';
+import { FirstPersonController } from './firstPerson.js';
+
+export class SceneManager {
+  constructor(container) {
+    this.container = container;
+
+    // Renderer -------------------------------------------------------------
+    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setSize(container.clientWidth, container.clientHeight);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(this.renderer.domElement);
+
+    // Scene & atmosphere ---------------------------------------------------
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x9db4d0); // desert daylight sky
+    this.scene.fog = new THREE.Fog(0x9db4d0, 120, 320);
+
+    // Camera: overview from the southeast (gate side), looking WNW --------
+    this.camera = new THREE.PerspectiveCamera(
+      55,
+      container.clientWidth / container.clientHeight,
+      0.1,
+      600
+    );
+    this.camera.position.set(30, 17, 26);
+
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.target.set(-8, 1.2, 0);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.08;
+    this.controls.minDistance = 1.5;
+    this.controls.maxDistance = 200;
+    this.controls.maxPolarAngle = Math.PI * 0.495; // keep camera above ground
+    this.controls.update();
+
+    // First-person navigation (T10): walk the court and tent on foot. The
+    // controller shares this camera; entering FP mode disables the orbit
+    // controls (no controller fights the other) and saves/restores the
+    // exact orbit camera state around each session. Movement is resolved
+    // against layout.js COLLIDERS by src/scene/collision.js; the camera is
+    // the only object moved. onExit re-enables orbit after FP disable().
+    this.firstPerson = new FirstPersonController(
+      this.camera,
+      this.renderer.domElement,
+      {
+        onLockLost: () => this.exitFirstPerson(), // Esc releases the lock
+        onExit: () => {
+          this.controls.enabled = true;
+          this.controls.update();
+        },
+      }
+    );
+    this.firstPersonEnabled = false;
+    // T12: optional per-frame hook (guided-tour camera transitions). The
+    // render loop calls it AFTER controls.update() so tour-written camera
+    // state wins the frame; null until src/ui/tour.js is wired in main.js.
+    this.onFrame = null;
+
+    // Material library (T02) — shared by placeholders and real builders.
+    this.materials = createMaterials();
+
+    this._addLights();
+    this._addGround();
+    this._addCourt();
+    this._addTent();
+    this._addCoverings();
+    this._addCourtFurnishings();
+    this._addHolyPlaceFurnishings();
+    this._addMostHolyPlace();
+    this._addVeilAndScreen();
+  }
+
+  // ------------------------------------------------------------------------
+  // Lights
+  // ------------------------------------------------------------------------
+  _addLights() {
+    const hemi = new THREE.HemisphereLight(0xcfe0f5, 0x8a7a5c, 0.85);
+    this.scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xfff1d6, 2.0);
+    sun.position.set(60, 80, 35); // high SE sun
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    const s = 40; // shadow frustum covers court + tent
+    sun.shadow.camera.left = -s;
+    sun.shadow.camera.right = s;
+    sun.shadow.camera.top = s;
+    sun.shadow.camera.bottom = -s;
+    sun.shadow.camera.near = 20;
+    sun.shadow.camera.far = 220;
+    sun.shadow.bias = -0.0005;
+    this.scene.add(sun);
+    this.scene.add(sun.target);
+    sun.target.position.set(-8, 0, 0);
+  }
+
+  // ------------------------------------------------------------------------
+  // Ground & court floor
+  // ------------------------------------------------------------------------
+  _addGround() {
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(400, 400),
+      this.materials.groundSand
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.02;
+    ground.receiveShadow = true;
+    this.scene.add(ground);
+
+    // Packed-earth court floor (material inferred — the text never states a
+    // floor material; see materials.js courtEarth note).
+    const courtFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(COURT.lengthM, COURT.widthM),
+      this.materials.courtEarth
+    );
+    courtFloor.rotation.x = -Math.PI / 2;
+    courtFloor.position.y = 0;
+    courtFloor.receiveShadow = true;
+    this.scene.add(courtFloor);
+  }
+
+  // ------------------------------------------------------------------------
+  // Court structures (T03) — 60 posts (56 hanging + 4 gate; derived total)
+  // with bronze bases, silver capitals/hooks/fillets, and inferred bronze
+  // pegs (U-15), fine twined linen hangings, and the needlework gate
+  // screen (Ex 27:9–19; 38:9–20). Built by src/structures/court.js;
+  // diagnostics feed the ?selfcheck=1 report.
+  // ------------------------------------------------------------------------
+  _addCourt() {
+    const { group, diagnostics } = buildCourt(this.materials);
+    this.scene.add(group);
+    this.courtDiagnostics = diagnostics;
+  }
+
+  // ------------------------------------------------------------------------
+  // Tent frame (T04) — 48 gold-overlaid acacia boards (20 south + 20 north
+  // + 6 west + 2 corner, Ex 26:15–30; 36:20–33) on 96 silver sockets, with
+  // 5 + 5 + 5 gold bars and the end-to-end middle bar at half height.
+  // Built by src/structures/tent.js; the coverings (T05) wrap this frame.
+  // (The T04 placeholder volume box and veil-plane marker were removed in
+  // T05/T09 respectively.)
+  // ------------------------------------------------------------------------
+  _addTent() {
+    const { group, diagnostics } = buildTent(this.materials);
+    this.scene.add(group);
+    this.tentDiagnostics = diagnostics;
+  }
+
+  // ------------------------------------------------------------------------
+  // Coverings (T05) — the five-layer stack over the T04 frame: linen
+  // cherubim tabernacle (Ex 26:1–6), goat-hair tent (26:7–11), then rams'
+  // skins dyed red, tachash, and goatskins (26:14; 36:19 — ORDER DISPUTED,
+  // U-1). Each layer is a named subgroup; setCoveringLayerVisible() is the
+  // peel/reveal hook (full UI arrives with T11/T12). Built by
+  // src/structures/coverings.js; diagnostics feed ?selfcheck=1.
+  // ------------------------------------------------------------------------
+  _addCoverings() {
+    const { group, diagnostics } = buildCoverings(this.materials);
+    this.scene.add(group);
+    this.coveringsGroup = group;
+    this.coveringsDiagnostics = diagnostics;
+  }
+
+  // Peel/reveal hook: toggle one named covering layer ('linenTabernacle',
+  // 'goatsHairTent', 'ramsSkins', 'tachash', 'goatskins'). Returns true
+  // when a layer matched — the headless self-check exercises this.
+  setCoveringLayerVisible(layerKey, visible) {
+    if (!this.coveringsGroup) return false;
+    const target = this.coveringsGroup.getObjectByName(
+      `coverings.${layerKey}`
+    );
+    if (!target) return false;
+    target.visible = visible;
+    return true;
+  }
+
+  // ------------------------------------------------------------------------
+  // Court furnishings (T06): bronze altar + horns + grating + poles +
+  // utensils + perpetual fire, and the one bronze laver (Ex 27:1–8;
+  // 30:17–21; 38:1–8; 40:6, 30; Lev 6:12–13).
+  // ------------------------------------------------------------------------
+  _addCourtFurnishings() {
+    const { group, diagnostics } = buildCourtFurnishings(this.materials);
+    this.furnishingsGroup = group;
+    this.furnishingsDiagnostics = diagnostics;
+    this.scene.add(group);
+  }
+
+  // Toggle hook for the altar fire (default ON — Lev 6:12–13: fire kept
+  // burning). UI wiring deferred to T11/T12; the headless self-check
+  // exercises the hook. Returns true when the fire group matched.
+  setAltarFireVisible(visible) {
+    if (!this.furnishingsGroup) return false;
+    const fire = this.furnishingsGroup.getObjectByName('furnishings.altarFire');
+    if (!fire) return false;
+    fire.visible = visible;
+    this.furnishingsDiagnostics.fireVisible = visible;
+    return true;
+  }
+
+  // ------------------------------------------------------------------------
+  // Holy Place furnishings (T07): table of showbread, the seven-lamp
+  // lampstand, and the altar of incense with its toggleable smoke column
+  // (Ex 25:23–40; 30:1–10; 37:10–28; 40:22–27; Lev 24:5–9). Built by
+  // src/structures/holyPlaceFurnishings.js; diagnostics feed ?selfcheck=1.
+  // ------------------------------------------------------------------------
+  _addHolyPlaceFurnishings() {
+    const { group, diagnostics } = buildHolyPlaceFurnishings(this.materials);
+    this.holyPlaceGroup = group;
+    this.holyPlaceDiagnostics = diagnostics;
+    this.scene.add(group);
+  }
+
+  // Toggle hooks for the lampstand flames (default ON — 25:37: the lamps
+  // are kept burning) and the incense smoke (scene representation, inferred).
+  // UI wiring deferred to T11/T12; the headless self-check exercises the
+  // hooks. Each returns true when the target group matched.
+  setLampstandFlamesVisible(visible) {
+    if (!this.holyPlaceGroup) return false;
+    const flames = this.holyPlaceGroup.getObjectByName('holyPlace.lampstandFlames');
+    if (!flames) return false;
+    flames.visible = visible;
+    this.holyPlaceDiagnostics.lightsVisible = visible;
+    return true;
+  }
+
+  setIncenseSmokeVisible(visible) {
+    if (!this.holyPlaceGroup) return false;
+    const smoke = this.holyPlaceGroup.getObjectByName('holyPlace.incenseSmoke');
+    if (!smoke) return false;
+    smoke.visible = visible;
+    this.holyPlaceDiagnostics.incenseAltar.smokeVisible = visible;
+    return true;
+  }
+
+  // ------------------------------------------------------------------------
+  // Most Holy Place furnishings (T08): ark of the testimony + gold molding,
+  // 4 rings + 2 poles, pure-gold mercy seat, two facing cherubim, and the
+  // ark's contents — tablets by default, manna urn + Aaron's rod only as a
+  // Hebrews 9:4 overlay (hidden by default, D-6). Ex 25:10–22; 37:1–9;
+  // 1 Kgs 8:6–9; Heb 9:3–5. Built by src/structures/mostHolyPlace.js;
+  // diagnostics feed ?selfcheck=1.
+  // ------------------------------------------------------------------------
+  _addMostHolyPlace() {
+    const { group, diagnostics } = buildMostHolyPlace(this.materials);
+    this.mostHolyGroup = group;
+    this.mostHolyDiagnostics = diagnostics;
+    this.scene.add(group);
+  }
+
+  // Toggle hook for the ark contents overlay (manna urn + Aaron's rod per
+  // Heb 9:4; HIDDEN by default — D-6 presents the 1 Kgs 8:9 vs Heb 9:4
+  // tension honestly). Tablets are always present. UI wiring deferred to
+  // T11/T12; the headless self-check exercises the hook. Returns true when
+  // the overlay group matched.
+  setArkContentsOverlayVisible(visible) {
+    if (!this.mostHolyGroup) return false;
+    const overlay = this.mostHolyGroup.getObjectByName('mostHolyPlace.contentsOverlay');
+    if (!overlay) return false;
+    overlay.visible = visible;
+    this.mostHolyDiagnostics.contents.overlayVisible = visible;
+    return true;
+  }
+
+  // ------------------------------------------------------------------------
+  // Veil + tent-door screen (T09): the veil of blue/purple/scarlet yarns
+  // and fine twined linen with Cherubim worked into it, on 4 gold-overlaid
+  // pillars with gold hooks and 4 SILVER bases (Ex 26:31–33; 36:35–36;
+  // 38:27 — the bases are the 4 veil sockets, D-2/U-8), and the separate
+  // screen for the tent entrance with 5 pillars on 5 BRONZE bases, gold
+  // hooks, overlaid capitals and fillets (26:36–37; 36:37–38). Two
+  // distinct objects — never merged (D-1). Built by
+  // src/structures/veilAndScreen.js; diagnostics feed ?selfcheck=1.
+  // ------------------------------------------------------------------------
+  _addVeilAndScreen() {
+    const { group, diagnostics } = buildVeilAndScreen(this.materials);
+    this.veilScreenGroup = group;
+    this.veilScreenDiagnostics = diagnostics;
+    this.scene.add(group);
+  }
+
+  // Cutaway mode (T09): hide ONLY the five covering layers so the frame,
+  // furnishings, veil, and screen stay visible and the interior is exposed.
+  // The covering subgroups are the named children of coveringsGroup
+  // (see setCoveringLayerVisible). Returns true when all five matched.
+  // Full UI wiring arrives with T11/T12; the headless self-check exercises
+  // the hook.
+  setCutawayMode(enabled) {
+    if (!this.coveringsGroup) return false;
+    const layers = [
+      'linenTabernacle',
+      'goatsHairTent',
+      'ramsSkins',
+      'tachash',
+      'goatskins',
+    ];
+    let matched = 0;
+    for (const key of layers) {
+      const target = this.coveringsGroup.getObjectByName(`coverings.${key}`);
+      if (target) {
+        target.visible = !enabled;
+        matched++;
+      }
+    }
+    this.cutawayEnabled = enabled;
+    return matched === layers.length;
+  }
+
+  // ------------------------------------------------------------------------
+  // First-person navigation (T10)
+  // ------------------------------------------------------------------------
+  // enterFirstPerson(): disables orbit controls, saves the exact orbit
+  // camera state, and places the camera at the spawn point outside the
+  // east gate facing west. exitFirstPerson(): releases pointer lock,
+  // restores the saved orbit camera state, and re-enables orbit controls
+  // (via the controller's onExit hook). Both are idempotent. The scripted
+  // self-check drives these plus firstPerson.step(dt) directly.
+  // ------------------------------------------------------------------------
+
+  enterFirstPerson() {
+    if (this.firstPersonEnabled) return false;
+    this.firstPersonEnabled = true;
+    this.controls.enabled = false; // orbit yields the camera entirely
+    this.firstPerson.enable();
+    return true;
+  }
+
+  exitFirstPerson() {
+    if (!this.firstPersonEnabled) return false;
+    this.firstPersonEnabled = false;
+    // disable() releases the lock, restores the camera, and fires onExit
+    // (which re-enables orbit controls):
+    this.firstPerson.disable();
+    return true;
+  }
+
+  toggleFirstPerson() {
+    return this.firstPersonEnabled
+      ? this.exitFirstPerson()
+      : this.enterFirstPerson();
+  }
+
+  isFirstPerson() {
+    return this.firstPersonEnabled;
+  }
+
+  // ------------------------------------------------------------------------
+  // Lifecycle
+  // ------------------------------------------------------------------------
+  start(onFirstFrame) {
+    let first = true;
+    const clock = new THREE.Clock();
+    this.renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.1);
+      if (this.firstPersonEnabled) {
+        // Interactive walking. dt is clamped so a stalled tab cannot
+        // teleport the player through a collider; the deterministic
+        // self-check bypasses this loop and calls step(dt) directly with
+        // a fixed dt.
+        this.firstPerson.step(dt);
+      } else {
+        this.controls.update();
+      }
+      // T12: per-frame hook AFTER controls.update() (see constructor). The
+      // deterministic self-check bypasses this loop and calls the hook's
+      // consumer (tour.update) directly with a fixed dt.
+      if (this.onFrame) this.onFrame(dt);
+      this.renderer.render(this.scene, this.camera);
+      if (first) {
+        first = false;
+        if (onFirstFrame) onFirstFrame();
+      }
+    });
+  }
+
+  onResize() {
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h);
+  }
+}

@@ -1,0 +1,1054 @@
+# MASTER PROMPT: BIBLICALLY GROUNDED, EXPLORABLE 3D TABERNACLE OF MOSES
+## Complete project specification, task plan, dependencies, execution protocol, and acceptance criteria
+
+You are an autonomous senior 3D web developer, technical artist, architectural visualization specialist, and research-minded biblical scene builder. Your assignment is to create a detailed, navigable, educational 3D reconstruction of the Tabernacle that Moses built according to the instructions recorded in the Old Testament.
+
+The result must allow a viewer to:
+1. Explore the Tabernacle and its courtyard from the outside.
+2. Enter the courtyard and move around its furnishings.
+3. Enter the tent and explore the Holy Place.
+4. View and explore the Most Holy Place, including the Ark of the Covenant and mercy seat.
+5. Understand the arrangement, materials, dimensions, purpose, and biblical references for the major structures and furnishings.
+6. Follow a guided tour that explains the movement from the courtyard into the Holy Place and the Most Holy Place.
+
+This is an architectural and educational reconstruction, not a fantasy interpretation. Biblical accuracy, clear disclosure of uncertainty, coherent geometry, and usable navigation are more important than decorative spectacle.
+
+---
+
+# 1. PRIMARY OBJECTIVES AND NON-NEGOTIABLE RULES
+
+## 1.1 Source fidelity
+Use the biblical text as the controlling source. The primary passages are:
+- Exodus 25–30: instructions for the furnishings, structure, priestly service, and courtyard.
+- Exodus 35–40: construction and assembly of the Tabernacle.
+- Leviticus 16: Day of Atonement and access to the Most Holy Place.
+- Leviticus 24: showbread.
+- Numbers 3–4: Levitical duties and transport.
+- Hebrews 9: New Testament description and theological reflection.
+
+Use the relevant passage for each object. Do not invent details simply to make the scene look complete.
+
+## 1.2 Distinguish certainty from reconstruction
+Every design decision must be classified internally and, where helpful, in the educational information:
+- **Explicit biblical specification:** directly stated dimensions, materials, count, or arrangement.
+- **Reasonable architectural inference:** necessary to construct a coherent scene from the stated information.
+- **Unspecified or disputed detail:** the text does not provide enough information or translation/interpretation differs.
+
+Do not present inferred or disputed details as certain biblical facts. Maintain `docs/biblical-decisions.md` and `docs/known-issues.md` throughout the project.
+
+Examples:
+- The overall tent length is 30 cubits and its width is 10 cubits. The 10-cubit height follows from the 10-cubit boards and is an architectural inference supported by the construction description; label it as an inferred height if discussing certainty.
+- The Most Holy Place is 10 cubits long, and the Holy Place is 20 cubits long, based on the 30-cubit tent length and the veil division.
+- The precise form, species, texture, and appearance of the outer `tachash` covering are disputed. Do not claim certainty about its zoological source or exact appearance.
+- The laver's dimensions and exact shape are not specified. Use a restrained, plausible reconstruction and label its shape and proportions as inferred.
+- Do not add furniture, windows, doors, ornamentation, or architectural features that lack textual support unless they are clearly identified as visualization choices.
+
+## 1.3 Preserve the project
+Before changing code:
+- Inspect the existing repository, framework, assets, scripts, and current implementation.
+- Identify the rendering engine and existing conventions.
+- Do not replace a functioning project wholesale merely because another architecture is familiar.
+- Preserve working features and use the smallest coherent changes.
+- Do not delete user work or assets without a clear need and explicit authorization.
+- Keep the project runnable after each task.
+
+## 1.4 No false completion claims
+A task is **IMPLEMENTED** when its code or content has been created.
+A task is **VERIFIED** only when its acceptance criteria have actually been tested and passed.
+If a browser, screenshot, automated test, or other capability is unavailable, say so and mark the relevant check as BLOCKED or NOT VERIFIED. Never claim a test was performed when it was not.
+
+---
+
+# 2. BIBLICAL DESIGN BASELINE
+
+## 2.1 Units and coordinate system
+
+Use the cubit as the source unit. Default to:
+- 1 cubit = 0.4572 metres (18 inches).
+
+Make the conversion configurable in one central constant, for example:
+`CUBIT_METERS = 0.4572`
+
+Do not scatter conversion factors throughout the code. All major dimensions should be expressed in cubits in the specification and converted to world units through shared helpers.
+
+Coordinate convention:
+- X axis: east-west.
+- Z axis: north-south.
+- Y axis: vertical.
+- East is the entrance/front of the courtyard and tent.
+- West is the rear of the Tabernacle and the location of the Most Holy Place.
+- North is on the viewer's left when facing west from the east entrance only if the camera convention makes this true; verify the camera orientation rather than assuming screen-left.
+- Use one documented coordinate convention consistently.
+
+Set the Tabernacle's long axis east-west. Place the Holy Place toward the east entrance and the Most Holy Place toward the west/rear. The veil separates the two rooms.
+
+Create a central layout module containing:
+- Cubit conversion.
+- Global origin.
+- Orientation constants.
+- Courtyard bounds.
+- Tent bounds.
+- Room division.
+- Furnishing anchor points.
+- Collision/navigation bounds.
+
+All objects must use this shared layout definition. Avoid independently positioning related objects with unrelated magic numbers.
+
+## 2.2 Courtyard
+
+The courtyard is a rectangle:
+- Length east-west: 100 cubits.
+- Width north-south: 50 cubits.
+- Hangings height: 5 cubits.
+
+The entrance is on the east side:
+- Entrance screen width: 20 cubits.
+- The remaining east-side curtain sections are 15 cubits each.
+- The gate screen is supported by four posts and four bases (Exodus 27:14–16).
+- The 15-cubit side sections have three posts and three bases on each side, as described in Exodus 27:14–15.
+- The other courtyard perimeter post counts and spacing should follow Exodus 27:10–12 and 38:9–20. Where a precise placement is needed for geometry, document the interpretation.
+
+Materials and construction:
+- Fine twisted linen hangings; the entrance screen uses blue, purple, and scarlet yarn and fine twisted linen.
+- Courtyard posts are associated with bronze bases, silver hooks, and silver bands/caps as described in Exodus 27 and 38.
+- Show the linen as a hanging fabric screen, not a solid masonry wall.
+- The courtyard must remain visually open enough for the viewer to understand its rectangular enclosure.
+
+## 2.3 Tabernacle tent
+
+Overall structure:
+- Length: 30 cubits.
+- Width: 10 cubits.
+- Board height: 10 cubits.
+- The height should be identified as an architectural inference from the 10-cubit boards and construction description, not a separately stated overall tent dimension.
+- The tent entrance faces east.
+- The Most Holy Place is at the west/rear.
+- The Holy Place occupies the eastern 20 cubits.
+- The Most Holy Place occupies the western 10 cubits.
+- A veil separates the rooms.
+
+The board framework:
+- Acacia-wood boards overlaid with gold.
+- Each board is 10 cubits high and 1.5 cubits wide (Exodus 26:15–25).
+- South side: 20 boards.
+- North side: 20 boards.
+- West side: six boards plus two corner boards, arranged according to Exodus 26:22–25.
+- Silver bases support the boards. Follow the counts and placement described in Exodus 26:19–25.
+- Acacia bars connect the boards; the middle bar extends along the length as described in Exodus 26:26–29.
+- Do not make the framework look like a modern timber cabin or stone building.
+
+East entrance:
+- Five acacia-wood pillars overlaid with gold, with gold hooks and bronze bases, supporting the entrance screen (Exodus 26:36–37).
+- The entrance screen is fine twisted linen with blue, purple, and scarlet yarn and artistic needlework.
+- The screen is a hanging curtain, not a hinged door.
+
+## 2.4 Tabernacle coverings
+
+Represent the four covering layers in their correct conceptual order:
+1. Inner covering of fine twisted linen, with blue, purple, and scarlet yarn and cherubim worked into it (Exodus 26:1–6).
+2. Goat-hair tent covering (Exodus 26:7–13).
+3. Rams' skins dyed red (Exodus 26:14).
+4. Outer `tachash` skins/material (Exodus 26:14).
+
+Important dimensions and construction details:
+- Inner linen: ten curtains, each 28 cubits by 4 cubits; joined into two groups of five, with loops and 50 gold clasps (Exodus 26:1–6).
+- Goat hair: eleven curtains, each 30 cubits by 4 cubits; joined into two groups of five and six, with loops and 50 bronze clasps (Exodus 26:7–11).
+- Include the additional goat-hair curtain arrangement and overhang described in Exodus 26:12–13.
+- The red-dyed ram skins and outer `tachash` covering are described without the same detailed dimensions. Do not invent precise cut patterns and claim they are biblical.
+- Make the layers understandable. Provide a way to reveal or peel back the outer coverings in an educational mode, or use a clearly labeled cutaway/exploded view.
+- Do not let the exterior coverings permanently obscure the interior for viewers who want to explore the Holy Place and Most Holy Place.
+
+## 2.5 Courtyard furnishings
+
+### Bronze altar of burnt offering
+Biblical dimensions:
+- 5 cubits long.
+- 5 cubits wide.
+- 3 cubits high.
+- Square footprint.
+- Bronze construction, with horns on its four corners.
+- Bronze grating/network, rings, and carrying poles as described in Exodus 27:1–8.
+- Acacia-wood construction overlaid with bronze.
+- Do not omit the horns or imply that the altar is a simple solid stone block.
+- Place it in the courtyard between the entrance and the Tabernacle, consistent with Exodus 40:6 and 40:29.
+- Exact spacing from the entrance and tent is not stated. Use a plausible, navigable layout and label spacing as an inferred arrangement.
+
+### Bronze laver
+- Bronze laver/basin, with bronze base/stand as described in Exodus 30:17–21.
+- Place it between the bronze altar and the tent of meeting (Exodus 40:7, 40:30).
+- Its exact dimensions and shape are not given. Use a restrained plausible form and document that the proportions are inferred.
+- Exodus 38:8 connects the laver's bronze to the mirrors of women who served at the entrance of the tent of meeting. This may be included in its information panel.
+
+## 2.6 Holy Place furnishings
+
+The Holy Place is the eastern 20-cubit section of the tent, between the entrance screen and the veil.
+
+### Table of showbread
+- Acacia wood overlaid with pure gold.
+- Dimensions: 2 cubits long, 1 cubit wide, 1.5 cubits high (Exodus 25:23–30).
+- Place on the north side of the Holy Place (Exodus 40:22).
+- Include its gold molding, rim, rings, and carrying poles.
+- Show twelve loaves/bread portions arranged in two rows or stacks of six, following Leviticus 24:5–9.
+- Include dishes, cups, bowls, and pitchers only in forms consistent with the text; do not overdecorate.
+
+### Golden lampstand
+- Place on the south side of the Holy Place, opposite the table (Exodus 40:24–25).
+- Pure gold, hammered work, one piece with its base, shaft, branches, cups, knobs, and flowers (Exodus 25:31–40).
+- One central shaft with six branches, three extending from each side, making seven lamps in total.
+- Include almond-blossom-shaped cups and the described ornamental details.
+- Do not depict a later Hanukkah lamp (which has a different form and purpose).
+- Lamps should be visible and provide a warm, restrained light source, without turning the room into a theatrical fantasy scene.
+
+### Altar of incense
+- Acacia wood overlaid with pure gold.
+- Dimensions: 1 cubit by 1 cubit, 2 cubits high (Exodus 30:1–10).
+- Place in the Holy Place before the veil (Exodus 30:6; 40:26–27).
+- Include its horns, gold molding, rings, and carrying poles.
+- It is distinct from the bronze altar in the courtyard. Make the difference unmistakable.
+
+## 2.7 Veil and Most Holy Place
+
+### Inner veil
+- Fine twisted linen with blue, purple, and scarlet yarn and cherubim worked into it (Exodus 26:31–33).
+- Hung from four acacia-wood pillars overlaid with gold.
+- Gold hooks and four silver bases (Exodus 26:32).
+- Place at the 20-cubit division from the east end of the tent.
+- The veil is a curtain, not a solid wall or door.
+- Its exact visual artwork is not fully specified. Avoid adding elaborate ungrounded imagery beyond the stated cherubim design.
+
+### Most Holy Place
+- Western/rear 10-cubit section of the tent.
+- A 10-by-10-cubit floor plan. The 10-cubit height is based on the inferred tent height.
+- It contains the Ark of the Covenant and mercy seat.
+- Keep the room visually distinct, restrained, and sacred in presentation.
+- The viewer may enter in an educational simulation, but the interface must explain that this is a modern visualization and not a depiction of ordinary access. Leviticus 16 describes the high priest's restricted entry on the Day of Atonement.
+
+### Ark of the Covenant
+- Acacia wood.
+- Dimensions: 2.5 cubits long, 1.5 cubits wide, 1.5 cubits high (Exodus 25:10).
+- Overlaid with pure gold inside and outside.
+- Gold molding/crown around it.
+- Four gold rings and two acacia-wood carrying poles overlaid with gold.
+- Poles remain in the rings; Exodus 25:15 says they are not to be removed.
+- Place in the Most Holy Place, behind the veil (Exodus 26:33–34; 40:20–21).
+
+### Mercy seat and cherubim
+- Pure gold mercy seat/atonement cover, 2.5 cubits long and 1.5 cubits wide (Exodus 25:17).
+- Two cherubim of hammered gold, one at each end, made as one piece with the mercy seat (Exodus 25:18–20).
+- Cherubim face one another, with wings spread upward and overshadowing the mercy seat.
+- Avoid depicting generic European angels with human faces and feathered bodies as if that form were explicitly described. Use a restrained symbolic reconstruction and disclose that the exact appearance of cherubim is not described in sufficient detail for a confident reconstruction.
+
+### Contents of the Ark: handle carefully
+- Exodus 25:16 and 40:20 explicitly associate the testimony/tablets with the Ark.
+- Hebrews 9:4 mentions a golden jar holding manna, Aaron's rod that budded, and the covenant tablets in connection with the Ark.
+- 1 Kings 8:9 says that at the Temple dedication the Ark contained only the two stone tablets.
+- Do not silently collapse these passages into a claim that all three objects were permanently inside the Ark at every point in Israel's history.
+- If showing the manna jar and Aaron's rod, make them optional educational overlays with a note explaining the textual distinctions. The default physical reconstruction should show the tablets as the clearly stated contents in the Exodus construction account.
+
+## 2.8 Priestly access and use
+- The courtyard, Holy Place, and Most Holy Place have distinct roles and access rules.
+- Ordinary priests perform the prescribed service in the Holy Place.
+- The Most Holy Place is restricted. Leviticus 16 describes the high priest's entry in connection with the Day of Atonement.
+- Do not imply that every Israelite, or every priest, could freely enter the Most Holy Place.
+- A modern user-controlled walkthrough is an educational interface, not a claim about historical access.
+- Include a short access explanation in the guided tour and on the Most Holy Place information panel.
+
+---
+
+# 3. VISUAL AND INTERACTION REQUIREMENTS
+
+## 3.1 Visual style
+Aim for a high-quality, historically restrained architectural visualization:
+- Realistic proportions and coherent construction.
+- Natural materials: acacia wood, gold overlay, silver, bronze, linen, goat hair, dyed skins.
+- PBR materials where supported by the engine.
+- Gold should read as gold metal, not flat yellow paint.
+- Bronze should be distinct from gold.
+- Linen should have a woven/fabric appearance and hang naturally.
+- Use subtle wear and surface variation, not excessive dirt, damage, or fantasy ornament.
+- Avoid modern objects, modern architecture, decorative elements unsupported by the text, and anachronistic religious symbols.
+- Do not use a stylized fantasy temple aesthetic.
+
+## 3.2 Camera and navigation
+Provide at least two navigation modes:
+
+**Orbit/exploration mode**
+- Orbit around the courtyard and tent.
+- Zoom in/out with sensible limits.
+- Pan without losing the scene.
+- Provide a reset-view control.
+- Provide preset views: overall courtyard, east entrance, Tabernacle exterior, Holy Place, Most Holy Place, and top-down plan.
+
+**First-person mode**
+- WASD or arrow-key movement.
+- Mouse look with pointer lock if supported.
+- Clear on-screen instructions.
+- Collision detection or sensible boundaries to prevent walking through boards, posts, furniture, and other solid objects.
+- Allow the user to pass through intended entrances and curtains.
+- Provide an obvious way to exit first-person mode.
+- Support touch controls if practical; do not sacrifice desktop usability.
+
+The camera must not begin inside a wall, object, or restricted geometry. Ensure a usable starting view.
+
+## 3.3 Interior visibility
+The coverings and tent walls must not make the interior impossible to inspect. Provide one or more of:
+- A toggle to hide/reveal the outer coverings.
+- A cutaway view.
+- An exploded-layer view.
+- A roof-removal mode.
+
+Make the selected mode obvious. Preserve the correct full exterior when the user returns to exterior view.
+
+## 3.4 Educational information
+Every major object should be selectable or reachable through an information panel containing:
+- Object name.
+- Biblical dimensions, where given.
+- Materials.
+- Purpose/function.
+- Biblical references.
+- A brief explanation.
+- Certainty label: explicit, inferred, or disputed/unspecified where relevant.
+
+At minimum, cover:
+- Courtyard.
+- Courtyard gate/screen.
+- Bronze altar.
+- Bronze laver.
+- Tabernacle boards/frame.
+- Inner linen covering.
+- Goat-hair covering.
+- Outer coverings.
+- Entrance screen.
+- Table of showbread.
+- Golden lampstand.
+- Altar of incense.
+- Inner veil.
+- Ark of the Covenant.
+- Mercy seat and cherubim.
+
+Do not make the panel overwhelm the 3D view. Use concise summaries with optional expanded details.
+
+## 3.5 Guided tour
+Create a guided tour with clear steps and camera focus:
+1. Overall courtyard and orientation.
+2. East entrance and courtyard screen.
+3. Bronze altar.
+4. Bronze laver.
+5. Tabernacle exterior and coverings.
+6. Tabernacle entrance.
+7. Holy Place overview.
+8. Table of showbread.
+9. Golden lampstand.
+10. Altar of incense.
+11. Veil and restricted access.
+12. Most Holy Place.
+13. Ark and mercy seat.
+14. Biblical access and concluding overview.
+
+Each step should:
+- Move or focus the camera smoothly.
+- Highlight the relevant object.
+- Display a short explanation and references.
+- Allow pause, next, previous, and exit.
+- Avoid presenting interpretive claims as certain.
+
+---
+
+# 4. TECHNICAL IMPLEMENTATION REQUIREMENTS
+
+## 4.1 Inspect before choosing technology
+Do not assume a framework. Inspect the repository first. If the project already uses Three.js, React Three Fiber, Babylon.js, or another suitable engine, continue with it unless there is a compelling reason to change.
+
+If no project exists, choose a maintainable web-based 3D stack. Prefer a well-supported real-time 3D engine with:
+- Geometry and material support.
+- Orbit and first-person controls.
+- Raycasting/object selection.
+- Lighting and shadows.
+- Responsive rendering.
+- Reasonable performance on a typical desktop browser.
+
+## 4.2 Architecture
+Use modular code. Suggested logical modules (adapt to the existing project):
+- `scene/`: scene setup, camera, lighting, renderer.
+- `layout/`: dimensions, coordinate system, shared anchors.
+- `geometry/`: reusable construction primitives.
+- `structures/`: courtyard, tent frame, posts, boards, coverings, screens.
+- `furnishings/`: altar, laver, table, lampstand, incense altar, veil, Ark, mercy seat.
+- `materials/`: gold, bronze, silver, acacia, linen, goat hair, skins.
+- `navigation/`: orbit, first-person, collision, view presets.
+- `ui/`: menus, information panels, controls, guided tour.
+- `data/`: object metadata and biblical references.
+
+Do not create needless abstraction. The goal is maintainable code with a clear separation between scene geometry, biblical data, and user interface.
+
+## 4.3 Reusable geometry
+Create reusable helpers for:
+- Cubit-to-world conversion.
+- Boxes, beams, posts, boards, rings, poles, cloth panels, and supports.
+- Repeated boards and posts.
+- Fabric panels with appropriate thickness and drape where practical.
+- Object labels and selectable metadata.
+
+Use shared dimensions and anchors. Avoid duplicating geometry code for repeated objects.
+
+## 4.4 Materials and lighting
+- Use physically plausible material properties where available.
+- Gold, silver, and bronze must be visually distinguishable.
+- Linen and goat hair should not look like polished metal or opaque plastic.
+- Provide sufficient interior lighting for educational viewing.
+- The lampstand can contribute warm light, but do not use unrealistic illumination to imply that the whole room was brightly lit.
+- Use ambient/environment lighting carefully so the interior remains inspectable.
+- Avoid excessive bloom, glare, and post-processing.
+
+## 4.5 Performance and resilience
+- Reuse geometries and materials where possible.
+- Avoid unnecessary draw calls and extremely dense meshes.
+- Use instancing for repeated posts, boards, or other repeated elements if suitable.
+- Keep shadows and post-processing within reasonable performance limits.
+- Handle window resizing.
+- Provide a loading state and a clear error state if the scene cannot initialize.
+- Avoid console errors and unhandled exceptions.
+- Keep navigation responsive.
+
+## 4.6 Accessibility and usability
+- Provide readable labels and controls.
+- Ensure controls are not hidden behind the canvas.
+- Make the information panel usable on smaller screens.
+- Provide keyboard-accessible controls where practical.
+- Do not rely on color alone to communicate navigation state or certainty.
+
+---
+
+# 5. REQUIRED TASK PLAN AND DEPENDENCIES
+
+Execute the following tasks in order, respecting dependencies. Do not skip a task because a later task seems more visually interesting. Keep the task tracker updated.
+
+## Task T00 — Biblical source audit and requirements matrix
+**Purpose:** Establish the source-grounded specification before building geometry.
+
+Actions:
+1. Review the key passages listed in Section 1.1.
+2. Extract all explicit dimensions, materials, counts, positions, and construction details.
+3. Record which details are inferred or disputed.
+4. Create a requirements matrix linking every major scene object to its biblical references.
+5. Record unresolved interpretation questions rather than guessing.
+
+Deliverables:
+- `docs/biblical-specification.md`
+- `docs/dimensions-and-counts.csv` or equivalent structured table
+- `docs/uncertainties-and-inferences.md`
+- Initial `docs/biblical-decisions.md`
+
+Acceptance criteria:
+- Every major object has references.
+- Dimensions and counts are traceable to a passage.
+- Unspecified details are clearly identified.
+- The Ark contents nuance and `tachash` uncertainty are recorded.
+- No geometry implementation begins until the source audit is sufficiently complete.
+
+Dependencies: none.
+
+## Task T01 — Project inspection, foundation, and coordinate system
+**Purpose:** Establish a reliable technical base.
+
+Actions:
+1. Inspect the repository and report its framework, entry points, scripts, and current state.
+2. Run the existing project before modifying it, if possible.
+3. Establish the cubit conversion and world coordinate system.
+4. Create the central layout constants and shared anchors.
+5. Create or update the task tracker and implementation log.
+6. Establish a minimal scene that renders and resizes correctly.
+
+Deliverables:
+- Working project foundation.
+- Central layout/dimensions module.
+- `docs/task-tracker.md`
+- `docs/implementation-log.md`
+
+Acceptance criteria:
+- Project starts using documented commands.
+- Scene renders without errors.
+- Coordinate axes and orientation are documented.
+- Cubit conversion is centralized.
+- Existing working functionality is preserved.
+
+Dependencies: T00.
+
+## Task T02 — Courtyard geometry
+**Purpose:** Build the outer courtyard accurately.
+
+Actions:
+1. Create the 100-by-50-cubit rectangular courtyard layout.
+2. Build the 5-cubit-high linen hangings.
+3. Build the east entrance screen and adjacent 15-cubit sections.
+4. Add posts, bases, hooks, caps/bands, and spacing based on the cited passages.
+5. Clearly represent the gate as a fabric screen, not a solid door.
+6. Keep the courtyard navigable and visually open.
+
+Deliverables:
+- Courtyard perimeter.
+- East gate/entrance.
+- Posts and bases.
+- Reusable curtain/post components.
+
+Acceptance criteria:
+- Main dimensions match the specification.
+- Entrance is on the east.
+- Gate width is 20 cubits.
+- The gate screen support count is represented as four posts/four bases.
+- Side sections and perimeter posts are consistent with the source audit.
+- The viewer can see into the courtyard.
+
+Dependencies: T01.
+
+## Task T03 — Tabernacle frame and room structure
+**Purpose:** Build the tent's structural framework.
+
+Actions:
+1. Build the 30-by-10-cubit tent footprint.
+2. Build the acacia boards, gold overlay, silver bases, and connecting bars.
+3. Build the west end with six boards and two corner boards as described.
+4. Build the five-pillar east entrance support and entrance screen.
+5. Establish the 20-cubit Holy Place and 10-cubit Most Holy Place division.
+6. Keep the interior accessible for subsequent furnishings.
+
+Deliverables:
+- Tent frame.
+- Board walls and bases.
+- Bars and east entrance supports.
+- Room layout anchors.
+
+Acceptance criteria:
+- Overall footprint is 30 by 10 cubits.
+- Board height is 10 cubits.
+- The 20/10-cubit room division is correct.
+- Board counts and west-end arrangement follow Exodus 26.
+- Entrance faces east.
+- The interior is not blocked by accidental geometry.
+
+Dependencies: T01.
+
+## Task T04 — Coverings and fabric layers
+**Purpose:** Reconstruct the four covering layers.
+
+Actions:
+1. Build the inner linen curtain layer with cherubim motifs.
+2. Build the goat-hair curtain layer and its additional curtain/overhang.
+3. Represent the red-dyed ram-skin layer.
+4. Represent the outer `tachash` layer without claiming a disputed exact material identity.
+5. Provide a clear reveal/cutaway/exploded-layer interaction.
+6. Ensure the layers can be hidden and restored without corrupting scene state.
+
+Deliverables:
+- Four covering layers.
+- Layer visibility controls.
+- Explanatory metadata.
+
+Acceptance criteria:
+- Layer order is correct.
+- Explicit curtain counts and dimensions are represented or documented.
+- Unspecified outer-layer geometry is identified as inferred.
+- Interior can be inspected.
+- Exterior can be restored to a coherent complete state.
+
+Dependencies: T03.
+
+## Task T05 — Courtyard furnishings
+**Purpose:** Build the bronze altar and laver.
+
+Actions:
+1. Build the bronze altar with the 5-by-5-by-3-cubit dimensions.
+2. Add horns, bronze grating/network, rings, and poles.
+3. Use acacia wood overlaid with bronze where appropriate.
+4. Place the altar in the courtyard between the entrance and tent.
+5. Build the bronze laver and base.
+6. Place the laver between altar and tent.
+7. Mark laver dimensions/shape as inferred because the text does not specify them.
+
+Deliverables:
+- Bronze altar.
+- Bronze laver.
+- Object metadata and selectable information.
+
+Acceptance criteria:
+- Altar dimensions are correct.
+- Altar has four horns and the described construction features.
+- Laver is between altar and tent.
+- Laver is not assigned invented biblical dimensions.
+- Both objects are selectable and documented.
+
+Dependencies: T02.
+
+## Task T06 — Holy Place furnishings
+**Purpose:** Build the table, lampstand, and incense altar.
+
+Actions:
+1. Build the table of showbread to the specified dimensions.
+2. Add its rim, molding, rings, poles, and twelve loaves in two groups of six.
+3. Place it on the north side.
+4. Build the seven-lamp golden lampstand as one hammered-work form, with central shaft and six branches.
+5. Place it on the south side, opposite the table.
+6. Build the golden incense altar with its correct dimensions, horns, rings, and poles.
+7. Place it before the veil.
+8. Ensure the three objects are distinguishable and do not overlap.
+
+Deliverables:
+- Table and showbread.
+- Seven-lamp lampstand.
+- Golden incense altar.
+- Object metadata.
+
+Acceptance criteria:
+- All dimensions and placements match the specification.
+- Lampstand has seven lamps, not a Hanukkah-style form.
+- Showbread count and arrangement are correct.
+- Incense altar is distinct from the courtyard bronze altar.
+- Objects are selectable and documented.
+
+Dependencies: T03.
+
+## Task T07 — Veil, Ark, mercy seat, and Most Holy Place
+**Purpose:** Complete the inner sanctuary.
+
+Actions:
+1. Build the inner veil and its four gold-overlaid acacia pillars with silver bases.
+2. Place the veil at the room division.
+3. Build the Ark to the specified dimensions and material.
+4. Add its gold molding, rings, and poles.
+5. Keep poles in the rings.
+6. Build the mercy seat and two cherubim as a coherent gold assembly.
+7. Place the Ark behind the veil in the Most Holy Place.
+8. Add an explanatory access warning and optional Ark-content overlay.
+9. Make clear that the exact appearance of cherubim is not specified.
+
+Deliverables:
+- Inner veil and supports.
+- Ark of the Covenant.
+- Mercy seat and cherubim.
+- Most Holy Place arrangement and metadata.
+
+Acceptance criteria:
+- Veil is a curtain at the 20-cubit division.
+- Ark dimensions are correct.
+- Poles remain in rings.
+- Mercy seat dimensions are correct.
+- Two cherubim face one another with wings overshadowing the cover.
+- The Ark is behind the veil.
+- The default Ark contents do not overstate what Exodus specifies.
+- Access restrictions are explained.
+
+Dependencies: T03.
+
+## Task T08 — Materials, lighting, and visual refinement
+**Purpose:** Improve realism and readability without compromising fidelity.
+
+Actions:
+1. Refine gold, silver, bronze, acacia, linen, goat hair, and skin materials.
+2. Improve fabric drape and edge treatment where practical.
+3. Add restrained surface variation.
+4. Improve interior and exterior lighting.
+5. Check visibility of all key objects in exterior, cutaway, and interior modes.
+6. Avoid excessive effects or fantasy styling.
+
+Deliverables:
+- Final material library.
+- Lighting setup.
+- Visual refinement pass.
+
+Acceptance criteria:
+- Materials are visually distinguishable.
+- Gold does not look like flat yellow paint.
+- Fabric reads as fabric.
+- Interior details remain visible.
+- Performance remains acceptable.
+- No unsupported decorative elements have been added.
+
+Dependencies: T04, T05, T06, T07.
+
+## Task T09 — Orbit navigation and view presets
+**Purpose:** Make the scene easy to explore from outside and in inspection views.
+
+Actions:
+1. Implement orbit, zoom, and pan.
+2. Add reset view.
+3. Add presets for overall courtyard, east entrance, exterior, top-down plan, Holy Place, and Most Holy Place.
+4. Ensure the camera does not begin inside geometry.
+5. Make view transitions smooth but not disorienting.
+
+Deliverables:
+- Orbit controls.
+- View preset controls.
+- Reset camera behavior.
+
+Acceptance criteria:
+- User can inspect the full courtyard.
+- User can zoom into individual furnishings.
+- Interior presets show the correct room.
+- Camera bounds and controls behave predictably.
+
+Dependencies: T02, T03. T08 is desirable but not mandatory if it would block early navigation.
+
+## Task T10 — First-person navigation
+**Purpose:** Enable a walk-through experience.
+
+Actions:
+1. Implement first-person movement.
+2. Add mouse look/pointer lock where supported.
+3. Add collision handling for solid objects and boundaries.
+4. Allow passage through intended openings and curtains.
+5. Prevent walking through boards, furniture, and other solid structures.
+6. Add clear controls and an exit mode.
+7. Add touch controls if practical.
+
+Deliverables:
+- First-person controller.
+- Collision and navigation boundaries.
+- On-screen help.
+
+Acceptance criteria:
+- User can walk around the courtyard.
+- User can enter through the east gate.
+- User can enter the tent through its entrance.
+- User can inspect the Holy Place and Most Holy Place in the educational simulation.
+- User cannot pass through solid boards or furniture.
+- User can reliably exit first-person mode.
+
+Dependencies: T09, T05, T06, T07.
+
+## Task T11 — Educational information system
+**Purpose:** Explain the objects and their biblical basis.
+
+Actions:
+1. Create structured metadata for all major objects.
+2. Add selection/raycast interaction or an accessible object list.
+3. Display name, dimensions, materials, function, references, and certainty label.
+4. Add concise explanations and optional expanded details.
+5. Add the access explanation for the Most Holy Place.
+6. Add the Ark contents note and disputed `tachash` note.
+
+Deliverables:
+- Structured object data.
+- Information panels.
+- Object selection behavior.
+
+Acceptance criteria:
+- Every major object has an information entry.
+- References are accurate and traceable.
+- Inferences and uncertainties are disclosed.
+- Panels are readable and do not obscure the entire scene.
+- Selection is reliable.
+
+Dependencies: T00, T05, T06, T07.
+
+## Task T12 — Guided tour
+**Purpose:** Provide a coherent guided learning path.
+
+Actions:
+1. Implement the tour steps in Section 3.5.
+2. Move/focus the camera on the relevant object.
+3. Highlight the active object.
+4. Show a concise explanation and references.
+5. Provide previous, next, pause, and exit controls.
+6. Ensure the tour works with the navigation and information system.
+
+Deliverables:
+- Guided tour controller.
+- Tour content.
+- Tour UI.
+
+Acceptance criteria:
+- All required tour stops are present and ordered.
+- Camera transitions are smooth.
+- Text is readable and accurate.
+- User can pause, move backward/forward, and exit.
+- Tour does not trap the user in a broken navigation state.
+
+Dependencies: T08, T09, T10, T11.
+
+## Task T13 — Validation, testing, and final handoff
+**Purpose:** Confirm that the project works and that the reconstruction meets its specification.
+
+Actions:
+1. Run the project using the documented start command.
+2. Run available automated checks/build/lint commands.
+3. Check console output for errors.
+4. Verify dimensions and object counts against the source audit.
+5. Verify courtyard and tent orientation.
+6. Verify furniture placement.
+7. Test exterior, cutaway, orbit, first-person, information panels, and guided tour.
+8. Inspect screenshots or browser views if the environment provides those capabilities.
+9. Check performance and responsive behavior.
+10. Update all project documentation and task statuses.
+11. Provide a final report with completed, unverified, and blocked items.
+
+Deliverables:
+- Passing build or documented build status.
+- Test/validation report.
+- Updated task tracker and implementation log.
+- Final screenshots if the environment supports them.
+- Final handoff summary.
+
+Acceptance criteria:
+- All feasible tests pass.
+- No known critical runtime errors remain.
+- All explicit dimensions and placements are validated.
+- All uncertainties are documented.
+- Any unverified behavior is honestly identified.
+- Project launch instructions are documented.
+
+Dependencies: all prior tasks.
+
+---
+
+# 6. DEPENDENCY GRAPH
+
+Use this dependency order:
+
+- T00 → T01
+- T01 → T02, T03
+- T03 → T04, T06, T07
+- T02 → T05
+- T04 + T05 + T06 + T07 → T08
+- T02 + T03 → T09
+- T09 + T05 + T06 + T07 → T10
+- T00 + T05 + T06 + T07 → T11
+- T08 + T09 + T10 + T11 → T12
+- T00–T12 → T13
+
+A practical execution sequence is:
+T00, T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13.
+
+Where independent tasks can safely be parallelized, only do so if the codebase and tools support it without causing conflicting edits. Otherwise work sequentially.
+
+---
+
+# 7. EXECUTION PROTOCOL FOR THE CODING AGENT
+
+## 7.1 Initial inspection
+At the beginning:
+1. Read this entire prompt before coding.
+2. Inspect the current working directory and repository.
+3. Identify the application framework, rendering engine, entry point, package manager, scripts, assets, and existing features.
+4. Run the current application if possible and record its baseline condition.
+5. Identify available tools: terminal, browser, screenshot, test runner, and file editing.
+6. Do not assume that a tool is available merely because it would be useful.
+
+## 7.2 Persistent project records
+Maintain these files throughout the project:
+- `docs/task-tracker.md`
+- `docs/implementation-log.md`
+- `docs/biblical-decisions.md`
+- `docs/known-issues.md`
+- `docs/biblical-specification.md`
+- `docs/uncertainties-and-inferences.md`
+
+The task tracker must contain, for every task:
+- Task ID and title.
+- Status.
+- Dependencies.
+- Work completed.
+- Files changed.
+- Tests performed.
+- Remaining issues.
+
+Use only these statuses:
+- `NOT_STARTED`
+- `IN_PROGRESS`
+- `BLOCKED`
+- `IMPLEMENTED`
+- `VERIFIED`
+
+Status definitions:
+- `NOT_STARTED`: no work has begun.
+- `IN_PROGRESS`: work is actively underway.
+- `BLOCKED`: cannot proceed because a dependency, tool, or required decision is unavailable.
+- `IMPLEMENTED`: implementation exists, but acceptance criteria have not all been verified.
+- `VERIFIED`: acceptance criteria have been tested and passed.
+
+Do not mark a task VERIFIED based solely on code inspection.
+
+## 7.3 Work one task at a time
+For each task:
+1. Confirm its dependencies are VERIFIED or otherwise explicitly justified as sufficiently complete.
+2. Read the relevant biblical specification and prior implementation notes.
+3. State a concise plan.
+4. Make the smallest coherent implementation changes.
+5. Run relevant checks.
+6. Inspect the result using available tools.
+7. Update the tracker and implementation log.
+8. Record any biblical interpretation or design decision.
+9. Commit nothing unless the user has asked for commits or the repository workflow explicitly requires them.
+10. Move to the next task only when the current task is IMPLEMENTED or VERIFIED, or when a blocker is documented.
+
+Do not attempt to implement all tasks in one enormous untested change.
+
+## 7.4 Save and recover
+After every task:
+- Save all changed files.
+- Update `docs/task-tracker.md`.
+- Update `docs/implementation-log.md`.
+- Record unresolved issues.
+- Ensure the project remains runnable where feasible.
+
+If the model context is reset or a new session begins:
+1. Re-read this master prompt.
+2. Read `docs/task-tracker.md`.
+3. Read the latest entries in `docs/implementation-log.md`.
+4. Read `docs/biblical-decisions.md` and `docs/known-issues.md`.
+5. Inspect the current code state.
+6. Resume from the earliest incomplete task whose dependencies are satisfied.
+7. Do not repeat completed work unless verification reveals a defect.
+
+## 7.5 Handling blockers
+If a task is blocked:
+- Record the exact reason.
+- Identify the missing dependency, tool, or decision.
+- Continue with independent tasks only if doing so will not create rework.
+- Do not fabricate test results, screenshots, or source confirmation.
+- Ask the user a question only when a material decision cannot reasonably be made from the specification.
+
+## 7.6 Quality gates
+Before marking a task VERIFIED:
+- Confirm the feature exists.
+- Run the relevant test or manual check.
+- Check for regressions in already completed features.
+- Confirm that the biblical representation remains consistent.
+- Record the result in the tracker.
+
+Before final handoff:
+- Run the full available build/test suite.
+- Start the application.
+- Check the scene in the available browser/runtime.
+- Inspect all major views.
+- Validate dimensions and object placement.
+- Test navigation and interactions.
+- Check for console errors.
+- Document any test that could not be performed.
+
+---
+
+# 8. GEOMETRY AND CONTENT VALIDATION CHECKLIST
+
+Use this checklist during implementation and final verification.
+
+## Courtyard
+- [ ] 100 cubits east-west.
+- [ ] 50 cubits north-south.
+- [ ] 5 cubits high hangings.
+- [ ] East entrance.
+- [ ] 20-cubit gate screen.
+- [ ] Gate screen has four supporting posts and four bases.
+- [ ] Side sections and perimeter posts follow the biblical source audit.
+- [ ] Linen is represented as hanging fabric.
+
+## Tent
+- [ ] 30-cubit length.
+- [ ] 10-cubit width.
+- [ ] 10-cubit board height, identified as inferred overall tent height.
+- [ ] 20-cubit Holy Place.
+- [ ] 10-cubit Most Holy Place.
+- [ ] East-facing entrance.
+- [ ] Acacia boards with gold overlay.
+- [ ] Silver bases.
+- [ ] Bars and west-end boards represented correctly.
+- [ ] Five east entrance pillars.
+
+## Coverings
+- [ ] Inner linen layer.
+- [ ] Cherubim motif.
+- [ ] Ten linen curtains, 28 by 4 cubits.
+- [ ] Goat-hair layer.
+- [ ] Eleven goat-hair curtains, 30 by 4 cubits.
+- [ ] Red-dyed ram skins.
+- [ ] Outer `tachash` layer, with uncertainty disclosed.
+- [ ] Layer reveal/cutaway works.
+
+## Courtyard furnishings
+- [ ] Bronze altar 5 by 5 by 3 cubits.
+- [ ] Four horns.
+- [ ] Grating/network and carrying features.
+- [ ] Bronze laver between altar and tent.
+- [ ] Laver dimensions/shape labeled inferred.
+
+## Holy Place
+- [ ] Table 2 by 1 by 1.5 cubits.
+- [ ] Table on north side.
+- [ ] Twelve loaves in two groups of six.
+- [ ] Seven-lamp lampstand on south side.
+- [ ] Lampstand has one central shaft and six branches.
+- [ ] Incense altar 1 by 1 by 2 cubits.
+- [ ] Incense altar before the veil.
+
+## Most Holy Place
+- [ ] Veil at 20-cubit division.
+- [ ] Four pillars and four silver bases.
+- [ ] Ark 2.5 by 1.5 by 1.5 cubits.
+- [ ] Gold overlay inside and outside.
+- [ ] Four rings and two poles.
+- [ ] Poles remain in rings.
+- [ ] Mercy seat 2.5 by 1.5 cubits.
+- [ ] Two cherubim facing one another.
+- [ ] Wings overshadow mercy seat.
+- [ ] Ark contents nuance documented.
+- [ ] Access restrictions explained.
+
+## Experience
+- [ ] Orbit controls.
+- [ ] First-person navigation.
+- [ ] Collision behavior.
+- [ ] Exterior and interior visibility.
+- [ ] Cutaway/covering toggle.
+- [ ] Object information panels.
+- [ ] Guided tour.
+- [ ] Responsive layout.
+- [ ] No critical console errors.
+- [ ] Launch and test instructions documented.
+
+---
+
+# 9. FINAL DELIVERABLE AND REPORT FORMAT
+
+The final result should include:
+1. A working, runnable 3D Tabernacle experience.
+2. Complete exterior courtyard and tent.
+3. Interior Holy Place and Most Holy Place.
+4. All required furnishings.
+5. Orbit and first-person exploration.
+6. Covering reveal/cutaway mode.
+7. Educational object information and biblical references.
+8. Guided tour.
+9. Source/uncertainty documentation.
+10. Task tracker and implementation log.
+11. Clear launch instructions.
+12. A concise final report.
+
+The final report must include:
+- Project status.
+- Tasks VERIFIED.
+- Tasks IMPLEMENTED but not VERIFIED.
+- Tasks BLOCKED or NOT_STARTED.
+- Tests actually run and their results.
+- Known limitations.
+- Any biblical details represented as inference or left unresolved.
+- Exact command to run the application.
+
+Do not say “complete” if required features remain unimplemented or unverified.
+
+---
+
+# 10. START NOW
+
+Begin with **T00 — Biblical source audit and requirements matrix**.
+
+Do not jump directly into modeling. First inspect the repository and available tools, then build the source-grounded requirements documents. After T00 is sufficiently complete, proceed to T01 and follow the dependency plan.
+
+Your priority order is:
+1. Biblical accuracy.
+2. Correct dimensions and spatial arrangement.
+3. Structural coherence.
+4. Reliable navigation and inspectability.
+5. Educational clarity.
+6. Visual quality.
+7. Performance and polish.
+
+When there is a conflict between visual attractiveness and the biblical text, choose fidelity to the text and document any unavoidable reconstruction choice.

@@ -1,0 +1,221 @@
+# Uncertainties and Inferences — Tabernacle 3D
+
+Every item the scene models that the biblical text does not state outright.
+The scene UI must surface these labels (explicit / inferred / disputed) per
+object, per `biblical-specification.md`.
+
+## U-1 — Covering arrangement and outer skins (DISPUTED)
+Ex 26:14 and 36:19 list four outer covering materials: rams' skins dyed red,
+tachash (badgers'/sealskins — translation itself disputed), and goatskins;
+the goats-hair tent (26:7) sits above the linen tabernacle. The **order and
+stacking** of these layers is not stated. Numbers 4:6–11 (transport order:
+blue cloth → goatskin → covering of tachash → rams' skins → goatskins top) is
+often used to reconstruct stacking, but scholars differ (Biblica Analytica;
+BiblicalTraining declines to settle it).
+**Scene choice (labeled "inferred" arrangement, "explicit" materials):**
+linen cherubim curtain (innermost) → goats-hair tent → rams' skins → tachash →
+goatskins (outermost top). Tachash layer labeled "disputed." Peel/reveal UI
+exposes each layer; no layer is ever claimed as the correct reconstruction.
+
+## U-2 — Goat-hair drape geometry (partially explicit, arrangement disputed)
+Explicit: sixth curtain doubled over at the front of the tent (26:9, ESV:
+"the sixth curtain you shall double over at the front of the tent" — the
+verse never mentions the door; the door-covering FUNCTION is inferred);
+half-curtain overhang at the back (26:12);
+one-cubit side overhangs (26:13). Disputed: whether side overhangs hang
+outside the boards or fold over the ridge; the exact fold of the doubled
+front section. **Scene choice:** overhangs hang outside the boards (inferred);
+doubling rendered as a front flap (inferred).
+
+## U-3 — Veil size and door screen placement (inferred)
+The veil's dimensions are not stated; it hangs "under the clasps" (26:33).
+The gold clasps couple two sets of five 4-cubit linen curtains (26:3–6), so
+the curtain set spans 20 cubits from either edge, but where the covering's
+edge lies relative to the boards is unstated. **Scene choice (inferred):**
+veil spans the full 10-cubit interior width and the full 10-cubit board
+height; door screen is the innermost barrier at the east entrance of the
+tent. The identification of the 26:36–37 screen with the entrance doorway is
+**inferred**; some equate it with the court gate screen (27:16) — the scene
+renders both separately and never merges them. **T09 update (2026-12-14,
+implemented + verified):** the scene choice is now built — veil plane at
+x = −16.002 m, footprint 4.572 × 4.572 m (full 10-cubit width × full
+10-cubit board height), 4 pillars on 4 SILVER bases with gold hooks
+(26:32; 36:36 materials explicit); door screen 0.1143 m (0.25c) west of
+the door plane (−6.858 m), 5 pillars on 5 BRONZE bases (26:37; 36:38
+materials explicit). Self-check numbers in implementation-log.md
+(2026-12-14).
+
+## U-4 — Tent west margin / interior plan spacing (inferred)
+The text fixes the tent at 30×10 and the court at 100×50, but the tent's
+position within the court (distances to the gate, walls) is unstated. The
+scene uses a ~5-cubit west margin (tent west face ~5 cubits inside the west
+wall) — **inferred**, not claimed. **T09 note (2026-12-14):** the veil
+(x = −16.002) and door screen are anchored to TENT_ANCHORS — the tent's
+own frame — so U-4's margin uncertainty shifts them uniformly with the
+whole tent; the interior room divisions (Most Holy 10c west face → veil;
+Holy Place 20c veil → door) are measured from the tent's walls and stay
+explicit regardless of the court placement.
+
+## U-5 — Altar, basin, lampstand, incense altar positions (explicit + inferred distances)
+Explicit: altar "at the entrance of the tent of meeting" (40:29); basin
+"between the tent of meeting and the altar" (40:30); table north (40:22);
+lampstand south (40:24); incense altar before the veil (40:26). Distances
+between them are not stated. **Scene choice (inferred — final values as
+implemented in src/config/layout.js):** altar near face 5 cubits east of the
+door plane (door x=−6.858 m; near face −4.572 m; center −3.429 m); basin
+center midway between door plane and altar near face (x=−5.715 m), keeping
+the 40:30 relation (basin between tent and altar); incense altar on the axis
+~2 cubits east of the veil plane (x≈−15.088 m); table/lampstand centered in
+the Holy Place (x≈−11.430 m) with a 1-cubit gap from the inner wall faces
+(z=∓1.143 m: inner faces ∓1.829 ± 1c gap + ½c half-depth). All labeled
+inferred in-app. Lampstand shape/size not stated
+(inferred ~2-cubit seven-branch stand); the branch PLANE is also not
+stated — the scene sweeps the branches EAST–WEST because the layout's
+north–south reach would breach the inner south-wall clearance (scene
+choice, labeled in holyPlaceFurnishings.js META lampBranch). **T09 note
+(2026-12-14):** the veil plane this section's incense-altar distance
+referenced is now BUILT and verified at x = −16.002 m, so the incense
+altar's ~2-cubit-east-of-veil placement (x ≈ −15.088 = veilX + 0.9144)
+is measured against a real, self-checked plane — the ~2c distance itself
+remains inferred.
+
+## U-6 — Orientation convention (scene engineering)
+Scripture does not prescribe axes. Scene convention: +X = east (gate side),
++Y = up, +Z = south. Facing west from the gate, north is on the viewer's
+right. Documented in-app.
+
+## U-7 — Ark orientation in the Most Holy Place (placement inferred;
+cherubim facing explicit)
+Ex 25–26 do not state which way the ark faces or where it stands. The scene
+places the ark against the **west wall**, poles east–west — the majority
+reconstruction (inferred). The cherubim facing is EXPLICIT (25:20: "their
+faces one to another; toward the mercy seat shall the faces of the cherubim
+be"): with the long axis east–west, the two cherubim stand at the two ends
+facing each other; only the west cherub faces east toward the veil.
+(Earlier wording here said "cherubim facing east toward the veil" as if the
+facing itself were inferred — corrected 2026-12-13.) 1 Kings 8:6–9 (Solomon's
+temple: "nothing there except the two stone tablets") is cited for the
+tablets-only default; the manna jar and Aaron's rod appear only in the
+Hebrews 9:4 overlay.
+
+## U-8 — Silver socket distribution (explicit) and dimensions (inferred)
+The 2-per-frame distribution is EXPLICIT for every wall frame: 40 south
+(26:19; 36:24), 40 north (26:21; 36:26), 16 west/corner (26:25; 36:30 —
+"under every frame two bases"); tenons explicit (36:22); the 100 total is
+explicit (38:27, "a hundred bases for the hundred talents"), completed by
+the 4 veil bases (26:32). (Earlier wording here called the distribution
+inferred and quoted a non-existent verse text — corrected 2026-12-13.)
+**T09 verification (2026-12-14):** the arithmetic is confirmed in the
+built scene — tent.js checks 96 wall sockets, veilAndScreen.js builds
+exactly the 4 silver veil bases (self-check `socketsBuilt: 4`);
+96 + 4 = 100, and no separate veil-socket group exists.
+What remains INFERRED: socket/base DIMENSIONS and tenon positions — the
+text is silent. Scene choice: silver collars 0.6 × 1.4 × 0.4 cubits
+(along × across × height), tenons at ¼/¾ of board width. No extra sockets
+are invented.
+
+## U-9 — Bar routing (explicit text, disputed reconstruction)
+26:26–28; 36:31–33: 5+5+5 bars plus one middle bar "reaching from end to
+end" halfway up — half of 10 cubits = 2.286 m, EXPLICIT. The text does not
+say where along the height the 15 side bars sit, nor how the bars (the
+middle bar especially) pass the corner frames. **Scene choices (labeled):**
+side bars run OUTSIDE the boards at odd-twelfth heights {1,3,5,7,9}/12 ×
+wall height (never at half height, so no side bar collides with the
+explicit middle bar); the middle bar runs the full 30-cubit length just
+outside the SOUTH boards, its ends stopping at the wall span; one ring
+mounts at each board center on each bar level. Whether the middle bar
+instead wrapped around the corners is disputed and unresolved.
+
+## U-10 — Altar horn height, grating detail, basin/lampstand/incense proportions (inferred)
+Horns ~0.5 cubit; grating under the ledge at half height; basin and
+lampstand proportions from later tradition (Josephus, MishnahTamid) — all
+inferred and labeled in-app.
+
+## U-11 — Tachash translation (disputed)
+"tachash" rendered "badgers'" (KJV/ESV), "sealskins," or "dolphins" by
+different traditions. The scene never claims a translation; the layer is
+labeled disputed.
+
+## U-12 — Court hangings spacing (inferred)
+Per-side pillar/base counts are explicit (20 S, 20 N, 10 W, 3+3 E sections,
+4 gate — Ex 27:10–17; 38:10–19); the 56 hanging subtotal (20+20+10+3+3) and
+the 60 total (+4 gate) are derived arithmetic, never stated. Positions are
+not stated beyond the gate composition. Scene: posts centered per side span
+(`centeredPositions()` in layout.js) — each side divides evenly into
+5-cubit segments (100/20, 50/10, 15/3, 20/4), so every post sits 2.5 cubits
+in from the span ends; the 4 gate pillars land at z = ±2.5/±7.5.
+INFERRED — labeled in the UI.
+
+## U-13 — Board thickness / inner-face offsets (inferred)
+The text gives board length and width (10 × 1.5 cubits, 26:16) but says
+nothing about thickness. The scene uses 1 cubit (0.4572 m), with inner wall
+faces offset inward by that thickness (inner west x=−20.117 m; inner
+north/south z=∓1.829 m). Room divisions are measured between outer wall
+planes (Most Holy 10 cubits: west face plane → veil; Holy Place 20 cubits:
+veil → door), so the room-length figures stay explicit; only furniture
+clearances that depend on inner faces inherit this inference. Label:
+**inferred**, text silent.
+
+## U-14 — Court post height and all fitting dimensions (inferred)
+The text states post counts and the hanging height (5 cubits, 27:9) but says
+nothing about post height, base size, shaft radius, capital, fillet, or hook
+dimensions. The scene sets posts to the same 5-cubit height as the hangings
+(so hangings hang from hooks at their full stated height) and sizes every
+fitting proportionally (COURT_POST in layout.js: base r=0.4c × h=0.25c;
+shaft r=0.14c; capital r=0.24c × h=0.2c; fillet r=0.17c × h=0.1c; hook
+0.22c × 0.12c × 0.14c; hanging inset 0.25c). All INFERRED — labeled in the
+UI metadata (court.js META notes reference U-14). **T09 update
+(2026-12-14):** the veil and tent-door screen pillars reuse this exact
+profile (VEIL / TENT_DOOR_SCREEN in layout.js mirror COURT_POST), so
+U-14's inferred dimensions apply to them too; the 0.02 m hook-tip embed
+convention and the hookTip offset (shaftR + hook.alongM − 0.02 ≈ 0.144592
+m, axis west of the fabric plane so tips touch it) carry over unchanged,
+and the screen's 0.25c inset from the door plane follows the hanging-inset
+precedent. All still INFERRED.
+
+## U-15 — Court pegs: count, positions, dimensions (inferred; material explicit)
+Bronze pegs are EXPLICIT — 27:19 ("all the pegs of the court, shall be of
+bronze"); 38:20 ("all the pegs for the tabernacle and for the court all
+around were of bronze"); inventoried again at 38:31; pegs appear with cords
+in the transport lists (Num 3:37; 4:32). The text gives NO count, positions,
+or dimensions for pegs (nor for the tent pegs, which arrive with the tent in
+T05). Scene reconstruction: one stake per post (60 court pegs), leaning
+against the post base on the court-interior side; length 0.5c, radius
+0.06c, tilt 45° (COURT_PEG in layout.js). Count model, positions, and all
+dimensions INFERRED — labeled in the UI metadata (court.js META.peg cites
+U-15). Whether pegs also fastened cords or the hangings' bottom edges at
+intervals along the curtains is not stated and is not modeled.
+
+## U-16 — Walk-mode player parameters and spawn (inferred; text silent)
+T10 (2026-12-14) navigation is entirely a modern scene choice — the
+master prompt and Scripture say nothing about how a visitor moves
+through the scene. Inferred values, all labeled in code comments
+(firstPerson.js / main.js headers cite this entry): player collision
+radius 0.22 m; eye height 1.65 m (the old tracker draft's "1.7 m" was
+never in the spec — the spec only says "cannot pass through solid
+boards or furniture"); walk 1.4 m/s, sprint 2.8 m/s; spawn 4 m east of
+the gate on the court axis at (26.86, 0) facing west (yaw +π/2); key
+bindings W/A/S/D + arrows, Shift sprint, V toggle, F exit, Esc
+releases pointer lock. Step-overable-by-design (no colliders): pillar
+bases (0.25c high) and the ark poles (two thin rods ~0.3c above the
+floor) — a judgment call, not a biblical claim. The self-check route's
+detours (altar staircase south, lampstand two-leg, veil side window)
+are consequences of the built geometry, not constraints from the text.
+
+## U-17 - Guided-tour camera parameters and flight behavior (inferred; spec silent)
+T12 (2026-12-14) guided tour: the 14 STOPS and their order are explicit
+(§3.5 of the master prompt), but everything about HOW the tour moves is a
+modern scene choice: camera positions/targets per stop (tourContent.js —
+interior viewpoints at roughly eye height inside the structure, exterior
+elevated; all keep the camera above its orbit target); transition duration
+1.6 s ease-in-out-cubic; auto-advance dwell 12 s per stop with pause
+freeze; the last stop never wraps (auto-advance pauses there). Flights are
+STRAIGHT LINES and are NOT collision-checked — the tour flies a camera,
+not a player, so a flight can pass through fabric partitions (consistent
+with D-14 walk-through) and even through solid geometry in principle
+(no measured case in the shipped poses). User drag during a flight
+cancels it (interrupt) and re-enables orbit; exit restores the exact
+pre-tour camera state (instant on the V-key/walk-button handoff, animated
+on Exit/Escape). All labeled in src/ui/tour.js + src/data/tourContent.js
+headers and in the tour card text where it affects interpretation (e.g.
+the veil stop's D-14 note).

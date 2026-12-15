@@ -1,0 +1,377 @@
+// ============================================================================
+// tour.js — T12 guided tour controller + UI (master prompt §3.5, T12 spec).
+//
+// Design:
+//   - 14 ordered stops from src/data/tourContent.js (§3.5 wording verbatim).
+//   - Camera transitions: ease-in-out-cubic lerp of camera.position AND
+//     orbit target over TOUR_TRANSITION_S seconds, driven by update(dt).
+//     Interactive frames come from sceneManager.onFrame (SceneManager calls
+//     it AFTER controls.update() so tour-written camera state wins the
+//     frame); the deterministic headless self-check bypasses the loop and
+//     calls update(dt) directly with a fixed dt (same pattern as T10's
+//     firstPerson.step(dt)).
+//   - Orbit controls are DISABLED during a transition and re-enabled on
+//     arrival; a user pointerdown during a transition CANCELS it
+//     (interrupt()) so dragging never fights the tour and the user is never
+//     trapped. Exit always restores the exact pre-tour camera state.
+//   - Highlight: Box3 union of the active stop's objectData entries, drawn
+//     as a Box3Helper named 'tourHighlight' (cool blue, distinct from the
+//     info panel's gold 'infoPanelHighlight'; raycast stubbed). Removed on
+//     exit (scene children back to baseline).
+//   - Card UI: bottom-centre, step counter, title, concise narration, refs,
+//     Prev / Pause-Resume / Next / Exit buttons. Auto-advance dwell of
+//     TOUR_DWELL_MS per stop (SCENE CHOICE — the spec says nothing about
+//     timing); pause freezes the dwell timer; the last stop does not wrap
+//     (auto-advance pauses there instead).
+//   - Navigation coexistence: start() exits walk mode first (FP would own
+//     the camera); while the tour is active, main.js routes V/walk-button
+//     through exit({instant:true}) so FP entry never snapshots a
+//     mid-flight camera. Escape exits the tour (infoPanel's own Escape
+//     handler still closes the panel — both may fire; that is intended).
+//   - Straight-line transitions may pass through fabric partitions
+//     (walk-through per D-14) and are NOT collision-checked — the tour
+//     flies a camera, not a player (labeled in tourContent.js + docs).
+// ============================================================================
+
+import * as THREE from 'three';
+import { TOUR_STOPS } from '../data/tourContent.js';
+import { getObjectById } from '../data/objectData.js';
+
+const TOUR_TRANSITION_S = 1.6; // SCENE CHOICE — spec silent on timing
+const TOUR_DWELL_MS = 12000; // SCENE CHOICE — auto-advance dwell per stop
+const HIGHLIGHT_COLOR = 0x7ab8e8; // cool blue — distinct from panel gold
+const HIGHLIGHT_NAME = 'tourHighlight';
+
+const easeInOutCubic = (t) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+export function createTour(sceneManager) {
+  const canvas = sceneManager.renderer.domElement;
+
+  // ------------------------------------------------------------------ state
+  let active = false;
+  let stopIndex = 0;
+  let paused = false;
+  let dwellMs = TOUR_DWELL_MS;
+  let dwellElapsedMs = 0;
+  let transition = null; // { fromPos, fromTarget, toPos, toTarget, t } | null
+  let savedState = null; // { pos: Vector3, target: Vector3 } pre-tour camera
+  let highlight = null; // THREE.Box3Helper | null
+
+  // ---------------------------------------------------------------- card UI
+  const card = document.createElement('div');
+  card.id = 'tour-card';
+  card.setAttribute('role', 'region');
+  card.setAttribute('aria-label', 'Guided tour');
+  card.style.cssText = [
+    'position:fixed', 'bottom:12px', 'left:50%', 'transform:translateX(-50%)',
+    'z-index:12', 'display:none',
+    'width:min(560px, calc(100vw - 24px))',
+    'font:13px/1.5 system-ui, sans-serif', 'color:#e8e2d4',
+    'background:rgba(11,14,20,0.92)',
+    'border:1px solid rgba(232,226,212,0.35)', 'border-radius:10px',
+    'padding:12px 14px',
+  ].join(';');
+
+  const counterEl = document.createElement('div');
+  counterEl.style.cssText =
+    'font-size:11px; letter-spacing:0.06em; text-transform:uppercase; opacity:0.75;';
+  const titleEl = document.createElement('strong');
+  titleEl.style.cssText = 'display:block; font-size:15px; margin:2px 0 6px;';
+  const bodyEl = document.createElement('div');
+  const refsEl = document.createElement('div');
+  refsEl.style.cssText = 'font-size:12px; opacity:0.9; margin-top:6px;';
+  const buttonsEl = document.createElement('div');
+  buttonsEl.style.cssText = 'display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;';
+
+  const btnCss =
+    'font:12.5px system-ui, sans-serif; color:#e8e2d4;' +
+    'background:rgba(232,226,212,0.1); border:1px solid rgba(232,226,212,0.35);' +
+    'border-radius:6px; padding:5px 12px; cursor:pointer;';
+
+  const prevBtn = document.createElement('button');
+  prevBtn.type = 'button';
+  prevBtn.textContent = '← Previous';
+  prevBtn.style.cssText = btnCss;
+  const pauseBtn = document.createElement('button');
+  pauseBtn.type = 'button';
+  pauseBtn.textContent = 'Pause';
+  pauseBtn.style.cssText = btnCss;
+  const nextBtn = document.createElement('button');
+  nextBtn.type = 'button';
+  nextBtn.textContent = 'Next →';
+  nextBtn.style.cssText = btnCss;
+  const exitBtn = document.createElement('button');
+  exitBtn.type = 'button';
+  exitBtn.textContent = 'Exit tour';
+  exitBtn.style.cssText = btnCss + ' margin-left:auto;';
+
+  buttonsEl.appendChild(prevBtn);
+  buttonsEl.appendChild(pauseBtn);
+  buttonsEl.appendChild(nextBtn);
+  buttonsEl.appendChild(exitBtn);
+  card.appendChild(counterEl);
+  card.appendChild(titleEl);
+  card.appendChild(bodyEl);
+  card.appendChild(refsEl);
+  card.appendChild(buttonsEl);
+  document.body.appendChild(card);
+
+  // --------------------------------------------------------------- highlight
+  function clearHighlight() {
+    if (highlight) {
+      sceneManager.scene.remove(highlight);
+      highlight = null;
+    }
+  }
+
+  function setHighlight(entryIds) {
+    clearHighlight();
+    const partIds = new Set();
+    for (const id of entryIds) {
+      const entry = getObjectById(id);
+      if (!entry) continue; // unknown id: skip silently (content is verified)
+      for (const p of entry.partIds) partIds.add(p);
+    }
+    if (partIds.size === 0) return;
+    const box = new THREE.Box3();
+    let found = false;
+    sceneManager.scene.traverse((obj) => {
+      if (obj.isMesh && obj.userData.biblical && partIds.has(obj.userData.biblical.id)) {
+        box.union(new THREE.Box3().setFromObject(obj));
+        found = true;
+      }
+    });
+    if (!found) return;
+    highlight = new THREE.Box3Helper(box, HIGHLIGHT_COLOR);
+    highlight.name = HIGHLIGHT_NAME;
+    highlight.raycast = () => {}; // never intercept selection rays
+    sceneManager.scene.add(highlight);
+  }
+
+  // ------------------------------------------------------------------ card
+  function renderCard() {
+    const stop = TOUR_STOPS[stopIndex];
+    counterEl.textContent =
+      `Guided tour — stop ${stopIndex + 1} of ${TOUR_STOPS.length}` +
+      (paused ? ' (paused)' : '');
+    titleEl.textContent = stop.title;
+    bodyEl.textContent = '';
+    for (const paragraph of stop.body) {
+      const p = document.createElement('p');
+      p.style.cssText = 'margin:4px 0;';
+      p.textContent = paragraph;
+      bodyEl.appendChild(p);
+    }
+    refsEl.textContent = 'References: ' + stop.refs.join(' · ');
+    prevBtn.disabled = stopIndex === 0;
+    nextBtn.disabled = stopIndex === TOUR_STOPS.length - 1;
+    pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+  }
+
+  // -------------------------------------------------------------- transitions
+  function beginTransition(toPos, toTarget) {
+    transition = {
+      fromPos: sceneManager.camera.position.clone(),
+      fromTarget: sceneManager.controls.target.clone(),
+      toPos: toPos.clone(),
+      toTarget: toTarget.clone(),
+      t: 0,
+    };
+    sceneManager.controls.enabled = false; // user drag cancels instead (below)
+  }
+
+  function goToStop(index) {
+    stopIndex = Math.max(0, Math.min(TOUR_STOPS.length - 1, index));
+    dwellElapsedMs = 0;
+    const stop = TOUR_STOPS[stopIndex];
+    beginTransition(
+      new THREE.Vector3(...stop.pose.pos),
+      new THREE.Vector3(...stop.pose.target)
+    );
+    setHighlight(stop.entryIds);
+    renderCard();
+  }
+
+  /** Cancel an in-flight transition (user grabbed the camera mid-flight). */
+  function interrupt() {
+    if (!active || !transition) return false;
+    transition = null;
+    sceneManager.controls.enabled = true;
+    sceneManager.controls.update();
+    return true;
+  }
+
+  // ------------------------------------------------------------------- API
+  function start() {
+    if (active) return false;
+    // Walk mode owns the camera — hand back to orbit BEFORE snapshotting.
+    if (sceneManager.isFirstPerson()) sceneManager.exitFirstPerson();
+    savedState = {
+      pos: sceneManager.camera.position.clone(),
+      target: sceneManager.controls.target.clone(),
+    };
+    active = true;
+    paused = false;
+    card.style.display = 'block';
+    goToStop(0);
+    return true;
+  }
+
+  function exit({ instant = false } = {}) {
+    if (!active) return false;
+    active = false;
+    paused = false;
+    card.style.display = 'none';
+    clearHighlight();
+    const home = savedState;
+    savedState = null;
+    if (!home) return true;
+    if (instant || !transition) {
+      transition = null; // never leave a flight running after an instant exit
+      sceneManager.camera.position.copy(home.pos);
+      sceneManager.controls.target.copy(home.target);
+      sceneManager.controls.enabled = true;
+      sceneManager.controls.update();
+    } else {
+      // Animate back to the pre-tour state; controls re-enable on arrival
+      // (update() finishes the transition then restores).
+      beginTransition(home.pos, home.target);
+      // Mark it as a RETURN transition: on completion, deactivate fully.
+      transition.isReturn = true;
+    }
+    return true;
+  }
+
+  function next() {
+    if (!active) return false;
+    if (stopIndex >= TOUR_STOPS.length - 1) return false; // no wrap
+    goToStop(stopIndex + 1);
+    return true;
+  }
+
+  function prev() {
+    if (!active) return false;
+    if (stopIndex <= 0) return false;
+    goToStop(stopIndex - 1);
+    return true;
+  }
+
+  function pause() {
+    if (!active) return false;
+    paused = true;
+    renderCard();
+    return true;
+  }
+
+  function resume() {
+    if (!active) return false;
+    paused = false;
+    renderCard();
+    return true;
+  }
+
+  function togglePause() {
+    return paused ? resume() : pause();
+  }
+
+  /**
+   * Advance the tour by dt seconds: transitions (ease), then the dwell
+   * timer (auto-advance). A RETURN flight (exit animation) keeps running
+   * even though `active` is already false — it must finish so the camera
+   * lands home and controls re-enable. Returns false when nothing to do.
+   * Pure time-step — the headless self-check drives this with fixed dt.
+   */
+  function update(dt) {
+    if (!active && !transition) return false;
+    if (transition) {
+      transition.t += dt;
+      const k = easeInOutCubic(Math.min(1, transition.t / TOUR_TRANSITION_S));
+      sceneManager.camera.position.lerpVectors(
+        transition.fromPos, transition.toPos, k
+      );
+      sceneManager.controls.target.lerpVectors(
+        transition.fromTarget, transition.toTarget, k
+      );
+      if (transition.t >= TOUR_TRANSITION_S) {
+        const wasReturn = transition.isReturn === true;
+        transition = null;
+        sceneManager.controls.enabled = true;
+        sceneManager.controls.update();
+        if (wasReturn) return true; // exit animation finished; already inert
+      }
+      return true;
+    }
+    if (!active) return true; // (unreachable today, kept for safety)
+    if (!paused) {
+      dwellElapsedMs += dt * 1000;
+      if (dwellElapsedMs >= dwellMs) {
+        dwellElapsedMs = 0;
+        if (stopIndex < TOUR_STOPS.length - 1) {
+          goToStop(stopIndex + 1);
+        } else {
+          paused = true; // last stop: auto-advance pauses, never wraps
+          renderCard();
+        }
+      }
+    }
+    return true;
+  }
+
+  // ------------------------------------------------------------- interaction
+  prevBtn.addEventListener('click', () => prev());
+  nextBtn.addEventListener('click', () => next());
+  pauseBtn.addEventListener('click', () => togglePause());
+  exitBtn.addEventListener('click', () => exit());
+
+  // Drag-cancel: grabbing the canvas mid-transition stops the flight.
+  canvas.addEventListener('pointerdown', () => interrupt());
+
+  // Escape exits the tour (no preventDefault — infoPanel's Escape handler
+  // and the walk-mode unlock path are untouched).
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'Escape' && active) exit();
+  });
+
+  return {
+    start,
+    exit,
+    next,
+    prev,
+    pause,
+    resume,
+    togglePause,
+    update,
+    interrupt,
+    isActive: () => active,
+    isPaused: () => paused,
+    stopIndex: () => stopIndex,
+    stopCount: TOUR_STOPS.length,
+    transitionActive: () => transition !== null,
+    /** Current camera pose as arrays (self-check assertions). */
+    getCameraPose() {
+      return {
+        pos: sceneManager.camera.position.toArray(),
+        target: sceneManager.controls.target.toArray(),
+      };
+    },
+    /** Pre-tour saved state (for the self-check; null when inactive). */
+    getSavedState() {
+      return savedState
+        ? { pos: savedState.pos.toArray(), target: savedState.target.toArray() }
+        : null;
+    },
+    highlightName: HIGHLIGHT_NAME,
+    // NOTE: accessor syntax on the PROPERTY name (get dwellMs() {...}), not
+    // a nested { get(), set() } object — the latter is just a plain object
+    // with two methods and never touches the closure variable (T12 bug,
+    // caught by the auto-advance self-check).
+    get dwellMs() {
+      return dwellMs;
+    },
+    set dwellMs(v) {
+      dwellMs = v;
+    },
+    card,
+  };
+}

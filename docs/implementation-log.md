@@ -1,0 +1,1409 @@
+# Implementation Log — Tabernacle 3D
+
+Chronological record of what was done, what was verified, and what remains.
+Status vocabulary: NOT_STARTED / IN_PROGRESS / BLOCKED / IMPLEMENTED / VERIFIED.
+
+## 2026-12-13 — Session start
+
+### Environment verification (VERIFIED)
+- node v20.19.5, npm 10.8.2, git 2.56.1, Python 3.13.14 — all present.
+- Edge at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`
+  available for headless screenshot verification (T13).
+
+### Scripture extraction (IMPLEMENTED — content verified, not audited as a whole)
+- 19 chapter files in `docs/source-verses/` (12 core + 7 cross-reference):
+  exodus-16/25/26/27/28/29/30/35/36/37/38/40, leviticus-16/24, numbers-3/4/17,
+  1_kings-8, hebrews-9.
+- Source: ESV text via biblehub (fetched 2026-12-13); full chapters, footnote
+  spans stripped, chapter footnotes cut at `mainfootnotes`.
+
+### Verification reads (VERIFIED — these passages were read directly from the
+extracted files and confirmed):
+- Altar 5×5×3, horns one piece, bronze overlay, grating + 4 rings, poles
+  (Ex 27:1–8; 38:1–7).
+- Court 100×50, hangings 5 high, post counts 20+20+10+6 = 56 + 4 gate
+  (Ex 27:9–18; 38:9–19).
+- Boards 20+20+6+2 corner, 10 high × 1.5 wide, 100 silver sockets, bars
+  5+5+5 + end-to-end middle bar (Ex 26:15–29; 36:20–34; 38:27).
+- Veil: 4 pillars gold-overlaid, gold hooks, 4 silver bases (26:31–32) —
+  **correction made**: hooks are gold, not silver.
+- Door screen: 5 pillars gold-overlaid, gold hooks, 5 bronze bases
+  (26:36–37; 36:37–38).
+- Coverings: 10 linen 28×4 + cherubim, 11 goats' hair 30×4, rams' skins,
+  tachash, goatskins; 26:9 doubled front, 26:12 half back, 26:13 1-cubit
+  overhangs (Ex 26:1–14; 36:8–19).
+- Ark 2.5×1.5×1.5, rings on four feet, poles remain (25:10–15; 37:1–9);
+  mercy seat 2.5×1.5, cherubim facing each other + mercy seat, wings up
+  (25:17–22; 37:6–9).
+- Incense altar 1×1×2, horns one piece, gold rings under molding
+  (30:1–6; 37:25–28).
+- Table 2×1×1.5 north, 12 loaves two rows of six + frankincense
+  (25:23–30; 37:10–17; Lev 24:5–9); lampstand south (40:24); altar at tent
+  entrance (40:29); basin between tent and altar (40:30).
+- Access rules (Lev 16:1–4, 11–15, 29–34; Heb 9:6–8); ark contents nuance
+  (Heb 9:4 vs 1 Kgs 8:9; Num 17:10; Ex 16:32–34).
+- Transport covering order (Num 4:5–11) — used for the disputed-stack
+  discussion only.
+
+### Research (VERIFIED via web, recorded here for audit)
+- Covering arrangement confirmed disputed (Biblica Analytica tabernacle
+  page; BiblicalTraining). No source claims certainty → scene labels it
+  disputed (U-1, U-11).
+- Bar routing consensus (Ellicott's via openbible): bars hold boards, rings
+  on boards, middle bar end-to-end; routing inferred (U-9).
+
+### Deliverables written this session (IMPLEMENTED — content pending review)
+- docs/biblical-specification.md
+- docs/dimensions-and-counts.csv
+- docs/uncertainties-and-inferences.md
+- docs/biblical-decisions.md
+- docs/known-issues.md
+- docs/task-tracker.md
+- docs/implementation-log.md (this file)
+
+### Not yet done
+- T01 onward (scaffold, layout module, structures, …). See task-tracker.md.
+- No code exists yet; no tests run; nothing committed (no git repo).
+
+## 2026-12-13 — T01: project scaffold + central layout module
+
+### Files created (IMPLEMENTED)
+- `src/config/layout.js` — rewritten cleanly from scratch after the first
+  draft failed (syntax error, stale derivations). Contains: CUBIT_METERS=
+  0.4572 + `cubits()` helper; orientation constants (U-6); court bounds
+  centered at origin; GATE; BOARD_COUNTS / SOCKETS / BARS; TENT_ANCHORS
+  (west face −20.574, door −6.858, veil −16.002, room centers −18.288 /
+  −11.430, inner-face offsets per U-13); furnishings (altar −3.429, basin
+  −5.715, table/lampstand z=∓3.429, incense altar −15.088, ark −19.317);
+  `evenPositions()` post helper (explicit counts; superseded in T03 by
+  `centeredPositions()`, U-12 spacing);
+  COLLIDERS boxes for T09.
+- `src/main.js` — appends the renderer canvas to `#app` (index.html
+  provides a div, not a canvas), minimal HUD, resize wiring, exposes
+  `window.__tabernacle` / `__tabernacleReady`, and a `?selfcheck=1`
+  DOM diagnostic (context health, draw stats, 8×8 framebuffer pixel sample).
+- `src/scene/SceneManager.js` — renderer + soft shadows, perspective camera,
+  OrbitControls, hemisphere + directional light, desert ground + court
+  floor, translucent hanging/gate placeholders, tent massing box + veil
+  plane marker, altar/laver placeholders — all positioned from layout.js.
+
+### Verification (VERIFIED 2026-12-13)
+- `npm run build`: **passes** (vite 5.4.21; 8 modules; ~495 kB bundle).
+- Headless Edge (`--headless`, SwiftShader ANGLE) against `vite preview`,
+  `?selfcheck=1 --dump-dom`:
+  `SELFCHECK {"ready":true,"contextLost":false,"drawCalls":19,
+  "triangles":252,"sceneChildren":15,"pixelSample":{"grid":"8x8",
+  "uniqueColors":13,"minLuminance":56,"maxLuminance":177}}`
+  → WebGL context healthy, scene drawn, framebuffer non-uniform (not a
+  blank/black frame). A 167 KB screenshot was also captured earlier, but
+  this agent cannot visually inspect images — the self-check numbers above
+  are the evidence, not the screenshot.
+- Ops note: a preview server spawned by a timed-out background shell had
+  survived its wrapper and held port 4173 (IPv6 `::1` only, which the first
+  IPv4 readiness probe missed); killed (PID 16112), restarted clean.
+
+### Docs synced (this session)
+- task-tracker.md: T01 → VERIFIED.
+- uncertainties-and-inferences.md: U-5 rewritten to the final layout values
+  (stale "~6 m / further east" text removed — it also contradicted 40:30);
+  U-13 added (board thickness / inner-face offsets, referenced by layout.js).
+- known-issues.md: KI-9 updated (self-check exists; no test suite yet).
+
+### Current state
+- Project builds and renders headlessly. Next: T02 materials library.
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-13 — T02: materials library
+
+### Files (IMPLEMENTED)
+- `src/materials/materials.js` (new) — single module owning every scene
+  material. 16 materials: bronze; goldSolid (25:17, 25:31); goldOverlay
+  (25:10–11, 30:1–3, 26:29–38); silver (27:17, 26:32, 38:27); acaciaWood
+  (25:10, 26:15); linenWhite (26:1); techeletBlue / argamanPurple /
+  shaniScarlet (needlework yarns — hue artistic, INFERRED);
+  needleworkMixed (single-plane stand-in until T03/T09 real weaving);
+  goatsHair (26:7); ramsSkinsDyedRed (26:14); tachash (26:14 — metadata
+  DISPUTED per U-11/KI-2, neutral color, no translation claim);
+  goatsSkins (26:14); groundSand / courtEarth (INFERRED — the text never
+  states a ground or court-floor material; no marble anywhere in range).
+  Each material: `userData.biblical = {id, refs[], certainty, note}` for the
+  T11 info panels. `materialCatalog()` returns a serializable catalog;
+  `catalogIsValid()` enforces refs-array + allowed-certainty + non-empty note.
+  Certainty constants exported as `CERTAINTY` (explicit/inferred/disputed).
+- `src/scene/SceneManager.js` — rewritten: placeholder builders now consume
+  `createMaterials()`; zero inline materials remain. Court-hanging
+  placeholders use linenWhite clones (translucent); gate-screen and veil
+  markers use needleworkMixed clones.
+- `src/main.js` — self-check extended with `materials: {count, catalogValid,
+  ids}` so library schema health is verified at runtime, not just at build.
+
+### Verification (VERIFIED 2026-12-13)
+- `npm run build`: **passes** (vite 5.4.21; 9 modules; ~500 kB bundle).
+- Headless Edge self-check (`?selfcheck=1 --dump-dom`) against the same
+  preview server (node PID 3836, ::1:4173):
+  `SELFCHECK {"ready":true,"contextLost":false,"drawCalls":19,
+  "triangles":252,"sceneChildren":15,"pixelSample":{"grid":"8x8",
+  "uniqueColors":13,"minLuminance":66,"maxLuminance":177},
+  "materials":{"count":16,"catalogValid":true,"ids":[bronze, goldSolid,
+  goldOverlay, silver, acaciaWood, linenWhite, techeletBlue, argamanPurple,
+  shaniScarlet, needleworkMixed, goatsHair, ramsSkinsDyedRed, tachash,
+  goatsSkins, groundSand, courtEarth]}}`
+  → all 16 materials pass schema validation in the running app; scene still
+  healthy (draw/triangle counts unchanged as expected — T02 changes styling,
+  not geometry; luminance range shifted slightly with new material params).
+
+### Honesty notes
+- Tachash: never claims a translation; DISPUTED metadata attached (U-11).
+- Needlework hues (blue/purple/scarlet) labeled INFERRED — the text names
+  the yarns, not pigments.
+- Court floor explicitly noted as having NO textual basis (no marble).
+
+### Current state
+- Builds + renders headlessly with validated material library.
+- Next: T03 court (posts, hangings, gate screen, bases — real geometry).
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-13 — T03: court structures (posts, bases, hangings, gate screen, pegs)
+
+### Files (IMPLEMENTED → VERIFIED this entry)
+- `src/structures/court.js` (new) — `buildCourt(materials)` returns
+  `{group, diagnostics}`. Bronze base/shaft posts with silver capital,
+  fillet, and hook; fine twined linen hangings, ONE continuous curtain per
+  side (south/north/west + 2 east gate-side sections = 5 planes, set just
+  inside the post line — inferred); gate screen as a striped needlework
+  canvas texture (colors explicit blue/purple/scarlet + linen; stripe
+  pattern inferred) on 20 × 5 cubit span between the 4 gate pillars;
+  tapered bronze pegs leaning against each post base on the court-interior
+  side (U-15 — count/dims inferred, bronze explicit 27:19; 38:20). Every
+  mesh carries `userData.biblical` metadata (T11-ready) sourced from a
+  `META` table citing verse refs + certainty + uncertainty IDs.
+  `diagnostics` reports postsBuilt per side + total, basesBuilt, pegsBuilt,
+  hangingsBuilt, gateScreen dims/pillars, and `matchesLayout` comparing
+  every built count against `COURT_POSTS`.
+- `src/config/layout.js` — post total corrected 56 → 60 with new
+  `hangingSubtotal: 56` field (56 hanging + 4 gate; totals are derived
+  arithmetic, never stated in the text); `COURT_PEG` block added
+  (onePerPost, length 0.5c, radius 0.06c, 45° tilt); dead `evenPositions()`
+  removed; header uncertainty range extended to U-15.
+- `src/scene/SceneManager.js` / `src/main.js` — `_addCourt()` consumes
+  `buildCourt`; HUD text and comments corrected to 60 posts; self-check
+  already surfaces `out.court` diagnostics.
+
+### Post-count audit (the 56 → 60 correction)
+- Per-side counts explicit: 20 S + 20 N + 10 W + 3+3 E sections = 56
+  hanging posts/bases (27:10–15; 38:10–15, 17). Gate screen: "four pillars
+  with their four bases" (27:16; 38:19) → 60 total posts and bases.
+  Neither subtotal nor total is stated anywhere in the text — labeled
+  derived in docs. Stale "56 total" claims fixed in
+  biblical-specification.md, task-tracker.md, implementation-log.md (this
+  entry), and the CSV; hanging-bases CSV row stays 56 (correct subtotal).
+- Peg verses verified in source files: 27:19 ("all the pegs of the court,
+  shall be of bronze"); 38:20 ("all the pegs for the tabernacle and for the
+  court all around were of bronze"); inventory 38:31; cords 3:37; 4:32.
+
+### Verification (VERIFIED 2026-12-13)
+- `npm run build`: **passes** (vite 5.4.21; 10 modules; ~507 kB bundle).
+- Headless Edge self-check (`?selfcheck=1 --dump-dom`) against the running
+  preview server (::1:4173):
+  `{"ready":true,"contextLost":false,"drawCalls":369,"triangles":16028,
+  "sceneChildren":10,"pixelSample":{"grid":"8x8","uniqueColors":13,
+  "minLuminance":66,"maxLuminance":177},"materials":{"count":17,
+  "catalogValid":true,...},"court":{"postsBuilt":{"south":20,"north":20,
+  "west":10,"eastSouth":3,"eastNorth":3,"gate":4,"total":60},
+  "basesBuilt":60,"pegsBuilt":60,"hangingsBuilt":5,"gateScreen":
+  {"lengthM":9.144,"heightM":2.286,"pillars":4},"matchesLayout":true}}`
+  → built counts equal layout constants on every axis (`matchesLayout`
+  flipped from false → true after the 60-total correction); gate screen
+  measures exactly 20 × 5 cubits (9.144 m × 2.286 m); 17 materials valid;
+  framebuffer non-uniform. Geometry counts are text evidence; no visual
+  image inspection was performed or claimed.
+
+### Honesty notes
+- Post height and all fitting dimensions inferred (U-14 — newly documented).
+- Peg count/positions/dimensions inferred (U-15 — newly documented); only
+  the bronze material is explicit. Tent pegs arrive with T05.
+- Curtain placement inside the post line inferred (U-12); stripe pattern on
+  the gate screen inferred; yarn hues inferred.
+
+### Current state
+- Court complete: 60 posts + 60 bases + 60 pegs + 5 hangings + gate screen,
+  all counts verified headlessly against layout constants.
+- Next: T04 tent frame (48 boards, 100 sockets, bars, corner frames).
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-13 — T04: tent frame (48 boards, 96 wall sockets, 16 bars, rings)
+
+### Files created / changed
+- `src/structures/tent.js` — NEW builder following the T03 court.js pattern:
+  header honesty block, META scripture table, shared geometries, `makeBoard`
+  (acacia slab + 2 silver socket collars with per-side `userData.biblical`
+  metadata: explicit refs 26:15–16/26:19/36:20–24 + inferred dimensions).
+  48 boards (20 south + 20 north + 6 west straight + 2 angled corner boards,
+  D-3: face center pulled inward by ½ board width along the corner diagonal
+  so face ends land on the adjacent face planes); 96 wall sockets; 16 bars
+  (5 south + 5 north + 5 west + 1 middle); 252 rings (230 side + 20 middle +
+  2 corner-joining at the topmost level, 36:29); corner-board overlap with
+  neighbors modeled in COLLIDERS.
+- `src/config/layout.js` — comment-only fixes (values were already correct):
+  socket-count comment now states 2-per-board is EXPLICIT (26:19/21/25;
+  36:24/26/30), only the 96+4=100 reconciliation inferred (U-8/D-2); stale
+  annotations corrected: face z ∓2.286 (was ∓4.572), inner-face z ∓1.829
+  (was ∓4.115), table/lampstand z ∓1.143 (was ∓3.429).
+- `src/scene/SceneManager.js` — `_addTent()` wires `buildTent()`, stores
+  `tentDiagnostics`, keeps the translucent veil marker for T09.
+- `src/main.js` — HUD + selfcheck now emit `out.tent`.
+
+### Doc corrections (all verified against docs/source-verses/)
+- D-2 rewritten: the old text quoted 26:19 as "twenty sockets under ten
+  silver sockets" — that verse text does not exist. ESV actually says "forty
+  bases … under the twenty frames, two bases under one frame" (26:19; 26:21;
+  26:25; 36:24/26/30). 38:27 = "a hundred bases for the hundred talents, a
+  talent a base"; 38:28 is hooks/capitals/fillets, NOT sockets. 2-per-board
+  is explicit for every wall frame; only the 100-total reconciliation (96 +
+  4 veil bases, 26:32) is arithmetic inference. Same correction applied to
+  biblical-specification.md §4, CSV line 23, U-8.
+- U-8 reworded: distribution explicit; socket/tenon DIMENSIONS remain
+  inferred (collars 0.6×1.4×0.4 c; tenons at ¼/¾ board width).
+- U-9 reworded to the implemented scheme: side bars outside boards at
+  odd-twelfth heights {1,3,5,7,9}/12; middle bar full 30-cubit length just
+  outside south boards at half height 2.286 m; corner passage disputed.
+- U-13 + U-5 stale z-figures corrected (∓1.829, ∓1.143). NOTE: the T01
+  entry above recorded "table/lampstand z=∓3.429" — stale annotation; the
+  formula always computed ∓1.143. Log entries are kept as written; this is
+  the correction of record.
+- task-tracker.md T04 acceptance string fixed: middleBarHeightM = 2.286 m
+  (half of 10 cubits, explicit 26:28 "halfway up"; 36:33). The old
+  1.3716 (3 cubits) had no textual basis.
+
+### Verification (VERIFIED 2026-12-13)
+- `node --check src/structures/tent.js`: passes. `npm run build`: **passes**
+  (benign >500 kB chunk warning only).
+- Headless Edge self-check (`?selfcheck=1 --dump-dom`, fresh user-data-dir)
+  against preview ::1:4173:
+  `out.tent` = boardsBuilt {south:20, north:20, west:6, corner:2, total:48},
+  socketsBuilt:96, barsBuilt {south:5, north:5, west:5, middle:1, total:16},
+  ringsBuilt {side:230, middle:20, cornerJoin:2, total:252},
+  middleBarHeightM:2.286, **matchesLayout:true**; court still
+  matchesLayout:true; materials 17/catalogValid:true; ready:true,
+  contextLost:false, drawCalls:780, triangles:99024, pixelSample 13 unique
+  colors. Text evidence only; no visual image inspection performed.
+
+### Honesty notes
+- Corner-board geometry (D-3) and ring/socket/bar dimensions are inferred
+  scene choices, labeled in code and docs; the middle bar's corner passage
+  is disputed (U-9) and unresolved.
+- Corner boards overlap their neighbors slightly by design (face-plane
+  landing); collision bounds model it.
+
+### Current state
+- Tent frame complete and verified: 48 boards + 96 sockets + 16 bars +
+  252 rings; all counts equal layout constants (matchesLayout true).
+- Next: T05 coverings — 4 nested shells in D-10 order (goats-hair → rams'
+  skins → tachash → goatskins), peel UI hooks, plus tent pegs/cords.
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-13 — T05: coverings (five-layer stack, clasps, tent pegs/cords)
+
+### Files created / changed
+- `src/structures/coverings.js` — NEW builder following the T03/T04
+  pattern: header honesty block, META scripture table, `buildCoverings(
+  materials)` returns `{group, diagnostics}`. Scene stack
+  (innermost → outermost):
+  - Linen tabernacle: ten curtains 28×4c (explicit 26:2; 36:8), flat-roof
+    drape model (INFERRED U-2: 28-c run centered in the 30-c span; each
+    4-c breadth gathered into a 1-c strip across the 10-c span), 50 gold
+    clasps (explicit 26:6).
+  - Goat-hair tent: ridge +0.5c over the wall top, eave −1.5c, 1-c side
+    overhangs (explicit 26:13), front flap 2c wide (door-covering
+    FUNCTION INFERRED U-3 — 26:9 never mentions the door), back panel
+    0.5c deep (26:12 half-curtain explicit; depth inferred), 50 bronze
+    clasps (explicit 26:11) along the ridge seam.
+  - Three outer shells (rams' skins dyed red → tachash → goatskins),
+    each 4 meshes (2 roof slopes + 2 gable triangles), stepped outward
+    0.35c per layer (INFERRED); ORDER DISPUTED (U-1 — Num 4:6–11
+    transport order only, never claimed as the reconstruction); tachash
+    translation never claimed (U-11/KI-2).
+  - 22 tent pegs (bronze — explicit 38:20 family; count/dims INFERRED
+    U-15) + 22 cords (material INFERRED), one per goat-hair curtain
+    breadth along each side overhang.
+  Every mesh carries `userData.biblical` (T11-ready). `diagnostics.door`
+  reports the east entrance plane: no east-face panel besides the 2c
+  flap, so the plane is open from the ground up to 3.429 m at
+  x = eastFaceX (−6.858).
+- `src/scene/SceneManager.js` — `_addCoverings()` wiring; stores
+  `coveringsGroup`; new `setCoveringLayerVisible(layerKey, visible)`
+  peel/reveal hook over named subgroups `coverings.linenTabernacle |
+  goatsHairTent | ramsSkins | tachash | goatskins` (full UI arrives
+  T11/T12).
+- `src/main.js` — self-check emits `out.coverings` plus a behavioral
+  `out.revealHook` block (hide tachash → visible false → restore → true;
+  unknown key rejected).
+- `src/config/layout.js` — comment-only fix: 26:9 does not mention the
+  door; the door-covering function is INFERRED (U-3), the fold DISPUTED
+  (U-2).
+
+### Scripture honesty corrections (this session)
+- U-2 quote fixed: ESV 26:9 reads "the sixth curtain you shall double
+  over at the front of the tent" — the previously recorded wording
+  ("the fifth curtain shall cover the door of the tent") was not ESV
+  text and the verse never mentions the door. Same claim corrected in
+  `layout.js` comments and `biblical-specification.md` §5, which also
+  now describes the five-layer stack (was "four-layer shell") and drops
+  the unsupported "5-cubit door screen" figure (no dimensions for the
+  tent door screen exist in the text — CSV line 32 unchanged).
+
+### Verification (VERIFIED 2026-12-13)
+- `npm run build`: **passes** (benign >500 kB chunk warning only).
+- Headless Edge self-check (`?selfcheck=1 --dump-dom`, fresh
+  user-data-dir) against preview ::1:4173:
+  `out.coverings`: linen {curtainStrips:10, goldClasps:50}; goatsHair
+  {roofPanels:2, overhangPanels:2, frontFlaps:1, backPanels:1,
+  bronzeClasps:50}; outerSkins 3 × {meshes:4, stepM 0.16002/0.32004/
+  0.48006}; pegsBuilt:22; cordsBuilt:22; derivedTotals {totalCurtains:
+  21, goldClasps:50, bronzeClasps:50}; **matchesLayout:true**.
+  `out.revealHook`: {matched:true, hiddenOk:true, restoredOk:true,
+  unknownKeyRejected:true}. Door report: planeX −6.858, flapWidthM
+  0.9144 (2c), flapBottomM 3.429 — entrance open ground-to-3.43 m
+  across the 2c strip. Court and tent still matchesLayout:true;
+  contextLost:false; drawCalls:952; triangles:114306; pixelSample 13
+  unique colors (frame non-uniform). Text evidence only — no visual
+  image inspection performed or claimed.
+
+### Honesty notes
+- Layer order remains DISPUTED (U-1); tachash translation not claimed
+  (U-11). The 21-curtain total (10+11) is derived arithmetic, never
+  stated.
+- Peg/cord count (22+22), tilt, and dimensions INFERRED (U-15 family);
+  bronze explicit (38:20).
+- Door-covering function of the doubled curtain INFERRED (U-3); the
+  fold DISPUTED (U-2); the 2c door width INFERRED.
+- The peel/reveal hook is verified behaviorally in the headless run;
+  the user-facing peel UI arrives with T11/T12.
+
+### Current state
+- Coverings complete: five named layers + 22 pegs + 22 cords; every
+  count equals layout constants; reveal hook works; entrance plane
+  provably open below the flap.
+- Next: T06 court furnishings (bronze altar + horns, lattice altar, Sea
+  + 10 basins, gate hangings complete).
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-13 — T06: court furnishings (bronze altar, grating, fire, laver)
+
+### Files created / changed
+- `src/structures/courtFurnishings.js` — NEW builder following the
+  T03/T04/T05 pattern: header honesty block, META scripture table,
+  `buildCourtFurnishings(materials)` returns `{group, diagnostics}`.
+  Subgroups: `furnishings.altar`, `furnishings.utensils`,
+  `furnishings.altarFire`, `furnishings.laver`.
+  - Altar: 5×5×3c explicit (27:1–2; 38:1–2). Hollow — 4 side boards,
+    0.25c thickness INFERRED (27:8 "hollow with boards" explicit;
+    joinery/open top not described). Outer faces flush with the
+    footprint; near face = door plane + 5-cubit walkway (U-5 derived).
+  - Ledge: named explicitly as the net's landmark (27:5); the band
+    (0.3c high, 0.1c overhang) is an INFERRED reconstruction.
+  - Horns: 4 at the corners, "of one piece" (27:2; 38:2 — explicit);
+    ~0.5c tapered square frusta INFERRED (U-10 — text silent).
+  - Grating: bronze net band from HALF HEIGHT (explicit 27:5) up to
+    the ledge underside; 40 vertical bars (10/side) + 8 rails, bar
+    count/thickness INFERRED; 4 bronze rings at the net's corners
+    (27:4 — explicit) on the pole lines (offsets inferred); 2 carrying
+    poles, acacia overlaid bronze (27:6 — explicit; bronze surface
+    modeled, core noted in metadata), 10c long on the N/S faces
+    (count/length INFERRED).
+  - Utensils: pots, shovels, basins, forks, fire pans — ALL BRONZE
+    (27:3; 38:3; Num 4:14 — explicit); scene counts 2 each, east
+    (approach) side placement INFERRED.
+  - Fire: perpetual fire explicit (Lev 6:12–13 ESV). Flame cones +
+    point light are a scene representation (INFERRED), in a named
+    subgroup for the toggle hook, default ON.
+  - Laver: ONE bronze bowl + ONE bronze foot (30:17–21; 38:8 —
+    explicit singular; foot bronze explicit, from the women's
+    mirrors). NO dimensions in the text — size DISPUTED (U-10/KI-4);
+    placeholder r 0.75c / h 1.5c, proportions from later tradition
+    (labeled inferred). Water disc = scene representation of the
+    explicit washing function (30:18–21).
+  Every mesh carries `userData.biblical`. `diagnostics.door` reports
+  the axis facts for T10: door plane −6.858, laver center −5.715,
+  laver↔door gap 0.8001 m, laver↔altar gap 0.8001 m, walkway 2.286 m
+  (5c). No thresholds asserted.
+- `src/scene/SceneManager.js` — `_addAltarPlaceholder()` and
+  `_addLaverPlaceholder()` REPLACED by `_addCourtFurnishings()`;
+  stores `furnishingsGroup` + `furnishingsDiagnostics`; new
+  `setAltarFireVisible(visible)` hook (precedent:
+  `setCoveringLayerVisible`); now-unused ALTAR/LAVER imports dropped.
+- `src/main.js` — self-check emits `out.furnishings` plus a
+  behavioral `out.fireHook` block (hide → false → restore → true,
+  default-on recorded); HUD text updated for T06.
+- `src/config/layout.js` — ALTAR constants extended earlier this
+  task (all explicit/INFERRED-labeled): boardThicknessM, ledge,
+  hornHeightM/hornBaseM/hornTipM, lattice, ring, poles, utensils.
+
+### Scope wording reconciled (honesty)
+- "Bronze lattice altar" in the old scope line = THE altar's own
+  bronze grating/net (27:4–5 — explicit), NOT a second altar.
+- "Sea + 10 basins" = Solomon's temple imagery (1 Kgs 7:23–39;
+  2 Chr 4:6), not explicit tabernacle text. The tabernacle laver is
+  ONE bowl + ONE foot (30:17; 38:8 — explicit singular); the plural
+  "basins" in the scope wording maps to the altar UTENSILS' basins
+  (27:3 — explicitly plural). Recorded in tracker Notes + CSV.
+- "Gate hangings complete" was already satisfied by T03's gate
+  screen; T06 verified presence only (court diagnostics unchanged).
+- Placement direction: the laver stands BETWEEN the tabernacle door
+  and the altar (40:30 — explicit), i.e. EAST of the tent door per
+  U-5 — the old acceptance wording "west of door" was layout-inaccurate;
+  layout.js was treated as authoritative and the wording corrected.
+
+### Verification (VERIFIED 2026-12-13)
+- `npm run build`: **passes** (benign >500 kB chunk warning only).
+- Headless Edge self-check (`?selfcheck=1 --dump-dom`, fresh
+  user-data-dir) against preview ::1:4173:
+  `out.furnishings`: boardsBuilt:4, hornsBuilt:4, ledgeBuilt:true,
+  latticeVerticalBars:40, latticeRails:8, ringsBuilt:4, polesBuilt:2,
+  footprint 2.286×2.286 m, bodyHeightM 1.3716, hornTopM 1.6002;
+  utensilsBuilt 2/2/2/2/2; laver {count:1, bowlRimRadiusM 0.3429,
+  totalHeightM 0.6858, standHeightM 0.37719}; door {laverToDoorGapM
+  0.8001, laverToAltarGapM 0.8001, walkwayDoorToAltarM 2.286};
+  **matchesLayout:true**. `out.fireHook`: {matched:true, hiddenOk:true,
+  restoredOk:true, defaultOn:true}. Regression: court/tent/coverings
+  matchesLayout all true; revealHook still green; materials 17 valid;
+  contextLost:false; drawCalls:1044; triangles:118326; pixelSample 14
+  unique colors (frame non-uniform). Text evidence only — no visual
+  image inspection performed or claimed.
+
+### Honesty notes
+- Horn height/shape, ledge dimensions, board thickness, lattice bar
+  count/thickness, ring offsets, pole count/length, utensil counts and
+  placement, laver proportions, and the water surface are all INFERRED
+  or scene choices; each carries that label in `userData.biblical`.
+  Explicit anchors: 5×5×3c altar, 4 horns one-piece, 4 rings, 2 poles,
+  net halfway down under the ledge, all-bronze utensils, ONE laver with
+  bronze foot, perpetual fire.
+- Laver size remains DISPUTED/unknown (no text dimension); placeholder
+  labeled as such everywhere (U-10/KI-4).
+- Lev 6 is cited for the perpetual fire but is not yet in
+  docs/source-verses/ (fetched set covers Lev 16 + 24) — add the chapter
+  file in a docs sweep before T13.
+
+### Current state
+- Court complete and furnished: hangings + gate screen + altar + fire +
+  utensils + laver; tent framed and covered; every count equals layout
+  constants; fire hook works.
+- Next: T07 Holy Place furnishings (showbread table + 12 loaves north,
+  7-lamp lampstand south, gold incense altar before the veil).
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-13 — T07: Holy Place furnishings (showbread table, lampstand, incense altar)
+
+### Files created / changed
+- `src/structures/holyPlaceFurnishings.js` — NEW builder (850 lines)
+  following the T03–T06 pattern: header honesty block, META scripture
+  table, `buildHolyPlaceFurnishings(materials)` returning
+  `{group, diagnostics}`. Subgroups: `holyPlace.table`,
+  `holyPlace.lampstand`, `holyPlace.lampstandFlames`,
+  `holyPlace.incenseAltar`, `holyPlace.incenseSmoke`.
+  - Table of showbread: 2×1×1.5c explicit (25:23–24; 37:10–11), north
+    side (40:22 explicit). Pure gold overlay (25:23 explicit); molding
+    band (25:24 explicit; band dims INFERRED); handbreadth rim = 1/6-
+    cubit derivation convention (rim height INFERRED); 4 legs (37:13
+    explicit), 4 corner rings (25:26 explicit), 2 poles acacia+gold
+    (material 25:27–28 explicit; count/length INFERRED).
+  - Showbread: 12 loaves explicit (25:30; Lev 24:5). Lev 24:6 reads
+    "two piles, six in a pile" — pile count explicit; the two-ROW
+    scene rendering is INFERRED. Frankincense on each pile (Lev 24:7
+    explicit; pile form INFERRED). Loaves stand on the tabletop inside
+    the rim (scene choice); `rimFit` reports unit-span / side / row
+    clearance facts without asserting them. Vessels (plates, dishes,
+    flagons, bowls) all pure gold (25:29 explicit; 2-each counts +
+    placement in the north strip INFERRED, mirroring the T06 utensil
+    pattern).
+  - Lampstand: seven lamps explicit (25:37); south side (40:24
+    explicit). Shape/size not stated — ~2c INFERRED (U-5/U-10). Six
+    branches (25:32 explicit); branch PLANE not stated — branches
+    sweep EAST–WEST in the scene because the layout's N–S reach
+    (1.72c) would breach the inner south-wall clearance (scene choice,
+    labeled in META `lampBranch` + U-5 note). 22 cups derived (25:33–
+    34: three per branch ×6 + four on the stem), 25 calyxes (25:35:
+    one per cup + one under each of the 3 pairs), 22 flowers derived.
+    7 flames = 6 branch tops + 1 stem top — a scene representation of
+    the 25:31/36/39 "one piece" unity (separate meshes noted). 2 tongs
+    + 2 trays pure gold (25:38 explicit; counts INFERRED).
+  - Incense altar: 1×1×2c acacia (30:1 explicit), gold overlay (30:3
+    explicit). The text lacks the 27:8 "with boards" wording —
+    modeled as a SOLID core (plain reading, labeled). Horns "of one
+    piece" (30:2 explicit); count 4 INFERRED by analogy with 27:2;
+    smaller than the burnt-altar ~0.5c horns (INFERRED). Molding
+    (30:3 explicit; dims INFERRED). 2 gold rings under the molding +
+    2 poles acacia+gold, poles E–W (30:4–5; material explicit;
+    count/length INFERRED). On the axis ~2c east of the veil plane
+    (relation 40:26 explicit; distance INFERRED U-5). Smoke plume =
+    scene representation of the incense rite, in a named subgroup for
+    the toggle hook.
+  - Every mesh carries `userData.biblical`. `diagnostics.matchesLayout`
+    compares built counts/dims against layout.js constants (eps 1e-9,
+    T06 convention) — facts reported, no thresholds asserted.
+- `src/materials/materials.js` — catalog 17→19: added `fineFlourBread`
+  (0xdec98f) + `frankincense` (0xe9dfc2), each with full
+  `userData.biblical` metadata.
+- `src/scene/SceneManager.js` — `_addHolyPlaceFurnishings()`; new hooks
+  `setLampstandFlamesVisible(visible)` (targets
+  `holyPlace.lampstandFlames`, flips `diagnostics.lightsVisible`) and
+  `setIncenseSmokeVisible(visible)` (targets `holyPlace.incenseSmoke`,
+  flips `diagnostics.incenseAltar.smokeVisible`) — both return
+  true/false on match (precedent: fire/peel hooks).
+- `src/main.js` — self-check emits `out.holyPlace` + behavioral
+  `out.holyPlaceHooks`; HUD text updated for T07.
+
+### Incense-altar ring count — text-checked (2026-12-13)
+- An earlier search suggested a possible "four rings" variant for
+  Ex 30:4. Direct checks of KJV, NKJV, ASV, BSB, Douay-Rheims, ERV,
+  WEB, YLT, ESV, NIV, NLT, NASB ALL read "two rings" (KJV: "And two
+  golden rings shalt thou make to it…"). The "four rings" hits were
+  Ex 27:4 (the bronze altar's corner rings); Ellicott's commentary
+  explicitly contrasts the incense altar's two rings with the burnt
+  altar's four. **No textual variant exists; no U-16 entry created.**
+  CSV row 43 + this log record "2 rings, explicit (30:4; 37:27)."
+
+### Verification (VERIFIED 2026-12-13)
+- `npm run build`: **passes** (14 modules, 572.26 kB bundle; benign
+  >500 kB chunk warning only). Preview ::1:4173 HTTP 200.
+- Headless Edge self-check (`?selfcheck=1 --dump-dom`, fresh
+  user-data-dir): ready:true, contextLost:false, drawCalls:1192
+  (T06 baseline 1044), triangles:131966 (T06: 118326),
+  sceneChildren:11; materials 19 catalogValid; pixelSample 14 unique
+  colors (luminance 47–177, frame non-uniform). **matchesLayout true
+  for court/tent/coverings/furnishings/holyPlace** (regressions
+  green). fireHook {matched, hiddenOk, restoredOk, defaultOn} all
+  true; holyPlaceHooks flames+smoke both {matched, hiddenOk,
+  restoredOk} with diag flips (lightsVisible / smokeVisible off while
+  hidden) true; revealHook (tachash) green.
+- T07 facts (all matchesLayout-checked): table legs 4 / rings 4 /
+  poles 2, loaves 12, rows 2, frankincense piles 2, vessels 2 each,
+  footprint 0.9144×0.4572 m, tabletop 0.6858 m, rimFit unitSpanM
+  0.749808 (sideClearance 0.006096, rowClearance 0.056388 — facts
+  reported, not asserted), center (−11.430, −1.143); lampstand count
+  1 / branches 6 / cups 22 / calyxes 25 (3 pair) / flowers 22 / flames
+  7 / tongs 2 / trays 2, footprint x 1.572768 m, height 0.9144 m,
+  base radius 0.2286 m; incenseAltar body true / horns 4 (top
+  1.07442 m) / molding true / rings 2 / poles 2, footprint 0.4572² m,
+  bodyHeight 0.9144 m, center (−15.0876, 0), smokeVisible true;
+  lightsVisible true.
+- Regressions re-confirmed: T05 derivedTotals {totalCurtains 21,
+  goldClasps 50, bronzeClasps 50}; T06 altar horns 4, laver count 1,
+  fireVisible true.
+- Post-fix re-run (after the loafRows comment tightening below):
+  build green, bundle size identical, headless numbers identical
+  (1192/131966, all hooks + matchesLayout green). Text evidence only —
+  no visual image inspection performed or claimed.
+
+### Honesty notes
+- `loafRows` label tightened AFTER first verification: Lev 24:6 says
+  "two piles, six in a pile" — the two-ROW scene rendering is
+  INFERRED, and the original "Lev 24:6 — explicit" comments on the
+  `loafRows` diagnostics (builder lines 66, 807–809) were too lenient.
+  Comment-only fix (no behavior change), then rebuild + full headless
+  re-run so the VERIFIED claim reflects the final state.
+- E–W branch plane, flame/smoke geometry, loaf shape/size, rim
+  molding dimensions, vessel counts/placement, horn count/size,
+  ring/pole counts/lengths: all INFERRED or scene choices, each
+  labeled in `userData.biblical`. Explicit anchors: 2×1×1.5c table
+  north, 12 loaves, two piles, seven lamps south, six branches + cups/
+  calyxes/flowers per text, gold incense altar 1×1×2c, 2 rings, horns
+  of one piece, solid-core plain reading.
+- Lev 6 (perpetual fire) is still not in docs/source-verses/ (fetched
+  set: Lev 16 + 24) — add in a docs sweep before T13. Lev 24:2–4
+  (perpetual lamp) IS in the fetched set and backs CSV row 42.
+
+### Current state
+- Holy Place complete: showbread table + 12 loaves + frankincense +
+  gold vessels north, seven-lamp lampstand + tongs/trays south, gold
+  incense altar before the veil; flames + smoke toggles work.
+- Next: T08 Most Holy Place — ark 2.5×1.5×1.5c, mercy seat, two
+  cherubim, poles; optional manna jar + Aaron's rod overlay (Heb
+  9:4; tablets-only default per 1 Kgs 8:9; orientation per U-7).
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-13 — T08: Most Holy Place (ark, mercy seat, cherubim, poles)
+
+### Files created / changed
+- `src/structures/mostHolyPlace.js` — NEW builder (511 lines)
+  following the T03–T07 pattern: header honesty block, META scripture
+  table, `buildMostHolyPlace(materials)` returning
+  `{group, diagnostics}`. Subgroups: `mostHolyPlace.ark`,
+  `mostHolyPlace.cherubim` (with `cherubWest`/`cherubEast`),
+  `mostHolyPlace.contents` (with `contentsTablets` and
+  `contentsOverlay`).
+  - Ark: 2.5×1.5×1.5c acacia overlaid PURE GOLD inside and outside
+    (25:10–11; 37:1–2 explicit); gold molding round about (25:11;
+    37:2 explicit; band dims INFERRED); 4 gold rings at the FOUR
+    FEET, two per side (25:12; 37:3 explicit count + relation;
+    offsets INFERRED).
+  - Poles: acacia overlaid gold, "in the rings… not taken from it"
+    (25:13–15; 37:4–5 — material + always-in-rings explicit). COUNT
+    = 2 (one per long side, through both collinear rings on it —
+    mirrors 27:6–7; 4 separate poles geometrically impossible; count
+    INFERRED, full reasoning in layout.js ARK_POLES). LENGTH
+    INFERRED within the 1 Kgs 8:8 bounds: ends noticeable beyond the
+    ark toward the veil, yet inside the tent; west ends clear the
+    inner wall face.
+  - Cherubim: TWO hammered gold figures, one at each end of the
+    mercy seat (25:18–19; 37:7–8 explicit); wings spread UPWARD,
+    overshadowing the seat (25:20; 37:9; cf. 1 Kgs 8:7 — explicit);
+    faces ONE TOWARD ANOTHER toward the mercy seat (25:20 explicit;
+    D-7) — with the long axis E–W the west cherub faces east (+x),
+    the east cherub faces west (−x). "Of one piece with the mercy
+    seat" (37:8 explicit) is a scene REPRESENTATION via separate
+    meshes (precedent: lampstand 25:36). Figure shape, size, wing
+    count (2 each), splay: INFERRED stylized scene choices.
+  - Placement per U-7/D-7: against the west wall, long axis (2.5c)
+    along X, center x = −19.3167 (KI-5: majority reconstruction,
+    not explicit).
+  - Contents: 2 tablets default-visible (25:16; 31:18; 1 Kgs 8:9
+    "nothing… except the two tablets" — explicit; they sit INSIDE
+    the sealed ark, invisible from outside — the meshes exist for
+    the T11 metadata/UI). Manna urn + Aaron's rod BUILT but hidden
+    in a named overlay subgroup labeled "per Hebrews 9:4" (D-6;
+    Heb 9:4 explicit; Ex 16:33–34; Num 17:10 explicit; budding
+    narrative not depicted). Tablet/urn/rod dims INFERRED. Stone
+    material is builder-local (catalog has no stone key; precedent:
+    incense-smoke local material).
+  - Travel coverings (Num 4:5–6) NOT depicted — stationary scene,
+    noted in META `arkBody`.
+  - Every mesh carries `userData.biblical`. `diagnostics.matchesLayout`
+    compares built counts/dims against layout.js constants (eps 1e-9,
+    T06 convention). Naming: `contents.overlayDefaultVisible` is the
+    builder fact (false); `contents.overlayVisible` is CURRENT state,
+    updated by the toggle hook.
+- `src/scene/SceneManager.js` — `_addMostHolyPlace()` adds the group
+  directly to the scene; new hook `setArkContentsOverlayVisible(visible)`
+  targets `mostHolyPlace.contentsOverlay` and flips
+  `diagnostics.contents.overlayVisible` — returns true/false on match
+  (precedent: fire/peel/flames/smoke hooks). The translucent veil
+  plane marker in `_addTent()` STAYS until T09 builds the real veil.
+- `src/main.js` — HUD updated for T08 (court/tent/coverings/court +
+  Holy & Most Holy furnishings, D-6 overlay note); self-check emits
+  `out.mostHoly` + behavioral `out.arkContentsHook`.
+- `src/config/layout.js` — UNCHANGED: ARK / ARK_POLES constants from
+  the T00 scaffold were already final; `TENT_ANCHORS.veilX` −16.002
+  confirmed as the clearance bound.
+
+### Verification (VERIFIED 2026-12-13)
+- `npm run build`: **passes** (bundle `dist/assets/index-D_49am6s.js`,
+  584.78 kB; benign >500 kB chunk warning only — pre-existing).
+  Preview ::1:4173 HTTP 200.
+- Headless Edge self-check (`?selfcheck=1 --dump-dom`, fresh
+  user-data-dir, NO `--virtual-time-budget` — adding the budget hangs
+  under SwiftShader; gotcha recorded in task-tracker Notes):
+  ready:true, contextLost:false, drawCalls:1193 (T07 baseline 1192),
+  triangles:134086 (T07: 131966), sceneChildren:12; materials 19
+  catalogValid; pixelSample 8×8 grid, 16 unique colors (luminance
+  49–177 — frame non-uniform). **matchesLayout true for
+  court/tent/coverings/furnishings/holyPlace** (regressions green);
+  fireHook, holyPlaceHooks (flames + smoke), revealHook (tachash)
+  all true.
+- T08 facts (all matchesLayout-checked, eps 1e-9): ark footprint
+  1.143×0.6858 m, height 0.6858 m, center (−19.3167, 0); molding
+  true; rings 4 at height 0.13716 m, x-offset ±0.3429 from center;
+  poles 2 on lines |z| 0.370332, axis y 0.13716, west end −20.0025
+  (clears inner wall −20.117), east end −17.9451 (clears veil
+  −16.002) → clearsWestWall/clearsVeil true; mercy seat 1.143×
+  0.6858, top 0.73152 m; cherubim built 2 / wings 4, westFacing +x /
+  eastFacing −x, facesEachOther true, wingsOvershadowSeat true
+  (head-top 0.6767 m above the seat); contents: tablets 2 default-
+  visible, urn 1 + rod 1 built, overlayDefaultVisible false,
+  overlayVisible false.
+- arkContentsHook: {matched, shownOk, diagOn, hiddenAgainOk,
+  diagOff, defaultHidden} all true.
+- Reproducibility: full headless re-run produced IDENTICAL numbers
+  (1193/134086, all hooks + matchesLayout green) — the T08 delta is
+  stable, not noise.
+
+### Open diagnostic — renderer-stat delta under-explained (KI-11)
+- Browser-side delta vs T07 is only +1 draw call / +2120 triangles,
+  yet a node-side probe of the built group counts 21 meshes / 19
+  visible / 2940 visible triangles. Ruled out by probe: frustum
+  culling (bounding-sphere vs Frustum simulated at aspects 0.8 /
+  1.0 / 1.333 / 1.777 → 19/19 in-frustum at every aspect), NaN
+  bounding spheres (none), layers/drawRange/renderOrder/
+  onBeforeRender tricks (none anywhere in `src`), a single-mesh
+  +2120-triangle explanation (no mesh exceeds 480 tris; ring
+  torus), double-tagged meshes, scene-graph visibility surprises
+  (only the 2 overlay meshes hidden, via `overlayGroup.visible`).
+  Shadow pass (sun at (60,80,35), ortho ±40) comfortably contains
+  the 6 T08 `castShadow` meshes, so it cannot shrink the delta
+  either. The mismatch is unexplained; it does NOT affect
+  acceptance (criteria = matchesLayout + hooks, all green). Tracked
+  honestly as KI-11 for the T13 systematic verification pass.
+
+### Honesty notes
+- Cherub figure shape/size/wing count/splay: INFERRED stylized scene
+  choices, labeled in META `cherubim`. Explicit anchors: 2 figures,
+  hammered work, one at each end, wings upward overshadowing the
+  seat, faces toward each other toward the seat, "of one piece"
+  (37:8) as scriptural unity REPRESENTED by separate meshes.
+- Pole count (2) and length: INFERRED within 1 Kgs 8:8 bounds; ring
+  dims INFERRED (layout.js ARK_POLES comments carry the reasoning).
+  Explicit: acacia + gold material, poles always in the rings.
+- Tablet/urn/rod shapes and sizes: INFERRED. Tablets default per
+  1 Kgs 8:9; urn + rod only as the D-6 Hebrews 9:4 overlay, hidden
+  by default. Travel coverings (Num 4:5–6) not depicted — META note.
+- Lev 6 (perpetual fire) is still not in docs/source-verses/ (docs
+  debt carried since T06) — add in a docs sweep before T13.
+
+### Current state
+- Most Holy Place complete: gold ark + molding + 4 rings, 2 poles
+  permanently in the rings, gold mercy seat, 2 winged cherubim at
+  the ends facing each other; tablets default inside, D-6 overlay
+  (manna urn + Aaron's rod) built, hidden, toggle headless-verified.
+- Next: T09 — the veil at x = −16.002 spanning the Most Holy 10
+  cubits, tent-door screen (5 pillars, bronze bases), cutaway mode;
+  remove the translucent veil-plane marker from `_addTent()` when
+  the real veil is built.
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-14 — T09: Veil + tent-door screen + cutaway mode
+
+### Files created / changed
+- `src/structures/veilAndScreen.js` — NEW builder (440 lines) following
+  the T03–T08 pattern: header honesty block, META scripture table,
+  `buildVeilAndScreen(materials)` returning `{group, diagnostics}`.
+  Both works are built in ONE file because they share materials and
+  hardware, but they are DIFFERENT objects and are never merged
+  (D-1): subgroups `veilAndScreen.veil` (with `veil.plane` + 4
+  `veil.pillar`) and `veilAndScreen.doorScreen` (with
+  `doorScreen.plane` + 5 `doorScreen.pillar`).
+  - Veil (26:31–33; 36:35–36): blue, purple, scarlet yarns and fine
+    twined linen with cherubim skillfully worked in — materials and
+    design EXPLICIT. Rendered with the existing `needleworkMixed`
+    (0x4b4583, DoubleSide) — no new material or texture (catalog stays
+    19). The cherubim are NOT sculpted: needlework worked into fabric
+    is beyond the flat color-plane stand-in (builder KNOWN LIMITATIONS
+    note). Hangs on 4 pillars of acacia overlaid with gold, GOLD hooks,
+    4 SILVER bases (26:32; 36:36 — every material EXPLICIT). NO
+    capitals/fillets: the verses name only pillars, hooks, bases —
+    honest omission, noted in META. Footprint 4.572 m wide × full
+    10-cubit board height: INFERRED scene choice (KI-6/U-3; text gives
+    no numbers).
+  - Tent-door screen (26:36–37; 36:37–38): the same needlework
+    (EXPLICIT), for the entrance of the tent — the innermost barrier
+    at the east door (U-3 scene choice). 5 pillars of acacia overlaid
+    with gold, hooks of gold, capitals overlaid, fillets of gold, 5
+    bases of bronze (materials EXPLICIT; capitals/fillets explicit
+    ONLY for the screen per 36:38). Hangs 0.1143 m (0.25c) west of the
+    door plane (court gate-screen precedent; U-14 family).
+  - Fitting dims for BOTH sets INFERRED, mirroring the COURT_POST
+    profile (U-14; layout.js VEIL / TENT_DOOR_SCREEN). Pillar axes
+    stand WEST of the fabric plane by hookTip(P) = shaftR +
+    hook.alongM − 0.02 ≈ 0.144592 m so the hook tips touch the plane
+    (0.02 m embed = court.js convention); both sets face east
+    (rotY = +π/2). Veil pillar z: ±0.4572/±1.3716; screen pillar z:
+    0/±0.9144/±1.8288.
+- `src/scene/SceneManager.js` — `_addVeilAndScreen()` adds the group
+  directly to the scene and stores `veilScreenGroup` /
+  `veilScreenDiagnostics` (feeds ?selfcheck=1). The translucent veil
+  plane marker in `_addTent()` is REMOVED (the T08 entry promised its
+  removal when the real veil is built). New hook
+  `setCutawayMode(enabled)`: hides exactly the five covering-layer
+  subgroups (linenTabernacle, goatsHairTent, ramsSkins, tachash,
+  goatskins) so frame, furnishings, veil, and screen stay visible and
+  the interior is exposed; returns true when all five matched. The
+  goat-hair front flap lives inside `coverings.goatsHairTent`, so
+  hiding the five subgroups suffices. Full UI wiring arrives with
+  T11/T12.
+- `src/main.js` — HUD updated for T09; self-check emits
+  `out.veilScreen` + behavioral `out.cutawayHook` (toggle on → check
+  all 5 layers hidden + structure stays → toggle off → check restore).
+- `src/config/layout.js` — NEW VEIL (lines 264–278) and
+  TENT_DOOR_SCREEN (280–298) constants; TENT_ANCHORS.veilX (−16.002,
+  derived split per U-5) reused. COLLIDERS header gains a T10 DEFERRED
+  note: no veil/screen collider boxes yet — navigation design decision
+  deferred to T10.
+- Stale comment fixes: `materials.js` silver note (silver is now
+  actually used — the 4 veil bases) and the `mostHolyPlace.js` NOTE.
+
+### Verification (VERIFIED 2026-12-14)
+- `npm run build`: **passes** (bundle `dist/assets/index-LTYwst28.js`,
+  594,030 bytes; the >500 kB chunk warning remains benign —
+  pre-existing). Preview ::1:4173 serves the fresh bundle.
+- Headless Edge self-check (`?selfcheck=1 --dump-dom`, fresh
+  user-data-dir, NO `--virtual-time-budget`; gotcha added this round:
+  PowerShell `> $file` redirection produced a 0-byte dump — pipe to
+  `Set-Content` instead): ready:true, contextLost:false,
+  drawCalls:1230 (T08 baseline 1193 → +37), triangles:135762
+  (T08: 134086 → +1676), sceneChildren:12 (stable across T08→T09).
+- Reproducibility: two full headless runs produced IDENTICAL numbers —
+  the T09 delta is stable, not noise.
+- Veil facts (matchesLayout true, eps 1e-9): planeBuilt true,
+  planeX −16.002 (= TENT_ANCHORS.veilX), footprint 4.572 × 4.572 m,
+  pillarsBuilt 4 at z ±0.4572/±1.3716, axis x −16.146592 (= planeX −
+  hookTip), basesBuilt 4 (silver), hooksBuilt 4 (gold), capitalsBuilt 0,
+  filletsBuilt 0.
+- Screen facts: planeX −6.9723 (inset 0.1143 west of the door plane
+  −6.858), pillarsBuilt 5 at z 0/±0.9144/±1.8288, axis −7.116892,
+  basesBuilt/hooksBuilt/capitalsBuilt/filletsBuilt 5 each (bases
+  bronze).
+- D-2 socket accounting RESOLVED and verified: tent.js checks
+  socketsBuilt 96 (wall frames); the 4 silver veil bases ARE the
+  remaining 4 of the 100 (38:27) — 96 + 4 = 100, `socketsBuilt: 4` in
+  the veilScreen diagnostics. No separate veil-socket group exists.
+- cutawayHook: {matched, allLayersHidden, flagOn, structureStays,
+  allLayersRestored} all true.
+- Regressions ALL green: pixelSample 8×8, 16 unique colors; materials
+  19 catalogValid (no new keys); court 60 posts / 60 bases / 60 pegs +
+  5 hangings + gate 4 pillars; tent 48 boards / 96 sockets / 16 bars /
+  252 rings; coverings 21 curtains + 50 gold + 50 bronze clasps + 22
+  pegs/cords; holyPlace table/lampstand/incense altar; mostHoly ark
+  clearsWestWall + clearsVeil still true; fireHook, holyPlaceHooks,
+  arkContentsHook, revealHook all true.
+
+### Honesty notes
+- Veil cherubim: worked into the needlework (26:31 explicit) — the
+  scene represents the fabric only; no sculpted figures.
+- Veil width/height (10c × 10c) and ALL fitting dims: INFERRED
+  (KI-6, U-3, U-14). Explicit anchors: 4 pillars + gold hooks + silver
+  bases (26:32; 36:36); 5 pillars + gold hooks + overlaid capitals +
+  gold fillets + 5 bronze bases (26:36–37; 36:37–38); the needlework
+  material list (26:31; 36:35).
+- The screen's identification with the tent entrance doorway is
+  INFERRED (U-3); it is rendered separately from the court gate screen
+  and never merged (D-1).
+- Lev 6 (perpetual fire) is still not in docs/source-verses/ (docs
+  debt carried since T06) — add in a docs sweep before T13.
+- Veil/screen collider boxes: DEFERRED to T10 (COLLIDERS header note).
+
+### Current state
+- Interior division complete: the veil at x = −16.002 separates the
+  Holy Place from the Most Holy (ark poles clear it — T08 check still
+  green), and the tent-door screen closes the east entrance 0.1143 m
+  inside the door plane. Cutaway mode hides exactly the 5 coverings
+  and is headless-verified.
+- Next: T10 — navigation (orbit + first-person, colliders incl. the
+  deferred veil/screen boxes, walkway clearances; the T06 laver/altar
+  gap figures are already reported for this work).
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-14 — T10: first-person navigation (walk-the-tabernacle)
+
+### Files created / changed
+- `src/scene/collision.js` — NEW pure resolver module (no three.js
+  imports, node-safe like layout.js). Exports: `PLAYER_RADIUS_M` 0.22,
+  `EYE_HEIGHT_M` 1.65, `WALK_SPEED_MPS` 1.4, `SPRINT_SPEED_MPS` 2.8,
+  `circleHitsBox()` (circle-vs-AABB, STRICT `<` contact so a perfect
+  graze never locks movement), `isBlocked()`, and `resolveMove()` —
+  axis-separated slide: try X, then Z, so the player slides along
+  walls instead of sticking. All player parameters are SCENE CHOICES
+  (text silent — U-16).
+- `src/scene/firstPerson.js` — NEW controller. `FirstPersonController`
+  class: pointer-lock mouse-look (spec line 696) with a drag-to-look
+  fallback for embedded/headless contexts; WASD + arrows, Shift
+  sprint; movement in the camera-relative ground plane resolved
+  through collision.js. `SPAWN` = (26.86, 0) — 4 m east of the gate on
+  the court axis — yaw +π/2 (faces west). `enable()`/`disable()` save
+  and restore the orbit camera EXACTLY (position + quaternion);
+  enabling only ever touches the quaternion (camera placement happens
+  in `step`). `setScriptedKeys()` lets the self-check drive movement
+  deterministically; `step(dt)` is a PURE state update, so the
+  scripted walks are frame-rate independent. `BOUNDARIES` exports the
+  semantic plane x-values (door, veil) used by the route checks.
+- `src/config/layout.js` — COLLIDERS 14 → 27 boxes (T10 batch:
+  lampstand footprint; gate pillars #14–17; veil pillars #18–21;
+  door-screen pillars #22–26). `PILLAR_HALF_M = 0.084`. Boxes carry NO
+  name field — identity is geometric, never by index. Header note
+  rewritten: the T09 DEFERRED note is resolved; fabric passability
+  rationale + step-overable ark poles (two thin 4.5c rods at 0.3c)
+  documented. Low pillar bases (0.25c) also deliberately have NO
+  collider — step-overable class.
+- `src/scene/SceneManager.js` — FP integration: `enterFirstPerson()` /
+  `exitFirstPerson()` / `toggleFirstPerson()` (all return booleans;
+  `controls` exposed for the self-check); render loop gets an FP
+  branch with dt clamped ≤ 0.1 s (tab-switch guard); orbit controls
+  disabled while FP is active.
+- `src/main.js` — UI: "Enter walk mode (V)" button, on-screen controls
+  help panel (spec deliverable line 706) that also states the
+  fabric-passability rule and the Lev 16:2 priestly-entry framing;
+  KeyV toggles / KeyF exits; click canvas to lock pointer. Movement
+  keys captured only in FP mode. Self-check: T10 block runs AFTER the
+  existing legs — 13-leg scripted route through the real public API
+  (`enterFirstPerson` + `setYaw` + `setScriptedKeys` + fixed-dt step;
+  nothing bypasses the resolver), two blocked-into tests, exit test.
+  Route waypoints use TENT_ANCHORS semantics (holyCenterX,
+  mostHolyCenterX, eastFaceX) and BOUNDARIES, not hand-copied numbers.
+
+### Route design (13 legs, north = −z)
+- (26.86, 0) → court east → (19.86, 0) → (0, 0) gate corridor
+  (pillars z ±1.143, half-width 0.084 + radius 0.22 leaves |z| ≤ 1.059
+  clear — walked on z = 0) → detour around the altar (x [−4.572,
+  −2.286], z ±1.143) south to z = 1.7 → tent-door screen pillar gap at
+  z = 0.46 (pillars z 0 / 0.9144; gap window 0.304–0.6104) → through
+  the door plane −6.858 → Holy Place: two-leg lampstand detour via
+  z = 0.9 (the straight diagonal would pass ~0.025 m from the
+  lampstand corner) → veil crossing through the SIDE fabric window
+  (|z| ∈ (0.7612, 1.0676), axis z = 0.9) — the central pillar gap is
+  only a ~0.52 m corridor against the 0.44 m player diameter, too
+  fragile for the scripted walk, and z = 0.9 continues the Holy Place
+  detour without an extra jog →
+  Most Holy at mostHolyCenterX.
+- Fabric passability (D-14): gate screen, tent-door screen and veil
+  are WALK-THROUGH; their pillars, the boards, and all furniture are
+  solid. Lev 16:2 (only the high priest entered beyond the veil, once
+  a year) is conveyed through the on-screen help + self-check
+  narration rather than an invisible wall — an exploratory educational
+  model should let anyone stand before the mercy seat.
+
+### Verification (VERIFIED 2026-12-14)
+- `npm run build`: **passes** (bundle `dist/assets/index-INh3HYO0.js`).
+  Preview `[::1]:4173` serves the fresh build.
+- TWO full headless runs produced BYTE-IDENTICAL navigation JSON and
+  all 13 legs — determinism confirmed (fixed-dt stepping makes the
+  route frame-rate independent by construction).
+- Route booleans all true: `entered`, `enabledOk`, `spawnOk`, `eyeOk`,
+  `gateCrossed`, `enteredTent`, `holyPlaceReached`, `crossedVeil`,
+  `mostHolyReached`, `routeCompleted`, `fenceOk`. Example step counts:
+  leg 1: 298 steps, leg 2: 851, leg 3: 71.
+- Blocked-into tests: altar — moved 0.63 m over 28 steps, then
+  `stopped: true` at clearance 0.227 m (≥ radius 0.22 — the player
+  never crosses the box); fence — moved 0.607 m / 27 steps, stopped at
+  clearance 0.223 m. `blockedInto` "stopped" detection uses
+  per-step displacement < 1e-9 m rather than coordinate equality: a
+  head-on yaw gives cos ≈ 6.1e-17, so positions creep at the nanometre
+  scale and never repeat exactly (this fix turned `altarOk: false`
+  into a pass).
+- `finalPosition` [−18.241, 0.027] — inside the Most Holy, ~0.05 m
+  east of the ark's east face (−18.7452 + radius margin). Route-end
+  `{x, z}` is captured into `routeEnd` BEFORE the block tests
+  teleport the player.
+- Exit block all true: `exited`, `fpOff`, `posRestored`,
+  `quatRestored`, `controlsBack`, `cameraAt` [30, 17, 26] — orbit
+  camera state byte-restored.
+- T09 baselines UNCHANGED (T10 adds no meshes): drawCalls 1230,
+  triangles 135762, sceneChildren 12, pixelSample {8×8, uniqueColors
+  16, minLuminance 49, maxLuminance 177}, materials 19 catalogValid;
+  court/tent/coverings/furnishings/veilScreen all `matchesLayout:
+  true`. Recursive boolean scan of the dump found only the three
+  INTENDED falses: `contextLost` (false = healthy),
+  `mostHoly.contents.overlayDefaultVisible` + `overlayVisible`
+  (ark overlay hidden by default — D-6).
+- Headless recipe gotcha (recorded for T11+): `--dump-dom` fires at
+  page load while `runSelfCheck()` runs in the first-frame callback —
+  the dump races the self-check. Wrap each capture in a retry loop
+  (≤ 4 attempts, UNIQUE `--user-data-dir` under %TEMP% each) and keep
+  the first dump containing the `SELFCHECK ` marker; pipe to
+  `Set-Content` (never `> $file`); NO `--virtual-time-budget` (T08
+  finding). When parsing in a loop, capture the filename INSIDE the
+  loop (a post-loop variable bug caused one mis-parse this round).
+
+### Honesty notes
+- Touch controls (spec line 701, "if practical"): NOT implemented —
+  recorded in KI-12. Drag-to-look covers pointer-less contexts; the
+  on-screen button covers pointer-lock refusal.
+- Eye height 1.65 m, radius 0.22 m, speeds, spawn point/yaw, key
+  bindings (V/F/WASD/Shift): ALL scene choices — the master prompt is
+  silent on every one (it never even names an eye height). U-16.
+- The route's detours are geometric facts of the built scene (altar,
+  table, lampstand, pillars), not biblical constraints.
+- Lev 6 (perpetual fire) still not in docs/source-verses/ — debt
+  carried since T06, sweep before T13.
+
+### Current state
+- The whole site is walkable: spawn outside the east gate → court
+  (altar, laver) → through gate screen gap → tent door → Holy Place
+  (table north, lampstand south, incense altar on axis) → veil side
+  window → Most Holy (ark). Solid geometry cannot be crossed; fabric
+  partitions can; exit is reliable (F, button, or Esc-releases-lock)
+  with exact camera restoration.
+- Next: T11 — educational information system (objectData metadata,
+  click-to-inspect panels, refs + certainty badges, Most Holy access
+  explanation, ark-contents + tachash notes).
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-14 — T11: educational information system (VERIFIED)
+
+### Scope (as executed)
+T11 was limited to DATA + SELECTION + PANEL: objectData.js rewrite,
+src/ui/infoPanel.js, main.js wiring, self-check block, docs. Cutaway /
+peel / fire toggle UI stays deferred to T12 (D-10); tent.js untouched.
+Panel copy is English-only, concise summaries with `<details>`
+expansions (§3.4: the panel must not overwhelm the 3D view).
+
+### objectData.js — FULL REWRITE from META ground truth (VERIFIED)
+- Seven META tables re-read verbatim this session (court.js 76–122 +
+  hangings 258–302 + gateScreen 309–328; courtFurnishings.js 78–145;
+  holyPlaceFurnishings.js 114–241; mostHolyPlace.js 109–164; tent.js
+  87–133; coverings.js 120–163; veilAndScreen.js 115–176). Ids applied:
+  73 `id: '` matches, 72 unique DEFINED, 71 APPLIED (`tentMiddleBar`
+  defined but never applied — dead; see KI-13).
+- 19 entries: gateScreen FIRST, then courtyard, brazenAltar, laver,
+  doorScreen, tabernacleBoards, innerLinenCovering, goatHairCovering,
+  outerCoverings, veil, showbreadTable, lampstand, incenseAltar,
+  arkOfTheTestimony, mercySeat, tabletsOfTheCovenant, mannaUrn,
+  aaronsRod, priestlyGarments (text-only, last). The 15 §3.4 minimums
+  (§3.4 lines 312–327) are all present.
+- Header comment lines 1–21 kept; lines 22–23 REVISED — the old text
+  claimed "both aggregate entries below reference the shared id"; the
+  final data has ONE courtyard aggregate carrying `courtPostShaft`, so
+  the header now describes the single-aggregate + dual-label quoting.
+- `gateScreen` claimed by two entries: dedicated entry FIRST (first-wins
+  click target) + courtyard SECOND (highlight union). `OBJECT_BY_PART_ID`
+  is FIRST-WINS in OBJECTS order; tail exports added:
+  `OBJECT_BY_PART_ID`, `getObjectById`, `getObjectByPartId`,
+  `export default OBJECTS` (skeleton tail's `laverService` entry +
+  missing exports replaced).
+- laverService companion entry DROPPED — the washing service is folded
+  into the laver entry as detail section 'theWashing' (Ex 30:19–21 +
+  40:30–32 quoted; consequence explicit 30:21).
+- priestlyGarments: grep-confirmed NO garment meshes anywhere (only
+  objectData.js matched) — kept as a concise TEXT-ONLY entry
+  (partIds: []), reachable from the object list, never highlighted. It
+  is the ONLY entry whose refs are not a META union (no META exists):
+  Ex 28:2–4, Ex 29:5–6, Lev 16:4 — all three in docs/source-verses/.
+- tabernacleBoards: dead `tentMiddleBar` EXCLUDED from partIds; a
+  `partIdsNote` field explains the exclusion; the dead META's verses
+  (Ex 26:28; Ex 36:33) + DEAD-marked verbatim note stay in the parts
+  list, and both verses were added to the entry's refs union — a
+  deliberate, commented deviation from strict part-union discipline,
+  because the middle-bar MESH is tagged `tentBar` under this entry.
+- goatHairCovering partIds includes tentPeg + tentCord (pegs/cords guy
+  the goat-hair overhang per the tentPeg META note); outerCoverings is
+  ['outerSkin'] alone.
+- Aggregate refs = VERBATIM union of the parts' META refs, deduped
+  exact strings, scriptural order preserved (mannaUrn keeps META order
+  with Heb 9:4 first; aaronsRod keeps Num 17:10, Num 17:8, Heb 9:4).
+- Every entry ends with a 'parts' detail section quoting each part's
+  META note VERBATIM (`id [certainty] · refs: … — note`); thematic
+  sections precede it. The failed first write (truncation mid-entry +
+  drifted notes) was fully overwritten; drifted notes re-pinned from
+  coverings.js 130–163 and courtFurnishings.js (see verification).
+- T11 action 5: 'mostHolyAccess' detail INSIDE the veil entry — Lev
+  16:2 ("not to come at any time into the Holy Place inside the veil…
+  so that he may not die"), 16:4 (holy linen garments), 16:12–13 (censer
+  + cloud "so that he does not die"), 16:14–15 (blood seven times /
+  over it), 16:17 (no one else inside), 16:29/34 (statute forever, once
+  in the year) + Heb 9:6–8 quotes + D-14 scene note (fabrics
+  walk-through; restriction NARRATED via walk-mode help "priestly
+  entry — Lev 16:2 boundary", not enforced).
+- T11 action 6: 'arkContents' detail in arkOfTheTestimony — tablets
+  default (1 Kgs 8:9 "nothing… except the two tablets of stone");
+  manna urn + Aaron's rod per Heb 9:4 as hidden overlay, tension
+  presented not resolved (D-6); Num 4:5–6 traveling coverings NOT
+  depicted (stationary scene). 'tachashDispute' in outerCoverings — no
+  translation claimed (U-11/KI-2; "proposed renditions differ widely,
+  none settled"). 'theStack' labels the Num 4:6–11 transport-order
+  claim as disputed (U-1/D-10); peel UI = T12.
+- incenseAltar 'solidBlock': text does NOT say "with boards" (compare
+  27:8) — plain-reading note. brazenAltar 'theFire' carries the Lev 6
+  debt note. courtyard details: 'theEnclosure' (counts explicit,
+  positions inferred U-12, totals 56/60 DERIVED) + 'shaftMaterial'
+  (dual explicit-literal/inferred courtPostShaft labels quoted
+  verbatim). Certainty badges are TEXT summarizing part labels (never
+  colour alone).
+
+### src/ui/infoPanel.js (NEW) + main.js wiring (VERIFIED)
+- Raycast selection with 6px drag threshold (orbit/pan drags never
+  select); walk-mode rules: unlocked click = pointer-capture path only
+  (main.js click-to-capture block untouched), locked = screen-center
+  crosshair pick; invisible D-6 overlay meshes skipped (rays pass to
+  what is visible); click on empty space deselects.
+- Accessible object list: 19 real `<button>`s (keyboard/screen-reader
+  reachable, independent of the 3D view), bottom-right, `<details>`
+  collapsible.
+- Side panel ≤360px: name, dims, materials, function, refs (· joined),
+  certainty TEXT badge, clicked-part verbatim block (userData.biblical
+  id/certainty/refs/note), `<details>` expansions, footer pointing at
+  the verbatim-metadata convention. Escape closes (no preventDefault —
+  pointer-unlock path + V/F handling untouched). All UI created in JS;
+  index.html untouched.
+- Highlight: Box3 union of the entry's part meshes → THREE.Box3Helper
+  named `infoPanelHighlight` (raycast stubbed to no-op), added to
+  sceneManager.scene while open (13th child), removed on close (back
+  to 12). Text-only entries get NO highlight.
+- main.js: imports + HUD text updated (T11 line) + `window.__infoPanel`
+  exposed + T11 self-check block inserted immediately before the final
+  `pre.textContent = 'SELFCHECK …'` (walk-route, pixel-sample, V/F and
+  click-to-capture blocks untouched).
+
+### Verification (VERIFIED)
+- Node verify script (temp dir): extracts every note/refs/id from the
+  seven structures' META + `userData.biblical` regions ONLY (builder
+  `diagnostics.*.note` fields excluded — they are not catalog data),
+  normalizes quote escapes on both sides, asserts: every note verbatim
+  + ends in '.' (truncation guard), every META ref quoted, every
+  defined id claimed except tentMiddleBar, schema fields, §3.4
+  minimums, first-wins lookups. Result: 73 notes extracted, 72 defined
+  ids, 71 claimed, map size 71 — ALL CHECKS PASSED, 0 failures. The
+  first run's failures were (a) escape-style false positives and (b)
+  two builder diagnostics notes correctly excluded.
+- `npm run build` passes (21 modules; chunk-size warning unchanged).
+- Headless Edge self-check ([::1]:4173, retry recipe, attempt 1):
+  T10 baselines UNCHANGED — drawCalls 1230, triangles 135762,
+  sceneChildren 12, materials 19 catalogValid, ready true, contextLost
+  false; ALL hooks true (fireHook, holyPlaceHooks flames+smoke,
+  arkContentsHook, cutawayHook, revealHook). T11 block: available,
+  objectCount 19, listButtons 19, firstWinsLookup (gateScreen→
+  gateScreen, courtPostBase→courtyard, tentMiddleBar→null) true;
+  openGeometric (brazenAltar) isOpen + 13 children + Box3Helper type;
+  partLookup (tentBoard→tabernacleBoards) 13 children; textOnly
+  (priestlyGarments) isOpen + 12 children + NO highlight;
+  escapeClosed true; closed (12 children, no highlight, panel hidden);
+  stateRestored true.
+- Self-check gotcha found + fixed: `Object3D.getObjectByName` returns
+  `undefined` (not null) when absent — the first run's
+  `highlightPresent: hl() !== null` was trivially true; switched to
+  `!!hl()`. App behaviour was correct all along (children 13→12 proved
+  add/remove); only the probe was wrong.
+- Headless recipe note: bare `msedge` is NOT on PATH in this shell —
+  use the full path `C:\Program Files (x86)\Microsoft\Edge\
+  Application\msedge.exe` with Start-Process (same path recorded
+  2026-12-13).
+
+### Honesty notes
+- All 19 entries' refs/certainty/notes trace to the seven META tables
+  (quoted verbatim) except priestlyGarments (text-only, three
+  source-verses passages) — flagged in the entry comment.
+- The refs-union deviation on tabernacleBoards (+Ex 26:28, +Ex 36:33)
+  is deliberate and commented in the data file.
+- Panel highlights/labels never claim the covering-stack order, tachash
+  translation, or laver/lampstand dimensions as settled.
+- Lev 6:12–13 still missing from docs/source-verses/ — T06 debt,
+  recorded as KI-14, sweep before T13.
+
+### Current state
+- Every catalogued object is inspectable two ways: click in the 3D view
+  (or crosshair while walking) and the accessible object list. The
+  panel shows scriptural refs, a text certainty badge, and expanded
+  verbatim part notes; the Most Holy access explanation and the
+  ark-contents/tachash notes (T11 actions 5–6) are in place.
+- Next: T12 — guided tour (14 stops, camera transitions, highlight,
+  pause/next/prev/exit) + covering reveal/peel + fire toggle UI.
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-14 — T12: guided tour + deferred toggle UI (VERIFIED)
+
+### Scope (as executed)
+T12 shipped the §3.5 guided tour (14 ordered stops, camera focus,
+highlight, concise narration + refs, pause/next/prev/exit) AND the UI
+deferred from T05–T09 ("UI wiring deferred to T11/T12"): cutaway, the
+five-layer covering peel, altar fire, lampstand flames, incense smoke,
+and the D-6 Heb 9:4 ark-contents overlay toggle.
+
+### New files
+- src/data/tourContent.js — the 14 stops IN §3.5 ORDER. TOUR_SPEC_TITLES
+  mirrors the spec wording so the self-check can assert order verbatim.
+  Each stop: title, concise body (English only; D-1 never-merge, D-6
+  tension, D-14 walk-through, U-1 disputed order, U-11 tachash labels
+  carried into the narration), refs (docs/source-verses/ passages + the
+  KI-14 Lev 6 debt note), entryIds (objectData aggregates to highlight),
+  pose (camera position + orbit target). Camera poses/timings are SCENE
+  CHOICES (U-17): interior viewpoints at roughly eye height, exterior
+  elevated; every pose keeps the camera above its target (orbit
+  maxPolarAngle) and beyond minDistance.
+- src/ui/tour.js — controller + card UI. Transitions: ease-in-out-cubic
+  lerp of camera.position AND controls.target over 1.6 s, driven by
+  update(dt); orbit controls disabled during flights; canvas pointerdown
+  cancels the flight (interrupt) and re-enables controls (drag never
+  fights the tour, user never trapped). Auto-advance dwell 12 s (U-17);
+  pause freezes the dwell timer; the last stop never wraps (auto-advance
+  pauses there). Highlight: Box3 union of the stop's entryIds → Box3Helper
+  'tourHighlight' (cool blue 0x7ab8e8, distinct from the panel's gold;
+  raycast stubbed), removed on exit. Card: bottom-centre, step counter,
+  title, narration, refs, Prev/Pause-Resume/Next/Exit (Prev disabled at
+  stop 1, Next disabled at stop 14). Escape exits the tour (no
+  preventDefault — infoPanel Escape + pointer-unlock untouched).
+  exit({instant}) restores the EXACT pre-tour camera state; the instant
+  path is used by the V-key/walk-button handoff guards so walk mode never
+  snapshots a mid-flight camera.
+- src/ui/sceneControls.js — top-centre collapsible cluster (clear of HUD
+  top-left, walk button top-right, object list bottom-right, tour card
+  bottom-centre, fp-help bottom-left): tour start button + cutaway +
+  five layer-peel checkboxes (labels carry the U-1/U-11 dispute notes) +
+  altar fire (Lev 6:12–13 label) + lampstand flames + incense smoke +
+  the D-6 overlay checkbox ("per Hebrews 9:4 — OPTIONAL, hidden by
+  default"). Every toggle drives an EXISTING headless-verified
+  SceneManager hook; cutaway ↔ layer checkboxes stay in sync.
+
+### Modified files
+- src/scene/SceneManager.js — NEW onFrame hook: constructor field
+  (this.onFrame = null) + render-loop call AFTER controls.update() (so
+  tour-written camera state wins the frame; deterministic ordering). dt
+  is now computed once per frame and shared by the FP branch and the hook;
+  the FP branch behavior is byte-equivalent (same clamp). T10 baselines
+  re-verified unchanged.
+- src/main.js — imports (createTour, createSceneControls, TOUR_STOPS/
+  TOUR_SPEC_TITLES, getObjectById); tour + controls creation with
+  sceneManager.onFrame wiring; window.__tour / window.__sceneControls
+  exposed; V-key and walk-button guards (tour.exit({instant:true}) BEFORE
+  toggleFirstPerson); HUD updated (T12 line + tour/toggles mentions);
+  T12 self-check block inserted after the T11 block.
+
+### Verification (VERIFIED)
+- npm run build passes (24 modules; +3 new files).
+- Headless Edge self-check ([::1]:4173, retry recipe, attempt 1):
+  - T10 baselines UNCHANGED: drawCalls 1230, triangles 135762,
+    sceneChildren 12, materials 19 catalogValid, pixelSample identical
+    (16 colors / 49–177), navigation routeCompleted + exit restore true,
+    all toggle hooks restored, boolean-false scan shows only the intended
+    falses (contextLost, T11 highlightPresent, overlayDefaultVisible,
+    overlayVisible).
+  - T11 block still green (objectCount 19, firstWins, 13-children open,
+    text-only no highlight, Escape, state restored).
+  - T12: stopCount 14 + stopOrderMatchesSpec (titles vs §3.5 wording;
+    every stop has body/refs/valid entryIds/pose); FP handoff (enter FP →
+    start tour → FP off, tour active at stop 0, card visible); stop-0
+    arrival (pose + target within 1e-3, highlight present, 13 children,
+    counter text); deterministic auto-advance (dwell 100 ms + one 150 ms
+    tick → stop 1) + dwellDefault 12000; pause freezes the timer across
+    30 s of ticks; full walk 0→13 via next() with per-stop pose +
+    highlight checks (walkOk true); next disabled at the last stop;
+    prev works; drag-cancel interrupt (controls re-enabled, second call
+    no-op); instant exit restores the pre-tour camera (1e-6), removes
+    the highlight (12 children), hides the card, clears saved state;
+    restart after exit works (not trapped); ALL toggle-UI checks true
+    (cutaway hides/restores + layer sync, tachash peel, fire, flames,
+    smoke, overlay on/off, overlay default hidden, all defaults restored);
+    finalSceneChildren 12.
+- Bug found + fixed during verification: the tour API exposed
+  `dwellMs: { get(){}, set(){} }` — a plain object with two METHODS, NOT
+  an accessor, so reads returned the holder object and writes never
+  touched the closure variable. The auto-advance self-check caught it
+  (stopIndexAfterTick 0 + dwellDefault false); correct form is
+  `get dwellMs(){}` / `set dwellMs(v){}` on the API object. Rebuild +
+  re-run: all green. (Recorded in the tracker notes as a gotcha.)
+- Design notes kept honest: straight-line flights are NOT
+  collision-checked (camera, not player — U-17); the tour never claims
+  interpretive certainty (stop 11 carries the D-14 narration note; stop
+  5 the U-1/U-11 disputes; stop 13 the D-6 contents tension).
+
+### Honesty notes
+- Tour timing (1.6 s transitions, 12 s dwell), camera poses, card/cluster
+  placement, and the auto-advance/pause behavior are ALL scene choices —
+  the spec mandates pause/next/prev/exit but says nothing about timing
+  or viewpoints (U-17).
+- The dwell/auto-advance test mutates dwellMs temporarily and restores
+  the real value; the self-check leaves every toggle and the camera at
+  its defaults.
+- Lev 6:12–13 still pending the T13 source sweep (KI-14); stop 3's card
+  cites it with the debt note.
+
+### Current state
+- The guided tour runs start→finish (14 stops, ordered per §3.5) with
+  smooth camera focus, per-stop highlight, concise honest narration, and
+  full pause/prev/next/exit control; it coexists with orbit, walk mode,
+  and the info panel without trapping the user. The Scene-controls
+  cluster exposes every deferred toggle, all driving verified hooks.
+- Next: T13 — validation, testing, and final handoff (full verification
+  sweep, docs sync, Lev 6 fetch, screenshot pass).
+- Still nothing committed (no git repo; none requested).
+
+## 2026-12-14 — T13: validation, testing, and final handoff (VERIFIED)
+
+### Scope (as executed)
+All 11 spec actions: run via documented commands, build + in-app checks,
+console cleanliness, dimensions/counts vs the audit, orientation,
+furniture placement, the full interaction sweep, screenshots, performance
++ responsive, docs sync, and the final report (docs/validation-report.md).
+Scope correction recorded in the tracker: the T13 row previously read
+"Polish: lighting, shadows, sky…" — the spec's T13 is validation/handoff
+(lighting/shadows/sky shipped in T01/T02).
+
+### Source debt cleared (KI-14)
+- docs/source-verses/leviticus-6.md created: Leviticus 6, ESV via
+  biblehub, fetched 2026-12-14, 23 verses in the established format.
+  6:12–13 (perpetual fire) backs the altar META citation.
+- All six debt references synced (courtFurnishings header + META note,
+  objectData brazenAltar dims + 'theFire' detail, tourContent stop 3,
+  sceneControls ×2): "Lev 6 now in docs/source-verses/, fetched
+  2026-12-14". The T11 verbatim-note verify script re-run green after
+  the change (the META note text changed, so the quoted claim changed in
+  lockstep — 73 notes still verbatim).
+
+### KI-13 resolved — deliberate re-tag decision
+Chose RE-TAG over entry deletion: the middle-bar mesh now carries its own
+META entry instead of the generic `tentBar`, so part-level clicks show the
+precise Ex 26:28/36:33 label.
+- tent.js: `addBar` gained an optional `meta` override; the middle-bar
+  call passes `META.middleBar`. All other bars unchanged.
+- objectData.js: boards entry partIds now include `tentMiddleBar`
+  (72/72 applied ids); partIdsNote + header + refs comment + barsAndRings
+  detail + the parts-list note updated (DEAD markers removed; the
+  verbatim META note itself unchanged).
+- Verify script (TEMP\opencode\verify-object-data.mjs): the three
+  dead-id assertions flipped (tentMiddleBar must be claimed and must
+  resolve to tabernacleBoards) → 73 notes / 72 defined / 72 claimed,
+  ALL CHECKS PASSED.
+- Caught by the headless false-scan: the T11 `firstWinsLookup`
+  self-check assertion had encoded the dead-id state
+  (`getObjectByPartId('tentMiddleBar') === null`) — the retag flipped it
+  to false; updated to assert the resolved lookup. Rebuild + re-run:
+  firstWins true again, everything else unchanged.
+
+### T13 validation support (main.js + index.html)
+- Console/error capture: `console.error` patched + window error/
+  unhandledrejection listeners collect into `consoleErrors` (originals
+  still run); §4.5 error state: an uncaught error shows an on-page
+  message div instead of a silent blank canvas. The handler was probed
+  for real (synthetic ErrorEvent → div asserted → probe entry removed
+  from the capture).
+- index.html: `#loading` placeholder, removed after the first
+  synchronous render at init (also screenshot insurance: the canvas has
+  content even before the first animation frame).
+- `?shot=court|cutaway|ark` presets (poses mirror tour viewpoints — U-17
+  scene choices; test-support only): deterministic camera + optional
+  cutaway, followed by a synchronous render so the captured frame is
+  preset-independent of RAF timing; `&shotprobe=1` samples the
+  framebuffer (8×8 grid, T02 approach) into a `SHOTPROBE {json}` DOM
+  node for --dump-dom.
+
+### T13 self-check block (main.js, after the T12 block)
+consoleClean · errorState probe · allDiagnosticsMatch (7 builders'
+matchesLayout) · explicitDimsAll (court 100×50c centered 27:9/38:9;
+tent 30c = 20+10 split U-5; tent centered N–S; altar 5×5×3c 27:1) ·
+orientationAll (gate east +X, north −Z — U-6) · placementAll (laver
+between door and altar 40:30; table+lampstand inside Holy Place,
+opposite sides equal offset 26:35 — N/S assignment convention; incense
+altar before the veil 30:6; ark inside Most Holy 25:22/26:34 — west
+placement inferred U-7/KI-5, checked as placement not claimed explicit) ·
+perf (30 synchronous renders, SwiftShader sanity gauge, NOT a GPU
+benchmark) · responsive (container forced to 800×600 → onResize →
+aspect + floored canvas pixels tracked, then restored exactly) ·
+contextStillHealthy · loadingRemoved · priorBlocks aggregation
+(navigation/hooks/infoPanel/tour key flags).
+
+### Verification (VERIFIED)
+- `npm run build` green (24 modules, 705.56 kB / 188.01 kB gzip).
+- Node data verify (post-KI-13): ALL CHECKS PASSED (73/72/72).
+- Headless full self-check on the FINAL build (attempt 1):
+  T10 baselines unchanged (drawCalls 1230 / triangles 135762 / children
+  12 / materials 19 valid / ready / pixelSample 16 colors 49–177),
+  T11 green (firstWins true, objectCount 19), T12 green (order, walkOk,
+  toggles, finalSceneChildren 12), T13 block ALL true, perf 7.9
+  ms/frame; boolean-false scan returns only the intended falses
+  (contextLost, highlightPresent, overlayDefaultVisible, overlayVisible).
+- Screenshots: docs/screenshots/t13-court.png (218,954 B),
+  t13-cutaway.png (272,229 B), t13-ark.png (233,393 B); shotprobe
+  per-view content: court 16 colors (49–177), cutaway 21 (17–177), ark
+  37 (0–161) — non-degenerate, distinct. Visual confirmation by an
+  image-capable reviewer was not possible here — recorded honestly.
+- Headless recipe gotchas found this session: (1) `--screenshot` output
+  paths containing SPACES need embedded quotes inside Start-Process
+  ArgumentList (unquoted, Edge received a truncated path and wrote
+  nothing); (2) the PNG flush completes slightly AFTER process exit —
+  wait ≥2 s before checking the file; (3) the T02 pixelSample block
+  samples the FIRST RAF frame (rendered before shot presets apply) —
+  per-view evidence must come from shotprobe, not pixelSample.
+
+### Honesty notes
+- Perf numbers are SwiftShader software rendering in headless Edge —
+  sanity gauges, not GPU benchmarks; real-GPU frame rates unmeasured.
+- Manual interaction (pointer-lock feel, drag-look, Esc-release) remains
+  untested by hand (KI-9); the scripted route exercises the same code
+  paths deterministically.
+- Touch controls remain deferred (spec-optional, KI-12).
+- KI-11 stays open: T13 established that three r169 runs the shadow pass
+  BEFORE `info.reset()` (baseline stats = main pass only), but the T08/
+  T09 delta decomposition was not achieved; baselines have been stable
+  and identical since T09 and sceneChildren stays exactly 12/13.
+
+### Current state
+- Project complete: T00–T13 all VERIFIED. Build green; `?selfcheck=1`
+  is the single-URL verification harness; docs fully synced
+  (tracker/log/known-issues/uncertainties/README/validation-report).
+- Nothing committed (no git repo; none requested — KI-10).

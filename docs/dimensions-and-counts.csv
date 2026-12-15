@@ -1,0 +1,49 @@
+item,length_cubits,width_cubits,height_cubits,count,reference,certainty,notes
+Court enclosure,100,50,,1,Ex 27:9; 38:9,explicit,
+Court hangings height,,5,,1,Ex 27:9; 38:9,explicit,fine twined linen / white
+Court hanging posts (south),,,,20,Ex 27:10; 38:10,explicit,count explicit; 5-cubit centered spacing inferred (U-12)
+Court hanging posts (north),,,,20,Ex 27:11; 38:11,explicit,count explicit; 5-cubit centered spacing inferred (U-12)
+Court hanging posts (west),,,,10,Ex 27:12; 38:12,explicit,count explicit; shaft material not stated (inferred)
+Court hanging posts (east flanking gate),,,,6,Ex 27:14-15; 38:14-15,explicit,3 each side of gate; shaft material not stated (inferred)
+Court hanging bases (bronze),,,,56,Ex 27:10-17; 38:10-17,derived count / explicit bronze,20+20+10+3+3 = 56 derived hanging subtotal (never stated); + 4 gate bases (separate row) = 60 total; bronze per 27:17; 38:17
+Gate screen,20,,5,1,Ex 27:16; 38:18,explicit,20 long (spans the gate opening) x 5 high; needlework blue/purple/scarlet + fine twined linen
+Gate pillars (shaft material not stated),,,,4,Ex 27:16; 38:18-19,count explicit / shaft material inferred,4 explicit; shaft material not stated (bronze inferred by consistency); hooks + capitals + fillets silver (38:19)
+Gate pillar bases (bronze),,,,4,Ex 27:16; 38:19,explicit,bronze explicit per 38:19
+Gate side hangings,,,5,2,Ex 27:16-17; 38:18-19,explicit,15 cubits each side section; 3 posts each
+Court pegs (bronze),0.5,,0.5,60,Ex 27:19; 38:20; 38:31; Num 3:37; 4:32,material explicit / count-positions-dims inferred (U-15),bronze explicit; scene: one stake per post; length 0.5c; 45-degree tilt inferred
+Bronze altar,5,5,3,1,Ex 27:1; 38:1,explicit,hollow with boards; scene: 4 side boards 0.25c thick (thickness/joinery/open top INFERRED); bronze overlay explicit (27:2; 38:2); verified
+Altar horns,,,,4,Ex 27:2; 38:2,explicit height/shape not stated,one piece with altar; scene: ~0.5c tapered square frusta at corners (INFERRED U-10); verified 4
+Altar grating rings,,,,4,Ex 27:4-5; 38:5,explicit,at four corners; under the ledge; net band half-height-up explicit (27:5); 10 bars/side + band/thickness INFERRED; rings on pole lines (offsets INFERRED); verified
+Altar poles,,,,2,Ex 27:6-7; 38:6-7,explicit material / count-length INFERRED,acacia overlaid with bronze; scene: 2 (one per side) 10c long on N/S faces at 0.3c offset (INFERRED); verified
+Bronze basin,,,?,1,Ex 30:17-21; 38:8,explicit exists / size DISPUTED (no dimension in text),from women's mirrors; foot also bronze (explicit 38:8); sea + ten basins belongs to Solomon's TEMPLE (1 Kgs 7:23-39; 2 Chr 4:6) NOT tabernacle — plural basins in T06 scope = altar utensils (27:3); placeholder r 0.75c h 1.5c (U-10/KI-4); midway door-to-altar (40:30 explicit relation; midpoint INFERRED U-5); verified
+Altar utensils (pots/shovels/basins/forks/firepans),,,,,Ex 27:3; 38:3; Num 4:14,all bronze explicit / counts-positions INFERRED,scene: 2 of each on the altar's east (approach) side; verified counts
+Altar fire,,,,perpetual,Lev 6:12-13,explicit perpetual / geometry scene,fire kept burning continuously explicit; NOTE Lev 6 not yet in docs/source-verses/; flame cones + light a scene representation (INFERRED); toggle hook verified default-on
+Tent boards (south),,1.5,10,20,Ex 26:15-16; 36:20-23,explicit,1.5 wide x 10 high; tenons
+Tent boards (north),,1.5,10,20,Ex 26:15-16; 36:20-23,explicit,
+Tent boards (west),,1.5,10,6,Ex 26:18-20; 36:23-27,explicit,plus 2 corner boards
+Tent corner boards,,,10,2,Ex 26:22-24; 36:28-30,explicit,2 frames joined top by first ring
+Silver sockets,,,,100,Ex 38:27; 26:19; 26:21; 26:25,explicit,2-per-frame EXPLICIT for wall frames (40+40+16=96) + 4 veil (26:32) = stated hundred; socket dimensions inferred (U-8)
+Tent bars (south/north/west/middle),,,,16,Ex 26:26-28; 36:31-33,explicit counts,5+5+5 side bars + 1 middle bar end-to-end at half height 2.286 m (26:28; 36:33); heights/routing inferred (U-9)
+Bar rings,,,,derived (scene),Ex 26:29; 36:34,explicit exists / count inferred,gold; one per board per bar level + 2 corner joins = 252 (U-9)
+Linen curtains (cherubim),28,4,,10,Ex 26:1-6; 36:8-13,explicit,two sets of five; 50 gold clasps (26:6) explicit; flat-roof drape model INFERRED (U-2); scene: 10 strips + 50 clasps built (verified)
+Goats-hair curtains (tent over),30,4,,11,Ex 26:7-11; 36:13-18,explicit,two sets (5+6); 50 bronze clasps (26:11) explicit; 6th doubled front (26:9 — door-covering function INFERRED U-3; verse never mentions the door); half back (26:12; depth inferred); 1-cubit side overhangs (26:13); scene: ridge +0.5c / eave -1.5c / flap 2c wide INFERRED (U-2/U-3)
+Rams' skins dyed red,,,,sheets (count/dims never stated),Ex 25:5; 26:14; 36:19,explicit material / placement disputed,scene: outer shell stepped 0.35c beyond goat-hair (INFERRED); order DISPUTED (U-1); 4 meshes verified
+Tachash (badgers'/sealskins) skins,,,,sheets (count/dims never stated),Ex 25:5; 26:14; 36:19,DISPUTED,translation uncertain; no certainty claimed (U-11); scene shell stepped 0.70c; order DISPUTED (U-1)
+Goatskins (outer),,,,sheets (count/dims never stated),Ex 26:14; 36:19,explicit material / order disputed,on top stated in 26:14 only; scene outermost shell stepped 1.05c (INFERRED); order DISPUTED (U-1)
+Tent covering pegs (bronze),0.5,,,22,Ex 38:20; Num 4:32,bronze explicit / count-positions-dims inferred (U-15),scene: one stake per goat-hair curtain breadth along each side overhang; 22 built (verified)
+Tent covering cords,,,,22,Num 3:37; 4:32 (court cords only),material inferred (goats' hair) / count inferred,scene: one cord per peg from eave edge to peg head; 22 built (verified)
+Inner veil,,,10?,1,Ex 26:31-33; 36:35-36,inferred size / explicit material,4 gold-overlay pillars; gold hooks; 4 silver bases; cherubim worked in
+Door screen,,,5,1,Ex 26:36-37; 36:37-38,explicit material,5 gold-overlay pillars; gold hooks; 5 bronze bases
+Holy Place length,,,20,1,derived (30 total - 10 Most Holy),explicit structure / inferred exact split,
+Most Holy Place length,,,10,1,derived,explicit structure,
+Table of showbread,2,1,1.5,1,Ex 25:23-30; 37:10-16,explicit dims / inferred details,north side (Ex 40:22 explicit); pure gold overlay (25:23 explicit); molding 25:24 explicit - band dims inferred; handbreadth rim 25:25 explicit (1/6-cubit convention derived; rim height inferred); 4 legs (37:13 explicit); 4 rings (25:26 explicit); 2 poles acacia+gold (25:27-28 material explicit; count/length inferred); utensils plates/dishes/flagons/bowls all pure gold (25:29 explicit; 2-each counts + placement inferred)
+Showbread loaves,,,,12,Ex 25:30; Lev 24:5-7,explicit count / inferred arrangement,twelve loaves explicit (25:30; Lev 24:5); Lev 24:6 says two piles six in a pile - the two-ROW rendering is INFERRED; loaf shape/size inferred; frankincense on each pile (Lev 24:7 explicit; pile form inferred); loaves stand on the tabletop inside the rim (scene choice)
+Lampstand,,,,1,Ex 25:31-40; 37:17-24,explicit exists / size not stated (inferred ~2 cubits tall),pure gold hammered work one piece (25:31/36/39 explicit; talent of gold 25:39); 6 branches (25:32 explicit); branch plane not stated - E-W sweep is a scene choice (N-S reach would breach south-wall clearance); 22 cups + 25 calyxes (3 pair calyxes 25:35) + 22 flowers derived; tongs+trays pure gold (25:38 explicit; counts inferred); south side (Ex 40:24 explicit)
+Lampstand lamps,,,,7,Ex 25:37; Lev 24:2-4,explicit count,seven lamps explicit (25:37); arrangement 6 branch tops + 1 stem top INFERRED; perpetual burning Lev 24:2-4 explicit; flames = scene representation
+Altar of incense,1,1,2,1,Ex 30:1-6; 37:25-28,explicit dims / inferred details,acacia 1x1x2c (30:1 explicit; solid core - plain reading unlike 27:8 no boards wording); pure gold overlay (30:3 explicit); horns of one piece (30:2 explicit; count 4 INFERRED by analogy 27:2); molding 30:3 explicit (dims inferred); 2 gold rings under the molding (30:4; 37:27 EXPLICIT - all major traditions read two; text-checked 2026-12-13); 2 poles acacia+gold (30:5 material explicit; count/length inferred); before the veil (Ex 40:26 explicit; ~2c distance inferred U-5)
+Ark,2.5,1.5,1.5,1,Ex 25:10-15; 37:1-9,explicit,acacia overlaid gold; 4 rings on 4 feet; poles stay in rings
+Ark poles,,,,2,Ex 25:13-15; 37:4-5,explicit,remain in rings
+Mercy seat,2.5,1.5,,1,Ex 25:17; 37:6,explicit,pure gold; on ark
+Cherubim on mercy seat,,,,2,Ex 25:18-22; 37:7-9,explicit,hammered gold; wings up; face each other and mercy seat
+Ark contents (tablets),,,,2,Ex 25:16; 1 Kings 8:9,explicit,testimony tablets
+Ark contents (manna urn; Aaron rod),,,,2 optional,Heb 9:4; Num 17:10; Ex 16:32-34,explicit in Hebrews / disputed presence,optional overlay only

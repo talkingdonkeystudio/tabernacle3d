@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tabernacle of Moses — 3D Reconstruction</title>
+    <style>
+      html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0b0e14; }
+      #app { position: fixed; inset: 0; }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div
+      id="loading"
+      style="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); font:14px system-ui, sans-serif; color:#e8e2d4;"
+    >Loading scene…</div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
