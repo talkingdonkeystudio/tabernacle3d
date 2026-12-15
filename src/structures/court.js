@@ -75,49 +75,56 @@ export function buildCourt(materials) {
   // ------------------------------------------------------------------
   const META = {
     base: {
+      label: 'Post base',
       id: 'courtPostBase',
       refs: ['Ex 27:17', 'Ex 38:17', 'Ex 38:19'],
       certainty: 'explicit',
-      note: 'Bronze base — explicit for all court posts (27:17; 38:17) and the gate posts (38:19). Dimensions inferred (U-14).',
+      note: 'Bronze base, explicit for all court posts (27:17; 38:17) and the gate posts (38:19). Dimensions inferred.',
     },
     shaftLiteral: {
+      label: 'Post shaft (literal reading)',
       id: 'courtPostShaft',
       refs: ['Ex 27:10–11', 'Ex 38:10–11'],
       certainty: 'explicit',
-      note: 'South/north shaft: "its twenty pillars and their twenty bases were of bronze" — the literal reading of 27:10; 38:10, a reading with a known exegetical difficulty. Dimensions inferred (U-14).',
+      note: 'South/north shaft: "its twenty pillars and their twenty bases were of bronze", the literal reading of 27:10; 38:10, a reading with a known exegetical difficulty. Dimensions inferred.',
     },
     shaftInferred: {
+      label: 'Post shaft (inferred reading)',
       id: 'courtPostShaft',
       refs: [
         'Ex 27:12', 'Ex 27:14–15', 'Ex 27:16',
         'Ex 38:12', 'Ex 38:14–15', 'Ex 38:18',
       ],
       certainty: 'inferred',
-      note: 'West/east/gate shaft material is NOT stated in the text; bronze is inferred by consistency with the south/north reading. Dimensions inferred (U-14).',
+      note: 'West/east/gate shaft material is NOT stated in the text; bronze is inferred by consistency with the south/north reading. Dimensions inferred.',
     },
     capital: {
+      label: 'Post capital',
       id: 'courtPostCapital',
       refs: ['Ex 38:17', 'Ex 38:19'],
       certainty: 'explicit',
-      note: 'Capital overlaid of silver — explicit (38:17; gate posts: 38:19). Dimensions inferred (U-14).',
+      note: 'Capital overlaid of silver, explicit (38:17; gate posts: 38:19). Dimensions inferred.',
     },
     fillet: {
+      label: 'Post fillet',
       id: 'courtPostFillet',
       refs: ['Ex 27:17', 'Ex 38:17'],
       certainty: 'explicit',
-      note: 'Fillet (band) of silver — explicit for all court posts (27:17; 38:17). Dimensions inferred (U-14).',
+      note: 'Fillet (band) of silver, explicit for all court posts (27:17; 38:17). Dimensions inferred.',
     },
     hook: {
+      label: 'Post hook',
       id: 'courtPostHook',
       refs: ['Ex 27:17', 'Ex 38:17', 'Ex 38:19'],
       certainty: 'explicit',
-      note: 'Hook of SILVER — explicit (27:17; 38:17; gate posts: 38:19). NOT gold: only the veil pillars and the tent-door screen pillars carry GOLD hooks (26:32; 36:36; 26:37; 36:38). Dimensions inferred (U-14).',
+      note: 'Hook of SILVER, explicit (27:17; 38:17; gate posts: 38:19). NOT gold: only the veil pillars and the tent-door screen pillars carry GOLD hooks (26:32; 36:36; 26:37; 36:38). Dimensions inferred.',
     },
     peg: {
+      label: 'Fastening peg',
       id: 'courtPeg',
       refs: ['Ex 27:19', 'Ex 38:20', 'Ex 38:31', 'Num 3:37', 'Num 4:32'],
       certainty: 'inferred',
-      note: 'Pegs of bronze are EXPLICIT (27:19; 38:20; inventoried 38:31; paired with cords in Num 3:37; 4:32). The peg COUNT, POSITIONS, and DIMENSIONS are not stated anywhere — the reconstruction (one stake per post, court-interior side) is inferred (U-15).',
+      note: 'Pegs of bronze are EXPLICIT (27:19; 38:20; inventoried 38:31; paired with cords in Num 3:37; 4:32). The peg COUNT, POSITIONS, and DIMENSIONS are not stated anywhere: the reconstruction (one stake per post, court-interior side) is inferred.',
     },
   };
 
@@ -262,10 +269,11 @@ export function buildCourt(materials) {
     m.castShadow = true;
     m.receiveShadow = true;
     m.userData.biblical = {
+      label: 'Courtyard hanging',
       id: 'courtHanging',
       refs,
       certainty: 'explicit',
-      note: `${sideNote} Fine twined linen and the 5-cubit height are explicit (38:16 for all court hangings). Rendered as ONE continuous curtain: the text gives length and height, never a panel count. Set just inside the post line — inside/outside not stated (inferred).`,
+      note: `${sideNote} Fine twined linen and the 5-cubit height are explicit (38:16 for all court hangings). Rendered as ONE continuous curtain: the text gives length and height, never a panel count. Set just inside the post line; inside/outside not stated (inferred).`,
     };
     group.add(m);
     diagnostics.hangingsBuilt++;
@@ -315,10 +323,11 @@ export function buildCourt(materials) {
   screen.castShadow = true;
   screen.receiveShadow = true;
   screen.userData.biblical = {
+    label: 'Gate screen',
     id: 'gateScreen',
     refs: ['Ex 27:16', 'Ex 38:18–19'],
     certainty: 'explicit',
-    note: 'Gate screen: 20 cubits long × 5 high of needlework — blue/purple/scarlet two-fold with fine twined linen, explicit. The striped pattern is a reconstruction (see material gateScreenNeedlework). Supported by 4 posts on bronze bases (38:19); hooks/capitals/fillets of silver (38:19) — NOT gold (gold hooks belong to the veil pillars and the tent-door screen pillars: 26:32; 36:36; 26:37; 36:38).',
+    note: 'Gate screen: 20 cubits long × 5 high of needlework, blue/purple/scarlet two-fold with fine twined linen, explicit. The striped pattern is a reconstruction (inferred). Supported by 4 posts on bronze bases (38:19); hooks/capitals/fillets of silver (38:19), NOT gold (gold hooks belong to the veil pillars and the tent-door screen pillars: 26:32; 36:36; 26:37; 36:38).',
   };
   group.add(screen);
   diagnostics.gateScreen = {

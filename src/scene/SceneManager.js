@@ -5,11 +5,12 @@
 // furnishings (showbread table + lampstand + altar of incense), T08 Most
 // Holy Place furnishings (ark + mercy seat + cherubim + poles; contents
 // overlay hidden by default), T09 veil + tent-door screen + cutaway mode,
-// and T10 first-person navigation (walk the court and tent; orbit ↔ FP
-// toggle) are built by src/structures/court.js, tent.js, coverings.js,
-// courtFurnishings.js, holyPlaceFurnishings.js, mostHolyPlace.js, and
-// veilAndScreen.js, with navigation in src/scene/firstPerson.js +
-// src/scene/collision.js.
+// T10 first-person navigation (walk the court and tent; orbit ↔ FP toggle),
+// and T15 tribal camps (Num 2 arrangement — sides/order/censuses explicit,
+// layout inferred) are built by src/structures/court.js, tent.js,
+// coverings.js, courtFurnishings.js, holyPlaceFurnishings.js,
+// mostHolyPlace.js, veilAndScreen.js, and camps.js, with navigation in
+// src/scene/firstPerson.js + src/scene/collision.js.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -22,6 +23,7 @@ import { buildCourtFurnishings } from '../structures/courtFurnishings.js';
 import { buildHolyPlaceFurnishings } from '../structures/holyPlaceFurnishings.js';
 import { buildMostHolyPlace } from '../structures/mostHolyPlace.js';
 import { buildVeilAndScreen } from '../structures/veilAndScreen.js';
+import { buildCamps } from '../structures/camps.js';
 import { FirstPersonController } from './firstPerson.js';
 
 export class SceneManager {
@@ -81,6 +83,11 @@ export class SceneManager {
     // render loop calls it AFTER controls.update() so tour-written camera
     // state wins the frame; null until src/ui/tour.js is wired in main.js.
     this.onFrame = null;
+    // T14: optional render override (VR Cardboard-style side-by-side mode).
+    // When set, the loop calls it INSTEAD of the default single-camera
+    // render; null = normal rendering. Set/cleared only by src/vr/vrMode.js
+    // during a fallback VR session — the engine itself is NOT replaced.
+    this.renderOverride = null;
 
     // Material library (T02) — shared by placeholders and real builders.
     this.materials = createMaterials();
@@ -94,6 +101,7 @@ export class SceneManager {
     this._addHolyPlaceFurnishings();
     this._addMostHolyPlace();
     this._addVeilAndScreen();
+    this._addCamps();
   }
 
   // ------------------------------------------------------------------------
@@ -318,6 +326,32 @@ export class SceneManager {
     this.scene.add(group);
   }
 
+  // ------------------------------------------------------------------------
+  // Tribal camps (T15): the camp arrangement around the court per Numbers 2
+  // (ESV) — four divisions on their explicit sides (Judah/Issachar/Zebulun
+  // east, Reuben/Simeon/Gad south, Ephraim/Manasseh/Benjamin west,
+  // Dan/Asher/Naphtali north), the Levite ring "in the midst of the camps"
+  // (2:17; directions Num 3:23/29/35/38), and one division standard per
+  // side. EVERYTHING SPATIAL IS INFERRED (compressed scale, tent shapes,
+  // counts, banner colors — U-20/D-17); sides, tribal order, and censuses
+  // are explicit. Built by src/structures/camps.js; diagnostics feed
+  // ?selfcheck=1. This is the 13th direct scene child (12 before T15).
+  // ------------------------------------------------------------------------
+  _addCamps() {
+    const { group, diagnostics } = buildCamps(this.materials);
+    this.campsGroup = group;
+    this.campsDiagnostics = diagnostics;
+    this.scene.add(group);
+  }
+
+  // Toggle hook for the camp ring (default ON). Returns true when the group
+  // matched. The headless self-check exercises the hook.
+  setCampsVisible(visible) {
+    if (!this.campsGroup) return false;
+    this.campsGroup.visible = visible;
+    return true;
+  }
+
   // Cutaway mode (T09): hide ONLY the five covering layers so the frame,
   // furnishings, veil, and screen stay visible and the interior is exposed.
   // The covering subgroups are the named children of coveringsGroup
@@ -407,7 +441,11 @@ export class SceneManager {
       // T06: altar-fire animation (shader time + flicker + coal glow),
       // driven by elapsed seconds so it stays smooth under frame hitches.
       if (this.updateAltarFire) this.updateAltarFire(clock.elapsedTime);
-      this.renderer.render(this.scene, this.camera);
+      // T14: the VR fallback installs a side-by-side render override; the
+      // WebXR path renders through three's xr manager inside this same
+      // renderer.render() call (xr.isPresenting) — no loop change needed.
+      if (this.renderOverride) this.renderOverride();
+      else this.renderer.render(this.scene, this.camera);
       if (first) {
         first = false;
         if (onFirstFrame) onFirstFrame();

@@ -61,15 +61,15 @@ export function createInfoPanel(sceneManager) {
   style.id = 'info-panel-styles';
   style.textContent = `
     #info-panel {
-      /* Defaults only — positionPanel() places the open panel next to the
+      /* Defaults only: positionPanel() places the open panel next to the
          object list (bottom-right) on open / list toggle / resize. */
       position: fixed; bottom: 12px; right: 12px; z-index: 12;
       width: min(360px, calc(100vw - 24px));
       /* border-box: the max-height cap IS the total rendered height
          (padding + border included), so the object list can match it
-         exactly — from the start (cap) and while open (rendered). */
+         exactly, from the start (cap) and while open (rendered). */
       box-sizing: border-box;
-      /* Height cap reduced a further 10% (45% of the original max) — UI
+      /* Height cap reduced a further 10% (45% of the original max); UI
          choice. syncListToPanel() matches the list's height to this. */
       max-height: calc((100vh - 150px) * 0.45); overflow-y: auto;
       font: 13px/1.55 system-ui, sans-serif; color: #e8e2d4;
@@ -168,12 +168,12 @@ export function createInfoPanel(sceneManager) {
   listWrap.id = 'object-list';
   const listDetails = document.createElement('details');
   const listSummary = document.createElement('summary');
-  listSummary.textContent = `Objects (${OBJECTS.length}) — select an object`;
+  listSummary.textContent = `Objects (${OBJECTS.length}): select an object`;
   listDetails.appendChild(listSummary);
   const hint = document.createElement('div');
   hint.className = 'ip-hint';
   hint.textContent =
-    'You can also click any object in the 3D view (drag to orbit — a drag never selects).';
+    'You can also click any object in the 3D view (drag to orbit; a drag never selects).';
   listDetails.appendChild(hint);
   const buttons = document.createElement('div');
   buttons.className = 'ip-buttons';
@@ -183,7 +183,7 @@ export function createInfoPanel(sceneManager) {
     b.dataset.entryId = entry.id;
     b.textContent =
       entry.partIds.length === 0
-        ? `${entry.name} — text only`
+        ? `${entry.name} (text only)`
         : entry.name;
     b.setAttribute(
       'aria-label',
@@ -387,7 +387,7 @@ export function createInfoPanel(sceneManager) {
       const partEl = document.createElement('div');
       partEl.className = 'ip-part';
       const partTitle = document.createElement('strong');
-      partTitle.textContent = `Selected part: ${part.id}`;
+      partTitle.textContent = `Selected part: ${part.label || part.id}`;
       const partCertainty = document.createElement('span');
       partCertainty.className = 'ip-badge';
       partCertainty.style.marginLeft = '6px';
@@ -422,8 +422,8 @@ export function createInfoPanel(sceneManager) {
     const footer = document.createElement('div');
     footer.className = 'ip-footer';
     footer.textContent =
-      'Refs / certainty / per-part notes are verbatim from the structure metadata (src/structures/*.js). ' +
-      'INFERRED scene choices are labeled in the text — see docs/uncertainties-and-inferences.md.';
+      'Refs and per-part notes quote Scripture; INFERRED scene choices and ' +
+      'disputed readings are labeled in the text.';
     body.appendChild(footer);
   }
 

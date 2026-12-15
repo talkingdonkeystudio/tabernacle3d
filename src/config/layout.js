@@ -856,3 +856,124 @@ export const COLLIDERS = Object.freeze([
     TENT_DOOR_SCREEN.heightM
   )),
 ]);
+// ============================================================================
+// CAMP ARRANGEMENT (T15) — Numbers 2 (ESV) + Numbers 3 for the Levite ring
+// ----------------------------------------------------------------------------
+// EXPLICIT (Num 2 — docs/source-verses/numbers-2.md):
+//   * The four divisions and their SIDES — east toward the sunrise: Judah,
+//     then Issachar, then Zebulun (2:3–9); south: Reuben, Simeon, Gad
+//     (2:10–16); west: Ephraim, Manasseh, Benjamin (2:18–24); north: Dan,
+//     Asher, Naphtali (2:25–31).
+//   * Every census number, the division totals (186,400 / 151,450 / 108,100 /
+//     157,600), the grand total 603,550 (2:32), and the march order
+//     (first / second / the tabernacle with the Levites / third / last).
+//   * "They shall camp facing the tent of meeting on every side" (2:2) —
+//     the tents are aligned radially toward the center for that reason.
+//   * The Levites camp "in the midst of the camps" (2:17) and were NOT
+//     listed (2:33; 1:47). Levite ring directions (Num 3): Gershonites WEST
+//     (3:23), Kohathites SOUTH (3:29), Merarites NORTH (3:35), Moses/Aaron
+//     and his sons EAST before the tent of meeting (3:38). Levite total
+//     22,000 (3:39) — the clan lists (3:22 = 7,500; 3:28 = 8,600;
+//     3:34 = 6,200) sum to 22,300; the received-text tension is recorded
+//     as-is (docs/biblical-decisions.md D-17), never smoothed over.
+//
+// INFERRED — EVERYTHING SPATIAL (docs/uncertainties-and-inferences.md U-20):
+//   the text gives no distances, no camp dimensions, no tent shapes, sizes,
+//   materials, or colors, and no banner designs. A literal wilderness camp
+//   of 603,550 listed men (+ families) spans kilometers — not renderable at
+//   this project's 0.4572 m/cubit fidelity — so the camp is drawn at a
+//   SYMBOLICALLY COMPRESSED scale around the court. Every radius, spacing,
+//   and count below is a scene choice; the tent-count rule
+//   (max(6, round(census / 4000))) is a readability device, NOT a biblical
+//   number. Banner colors are scene choices; the traditional tribal emblems
+//   (lion/man/ox/eagle) are LATER tradition and are NOT depicted.
+// ============================================================================
+
+export const CAMP = Object.freeze({
+  // ------------------------------------------------- explicit: Num 2 data
+  divisions: Object.freeze([
+    {
+      id: 'judah',
+      side: 'east', // toward the sunrise (2:3)
+      march: 'first', // 2:9
+      total: 186400, // 2:9
+      refs: ['Num 2:3–9'],
+      tribes: Object.freeze([
+        { id: 'judah', name: 'Judah', chief: 'Nahshon the son of Amminadab', census: 74600, refs: 'Num 2:3–4' },
+        { id: 'issachar', name: 'Issachar', chief: 'Nethanel the son of Zuar', census: 54400, refs: 'Num 2:5–6' },
+        { id: 'zebulun', name: 'Zebulun', chief: 'Eliab the son of Helon', census: 57400, refs: 'Num 2:7–8' },
+      ]),
+    },
+    {
+      id: 'reuben',
+      side: 'south', // 2:10
+      march: 'second', // 2:16
+      total: 151450, // 2:16
+      refs: ['Num 2:10–16'],
+      tribes: Object.freeze([
+        { id: 'reuben', name: 'Reuben', chief: 'Elizur the son of Shedeur', census: 46500, refs: 'Num 2:10–11' },
+        { id: 'simeon', name: 'Simeon', chief: 'Shelumiel the son of Zurishaddai', census: 59300, refs: 'Num 2:12–13' },
+        { id: 'gad', name: 'Gad', chief: 'Eliasaph the son of Reuel', census: 45650, refs: 'Num 2:14–15' },
+      ]),
+    },
+    {
+      id: 'ephraim',
+      side: 'west', // 2:18
+      march: 'third', // 2:24
+      total: 108100, // 2:24
+      refs: ['Num 2:18–24'],
+      tribes: Object.freeze([
+        { id: 'ephraim', name: 'Ephraim', chief: 'Elishama the son of Ammihud', census: 40500, refs: 'Num 2:18–19' },
+        { id: 'manasseh', name: 'Manasseh', chief: 'Gamaliel the son of Pedahzur', census: 32200, refs: 'Num 2:20–21' },
+        { id: 'benjamin', name: 'Benjamin', chief: 'Abidan the son of Gideoni', census: 35400, refs: 'Num 2:22–23' },
+      ]),
+    },
+    {
+      id: 'dan',
+      side: 'north', // 2:25
+      march: 'last', // 2:31
+      total: 157600, // 2:31
+      refs: ['Num 2:25–31'],
+      tribes: Object.freeze([
+        { id: 'dan', name: 'Dan', chief: 'Ahiezer the son of Ammishaddai', census: 62700, refs: 'Num 2:25–26' },
+        { id: 'asher', name: 'Asher', chief: 'Pagiel the son of Ochran', census: 41500, refs: 'Num 2:27–28' },
+        { id: 'naphtali', name: 'Naphtali', chief: 'Ahira the son of Enan', census: 53400, refs: 'Num 2:29–30' },
+      ]),
+    },
+  ]),
+  totalListed: 603550, // 2:32
+  levitesNotListed: ['Num 1:47', 'Num 2:33'],
+  facing: 'Num 2:2: "facing the tent of meeting on every side" (explicit)',
+
+  // --------------------------------------------- explicit: Levite ring (Num 3)
+  levites: Object.freeze({
+    total: 22000, // 3:39 (clan sums 22,300 — tension recorded, D-17)
+    clans: Object.freeze([
+      { id: 'gershon', name: 'Gershonites', side: 'west', census: 7500, refs: 'Num 3:22–25' },
+      { id: 'kohath', name: 'Kohathites', side: 'south', census: 8600, refs: 'Num 3:27–30' },
+      { id: 'merari', name: 'Merarites', side: 'north', census: 6200, refs: 'Num 3:33–36' },
+      // No census — a fixed small cluster (scene choice):
+      { id: 'priests', name: 'Moses, Aaron and his sons (priests)', side: 'east', census: null, refs: 'Num 3:38' },
+    ]),
+  }),
+
+  // ------------------------------- inferred spatial layout (U-20, all below)
+  layout: Object.freeze({
+    // Cluster-center distance from the origin per side (symbolic compression:
+    // a real camp spans kilometers; these radii keep it renderable).
+    tribalAnchorM: Object.freeze({ east: 58, south: 54, west: 58, north: 54 }),
+    leviteAnchorM: 31, // Levite + priest ring (closest to the court)
+    standardM: 40, // one division standard per side, court-facing
+    clanStripSpacingM: 26, // tangential spacing between a division's 3 clans
+    tentCols: 4, // radial columns per tribal-clan grid
+    leviteTentCols: 3, // radial columns per Levite/priest cluster
+    tentSpacingRadialM: 5.0,
+    tentSpacingTangentialM: 4.6,
+    // Tent shape (INFERRED — the text never describes camp tents): ridge
+    // tent = triangular prism, long axis RADIAL (Num 2:2 facing).
+    tent: Object.freeze({ lengthM: 3.2, heightM: 2.03, baseWidthM: 2.344 }),
+    // Tent-count rule — a readability device, NOT a biblical number:
+    tentsPerClan: (census) => Math.max(6, Math.round(census / 4000)),
+    priestTents: 5, // no census in the text — fixed small cluster
+  }),
+});

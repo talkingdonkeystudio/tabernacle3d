@@ -86,49 +86,55 @@ export function buildTent(materials) {
   // ------------------------------------------------------------------
   const META = {
     board: {
+      label: 'Wall board',
       id: 'tentBoard',
       refs: [
         'Ex 26:15–16', 'Ex 26:29', 'Ex 36:20–21', 'Ex 36:34',
       ],
       certainty: 'explicit',
-      note: 'Shittim (acacia) boards overlaid with gold — explicit (26:15–16; 26:29; 36:20–21, 34). Height 10 cubits and width 1.5 cubits explicit (26:16; 36:21). Thickness NOT stated — 1 cubit inferred (U-13).',
+      note: 'Shittim (acacia) boards overlaid with gold, explicit (26:15–16; 26:29; 36:20–21, 34). Height 10 cubits and width 1.5 cubits explicit (26:16; 36:21). Thickness NOT stated: 1 cubit inferred.',
     },
     boardCorner: {
+      label: 'Corner frame',
       id: 'tentBoardCorner',
       refs: [
         'Ex 26:22–24', 'Ex 36:28–29', 'Ex 26:25', 'Ex 36:30',
       ],
       certainty: 'explicit',
-      note: 'Two corner frames at the rear westward, "separate beneath, but joined at the top, at the first ring" (26:24; 36:29), each with two sockets (26:25; 36:30). Modeled per D-3 as one angled board per corner; the angle/placement and the joining-ring interpretation are a labeled scene choice (D-3 / U-13).',
+      note: 'Two corner frames at the rear westward, "separate beneath, but joined at the top, at the first ring" (26:24; 36:29), each with two sockets (26:25; 36:30). Modeled as one angled board per corner; the angle/placement and the joining-ring interpretation are a labeled scene choice (inferred).',
     },
     socket: {
+      label: 'Silver socket',
       id: 'tentSocket',
       refs: [
         'Ex 26:19', 'Ex 26:21', 'Ex 26:25',
         'Ex 36:24', 'Ex 36:26', 'Ex 36:30', 'Ex 38:27',
       ],
       certainty: 'explicit',
-      note: 'Silver sockets, two per board — EXPLICIT for south (26:19; 36:24), north (26:21; 36:26) and the west/corner frames (26:25; 36:30); tenons explicit (36:22). Dimensions and tenon positions NOT stated — inferred (U-8). 100-socket total (38:27) = 96 wall + 4 veil pillars (26:32, T09); reconciliation inferred (D-2).',
+      note: 'Silver sockets, two per board: EXPLICIT for south (26:19; 36:24), north (26:21; 36:26) and the west/corner frames (26:25; 36:30); tenons explicit (36:22). Dimensions and tenon positions NOT stated, inferred. 100-socket total (38:27) = 96 wall + 4 veil pillars (26:32); reconciliation inferred.',
     },
     bar: {
+      label: 'Bar',
       id: 'tentBar',
       refs: [
         'Ex 26:26–27', 'Ex 26:29', 'Ex 36:31–32', 'Ex 36:34',
       ],
       certainty: 'explicit',
-      note: 'Acacia-wood bars overlaid with gold — explicit (26:26–27, 29; 36:31–32, 34); 5 per side explicit. Heights and routing NOT stated — outside-the-boards routing at odd-twelfth heights is an inferred/disputed scene choice (U-9 / D-4).',
+      note: 'Acacia-wood bars overlaid with gold, explicit (26:26–27, 29; 36:31–32, 34); 5 per side explicit. Heights and routing NOT stated: outside-the-boards routing at odd-twelfth heights is an inferred/disputed scene choice.',
     },
     middleBar: {
+      label: 'Middle bar',
       id: 'tentMiddleBar',
       refs: ['Ex 26:28', 'Ex 36:33', 'Ex 26:29', 'Ex 36:34'],
       certainty: 'explicit',
-      note: 'The middle bar runs "from end to end halfway up the frames" (26:28; 36:33) — half of 10 cubits = 2.286 m, explicit. Gold overlay explicit (26:29; 36:34). Routing just outside the south boards is a disputed reconstruction (U-9): the text does not say how it passes the corners.',
+      note: 'The middle bar runs "from end to end halfway up the frames" (26:28; 36:33): half of 10 cubits = 2.286 m, explicit. Gold overlay explicit (26:29; 36:34). Routing just outside the south boards is a disputed reconstruction: the text does not say how it passes the corners.',
     },
     ring: {
+      label: 'Bar ring',
       id: 'tentRing',
       refs: ['Ex 26:29', 'Ex 36:34', 'Ex 26:24', 'Ex 36:29'],
       certainty: 'explicit',
-      note: 'Rings of gold "for holders for the bars" — explicit (26:29; 36:34). Counts and positions NOT stated — inferred (U-9). Corner joining ring at the topmost bar level interprets "joined at the top, at the first ring" (26:24; 36:29 — D-3).',
+      note: 'Rings of gold "for holders for the bars", explicit (26:29; 36:34). Counts and positions NOT stated, inferred. Corner joining ring at the topmost bar level interprets "joined at the top, at the first ring" (26:24; 36:29).',
     },
   };
 

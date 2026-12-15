@@ -1407,3 +1407,160 @@ contextStillHealthy · loadingRemoved · priorBlocks aggregation
   is the single-URL verification harness; docs fully synced
   (tracker/log/known-issues/uncertainties/README/validation-report).
 - Nothing committed (no git repo; none requested — KI-10).
+
+## 2026-12-15 — T14: Google Cardboard-style VR exploration mode (IMPLEMENTED — pending real-hardware verification, NOT VERIFIED)
+
+### Scope (as executed)
+Spec: WebXR `immersive-vr` preferred; Cardboard-style fallback (side-by-side
+stereo + device-orientation tracking); gaze interaction with a visible dwell
+indicator and cancellation; stationary comfort mode by default; honest docs;
+never crash when VR is unavailable.
+
+### New files
+- `src/vr/orientation.js` — PURE, headless-testable math: W3C
+  DeviceOrientation composition (ZXY/YXZ Euler + the −90° X camera correction +
+  screen-angle compensation), recenter re-basing (baseline⁻¹ * world),
+  side-by-side eye-camera parameters (halved canvas, IPD offset), and the
+  yawToward convention matching the first-person controller.
+- `src/vr/vrMode.js` — `VRExperience`: capability detection (guarded,
+  async, cached); WebXR path (rig Group re-parenting the user camera,
+  local-floor with local fallback, transient-input select = Cardboard magnet);
+  Cardboard fallback (two eye cameras under a head Group, scissor/viewport SBS
+  halves via a new `SceneManager.renderOverride` hook); gaze raycast
+  (HUD/pads/panel first, then `userData.biblical` scene objects with
+  infoPanel-identical pick semantics); 1.2 s dwell with a filling gold ring +
+  instant look-away cancel + 0.5 s post-action cooldown; teleport pads HIDDEN
+  until "Move" is toggled (stationary default), 6 viewpoints from layout
+  anchors, 0.22 s fade teleports (user-initiated only); canvas-texture info
+  panels reusing objectData entries; DOM bar (fallback) + head-locked HUD
+  (Move / Recenter / Exit VR); toast messaging for denials/restrictions.
+
+### Edited files
+- `src/scene/SceneManager.js` — added `renderOverride` hook (null by
+  default; loop renders through it only during a fallback session). Engine
+  untouched; `setAnimationLoop` already routes through WebXRManager, so the
+  WebXR path needed no loop change (verified against three r169 source).
+- `src/ui/sceneControls.js` — "Enter VR" button (`onStartVR` hook); label
+  reflects detected capability, never overclaims.
+- `src/main.js` — VR instance + `onFrame` composition (tour then VR);
+  `window.__vr`; additive `out.vr` selfcheck block (t13 aggregation
+  untouched); `runSelfCheck` is now async (awaits capability detection +
+  test-mode session). Unhandled rejections are still captured by the existing
+  console-cleanliness probe.
+
+### Honesty constraints honored
+- 3DoF ONLY in the fallback (orientation, not position) — no room-scale
+  claims anywhere in UI or docs.
+- NO lens-distortion correction: no tested viewer profile exists; the spec
+  forbids inventing optical calibration. Recorded as D-16 / U-19.
+- The guided tour is NEVER auto-started by VR; entering VR exits an active
+  tour/FP session (camera-handoff discipline); selfcheck asserts this.
+- All VR scene objects are transient (session-scoped): headGroup + vrRoot +
+  followGroup (15 children during a fallback session, back to the 12-child
+  baseline after teardown — asserted).
+- WebXR teardown restores the orbit camera EXACTLY (three overwrites the user
+  camera's local transform + fov while presenting — saved before the session,
+  restored after; verified in r169 source).
+
+### Verification performed (headless only — NOT hardware)
+- `node --check` clean on all 5 changed/new JS files; Vite serves all 200.
+- Node pure-math run: 12/12 PASS (identity pose = (−√½,0,0,√½), unit-length
+  invariance, 360° wrap, recenter identity/pass-through, yaw convention, eye
+  params incl. odd/degenerate dims).
+- Full headless selfcheck (Edge, `?selfcheck=1`): `out.vr` ALL true
+  (capabilities settled; pure-math vectors; eye params; 6 viewpoints inside
+  court/tent and facing their subjects; test-mode session: mode cardboard,
+  +3 transient children, controls disabled, override set, pads hidden, eye
+  offsets ±0.032, head at eye height, tour NOT auto-started, DOM bar
+  suppressed; ticks no-throw; orientation changed + recenter snap-back; dwell
+  progressed/cancelled/fired; teleport landed exactly; teardown restored
+  scene/controls/render path/fov; unsupported-hardware start() explained
+  without throwing; error null). t13 aggregates untouched and green
+  (priorBlocksAll, consoleClean 0, allDiagnosticsMatch); baselines hold
+  (sceneChildren 12, 19 valid materials).
+
+### NOT verified (why T14 stays IMPLEMENTED)
+- No real WebXR headset session, no real gyroscope, no Cardboard viewer:
+  desktop/headless emulation cannot verify VR per the spec. The hardware
+  checklist for a future VERIFIED pass lives in docs/vr-compatibility.md.
+- Real-device unknowns recorded as U-19 (IPD default 0.064 m, dwell 1.2 s,
+  viewpoint placements, SBS text sizing) — scene choices, adjustable.
+
+## 2026-12-15 - T15: Tribal camps (Numbers 2 arrangement)
+
+### Source preparation (content verified against biblehub)
+- Fetched the full ESV Numbers 2 (34 verses) via biblehub into
+  docs/source-verses/numbers-2.md, with cross-references into
+  numbers-3.md (Levite ring directions + censuses) and the 22,000/22,300
+  tension note. Numbers 3/4 were already in the source-verse set; the
+  Kohath/Merari carrying charges were re-checked against numbers-4.md
+  (4:4–15, 4:19–20, 4:24–33) before being cited on any card.
+
+### Layout constants (src/config/layout.js)
+- Appended the CAMP frozen tree: the four divisions with their explicit
+  sides/order/chiefs/censuses/totals (all verbatim from the ESV text),
+  the grand total 603,550 (2:32), the Levites-not-listed note (2:33;
+  1:47), the Levite clans with explicit Num 3 directions, and the
+  inferred spatial block (anchors 54–58 m, Levite ring 31 m, standards
+  40 m, spacings, tent geometry, tent-count rule
+  max(6, round(census/4000)), priest tents 5). Every explicit/inferred
+  line is commented at the source; the count rule is flagged as a
+  readability device, NOT a biblical number (U-20).
+
+### Materials (src/materials/materials.js)
+- 5 new materials via std(): campTentFabric + 4 division banner colors
+  (Judah crimson-ish, Reuben green, Ephraim blue, Dan gold). All have
+  refs: [] and INFERRED notes: the text describes the camp ARRANGEMENT
+  only — tent materials/shapes/colors and banner designs are NEVER
+  stated; the traditional emblems are later tradition and NOT depicted
+  (D-17). Catalog 19 → 24 (recorded, not asserted).
+
+### Builder (src/structures/camps.js — new)
+- Ridge tents = triangular-prism CylinderGeometry (3 radial segments,
+  thetaStart pi), apex up, long axis radial (Num 2:2 "facing the tent of
+  meeting" — explicit alignment direction; tent FORM inferred).
+- One merged BufferGeometry per clan (16 clan meshes: 12 tribal + 3
+  Levite + priests) + 4 standards (acacia-wood poles INFERRED + plain
+  banner planes). ~24 draw calls for the whole camp ring.
+- 174 tents total via the documented count rule: 151 tribal + 18
+  Levite + 5 priest.
+- META userData.biblical on every mesh (census quoted verbatim per
+  clan; every spatial value labeled inferred; the 22,000 vs 22,300
+  tension recorded on the Levite cards).
+- Geometry audits feeding the self-check: facingRadialOk, clusterSideOk
+  (world bounding-box centroids on their explicit sides),
+  clustersClearOfCourt (1 m clearance vs COURT_BOUNDS), countsOk
+  (rule re-applied independently), matchesLayout aggregate.
+
+### Wiring
+- SceneManager: _addCamps() after _addVeilAndScreen() (the 13th direct
+  scene child), campsGroup/campsDiagnostics, setCampsVisible() toggle
+  hook (visibility-only — child count stays 13 either way).
+- sceneControls: "Tribal camps" checkbox (default ON, visible by
+  default; covers-peel pattern).
+- objectData.js: 9 entries — campsOfIsrael (text-only overview,
+  partIds: []), campJudah/campReuben/campEphraim/campDan (each 4 part
+  ids: 3 clans + standard), campLevitesGershon/Kohath/Merari,
+  campPriests. 19 → 28 entries; 20 new part ids (72 → 92 applied).
+  Card references re-checked against the fetched numbers-3/4 text
+  (Gershon service corrected to 3:25–26 + 4:24–28 after finding
+  4:29–32 is Merari, not Gershon).
+- main.js: out.camps selfcheck block (after out.vr): division sides,
+  march order, ALL 16 census figures hardcoded from the ESV text,
+  totalListed 603,550, leviteTotal 22,000, Levite sides, geometry
+  audits, per-clan tent counts (19/14/14/12/15/11/10/8/9/16/10/13/
+  6/6/6 + 5 priests = 174), toggle hook off→on restored + children
+  unchanged, baselineSceneChildren === 13, entry lookups incl.
+  part-id first-wins.
+- Deliberate assertion updates (KI-13 precedent — assertions follow
+  intentional change): ip.objectCount 19 → 28; tourOut.finalScene-
+  Children 12 → 13. vrMode.js header + docs/vr-compatibility.md
+  "12-child" wording synced (the VR block captures children
+  dynamically).
+
+### Verification
+- node --check: all 8 changed files pass. npm run build: green, 28
+  modules. Vite dev server serves / + all changed modules (200).
+- Full headless selfcheck (?selfcheck=1, Edge headless, SwiftShader):
+  IN PROGRESS at time of writing — this entry will be completed with
+  the run's results (camps block + prior blocks + baselines).

@@ -78,8 +78,8 @@ export function buildCoverings(materials) {
       goldClasps: LINEN_TABERNACLE.clasps, // explicit (26:6)
       bronzeClasps: GOATS_HAIR_TENT.clasps, // explicit (26:11)
     },
-    layerOrderClaim: 'DISPUTED — stack follows Num 4:6–11 transport order only (U-1)',
-    tachashTranslationClaim: 'none — translation disputed (U-11)',
+    layerOrderClaim: 'DISPUTED: stack follows Num 4:6–11 transport order only (U-1)',
+    tachashTranslationClaim: 'none: translation disputed (U-11)',
     matchesLayout: false,
   };
 
@@ -119,46 +119,53 @@ export function buildCoverings(materials) {
   // ------------------------------------------------------------------
   const META = {
     linenCurtain: {
+      label: 'Linen curtain',
       id: 'linenCurtain',
       refs: ['Ex 26:1–6', 'Ex 36:8–13'],
       certainty: 'explicit',
-      note: 'Fine twined linen with blue, purple, and scarlet yarn, Cherubim of the skillful worker (26:1) — explicit. Ten curtains, each 28 × 4 cubits (26:2) — explicit; coupled two fives (26:3) — explicit. The flat-roof drape and the gathering of each 4-cubit breadth into a 1-cubit strip across the 10-cubit span are INFERRED (U-2): the text never states how the excess linen is arranged.',
+      note: 'Fine twined linen with blue, purple, and scarlet yarn, Cherubim of the skillful worker (26:1), explicit. Ten curtains, each 28 × 4 cubits (26:2), explicit; coupled two fives (26:3), explicit. The flat-roof drape and the gathering of each 4-cubit breadth into a 1-cubit strip across the 10-cubit span are INFERRED: the text never states how the excess linen is arranged.',
     },
     linenClasp: {
+      label: 'Linen clasp',
       id: 'linenClasp',
       refs: ['Ex 26:6', 'Ex 36:13'],
       certainty: 'explicit',
-      note: 'Fifty gold clasps coupling the two sets of five so the tabernacle is one (26:6) — explicit; the loop material is blue (26:4). Clasp size and exact placement along the coupled seam are INFERRED (the text gives the count and material only).',
+      note: 'Fifty gold clasps coupling the two sets of five so the tabernacle is one (26:6), explicit; the loop material is blue (26:4). Clasp size and exact placement along the coupled seam are INFERRED (the text gives the count and material only).',
     },
     goatHairCurtain: {
+      label: 'Goat-hair curtain',
       id: 'goatHairCurtain',
       refs: ['Ex 26:7–11', 'Ex 36:14–18'],
       certainty: 'explicit',
-      note: "Goats'-hair tent over the tabernacle — eleven curtains, each 30 × 4 cubits (26:7–8) — explicit; coupled five by themselves and six by themselves (26:9) — explicit; fifty loops and fifty BRONZE clasps (26:10–11) — explicit (loop material not stated). The low-ridge drape, the overhang skirts, the front flap (the sixth curtain's doubled-front door-covering function is INFERRED, U-2/U-3; the fold is disputed), and the back panel are INFERRED scene choices (U-2).",
+      note: "Goats'-hair tent over the tabernacle: eleven curtains, each 30 × 4 cubits (26:7–8), explicit; coupled five by themselves and six by themselves (26:9), explicit; fifty loops and fifty BRONZE clasps (26:10–11), explicit (loop material not stated). The low-ridge drape, the overhang skirts, the front flap (the sixth curtain's doubled-front door-covering function is INFERRED; the fold is disputed), and the back panel are INFERRED scene choices.",
     },
     goatHairClasp: {
+      label: 'Goat-hair clasp',
       id: 'goatHairClasp',
       refs: ['Ex 26:11', 'Ex 36:18'],
       certainty: 'explicit',
-      note: 'Fifty bronze clasps putting the two goat-hair sets into one tabernacle (26:11) — explicit. Size and placement along the coupled seams are INFERRED.',
+      note: 'Fifty bronze clasps putting the two goat-hair sets into one tabernacle (26:11), explicit. Size and placement along the coupled seams are INFERRED.',
     },
     outerSkin: {
+      label: 'Outer covering',
       id: 'outerSkin',
       refs: ['Ex 26:14', 'Ex 36:19'],
       certainty: 'explicit-material / disputed-order',
-      note: 'The outer coverings (26:14; 36:19): materials explicit, DIMENSIONS never stated, and the ORDER of the layers is disputed (U-1). The scene stack ramsSkins → tachash → goatskins follows the Numbers 4:6–11 transport order only — never claimed as the correct reconstruction. Tachash translation disputed (U-11): no translation is claimed.',
+      note: 'The outer coverings (26:14; 36:19): materials explicit, DIMENSIONS never stated, and the ORDER of the layers is disputed. The scene stack ramsSkins → tachash → goatskins follows the Numbers 4:6–11 transport order only; never claimed as the correct reconstruction. Tachash translation disputed: no translation is claimed.',
     },
     peg: {
+      label: 'Tent peg',
       id: 'tentPeg',
       refs: ['Ex 38:20', 'Num 4:32'],
       certainty: 'explicit-material',
-      note: 'Bronze pegs for the tabernacle — EXPLICIT (38:20; inventoried with the cords at Num 4:32). Count, positions, and dimensions are NOT stated: the scene mirrors the court-peg pattern (U-15 family) — one stake per goat-hair curtain breadth along each side overhang, head leaning outward, cord from eave edge to peg head. INFERRED count model; labeled in the UI.',
+      note: 'Bronze pegs for the tabernacle: EXPLICIT (38:20; inventoried with the cords at Num 4:32). Count, positions, and dimensions are NOT stated: the scene mirrors the court-peg pattern, one stake per goat-hair curtain breadth along each side overhang, head leaning outward, cord from eave edge to peg head. INFERRED count model; labeled in the UI.',
     },
     cord: {
+      label: 'Tent cord',
       id: 'tentCord',
       refs: ['Num 3:37', 'Num 4:32'],
       certainty: 'inferred',
-      note: "Cords paired with the tabernacle pegs in the transport lists (Num 3:37; 4:32) — the pairing is explicit, the cord MATERIAL is not stated (scene: goats' hair). Dimensions inferred (TENT_CORD in layout.js).",
+      note: "Cords paired with the tabernacle pegs in the transport lists (Num 3:37; 4:32): the pairing is explicit, the cord MATERIAL is not stated (scene: goats' hair). Dimensions inferred.",
     },
   };
 

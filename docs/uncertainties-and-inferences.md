@@ -219,3 +219,75 @@ pre-tour camera state (instant on the V-key/walk-button handoff, animated
 on Exit/Escape). All labeled in src/ui/tour.js + src/data/tourContent.js
 headers and in the tour card text where it affects interpretation (e.g.
 the veil stop's D-14 note).
+
+## U-18 - Cherubim figure geometry (form referenced from Ezek 1:5-11; inferred)
+The ark cherubim rebuild (2026-12-14): the text states position,
+material, and orientation ONLY - two hammered-GOLD figures at the two
+ends of the mercy seat, wings spread upward overshadowing the seat,
+faces toward one another and toward the seat (Ex 25:18-20; 37:7-9;
+1 Kgs 8:7). Figure size, proportions, and anatomy are NOT stated -
+INFERRED. The scene figure (~0.95c tall: straight legs 0.42c; cloven
+feet with two toes each; pelvis/tapered torso/neck/head with a nose
+tilted ~14 degrees down; arms + hands; FOUR feathered wing blades per
+cherub - upper pair spanning 0.95c at ~42 degrees up-and-inward with
+the tips nearly meeting above the seat middle ~1.4c above the seat,
+covering pair spanning 0.46c hanging down the body sides) references
+its form from Ezek 1:5-11: human likeness (1:5), four wings (1:6),
+straight legs with calf-like feet (1:7), human hands under the wings
+(1:8), two wings spread above + two covering the bodies (1:11). The
+four faces (1:10) and the bronze glow (1:7) are NOT applied - they
+describe the prophetic vision; the ark cherubim are explicitly gold
+with humanlike heads (scene choice, D-15). All inferred values are
+labeled in the META notes of src/structures/mostHolyPlace.js and the
+mercy-seat card (src/data/objectData.js); the form reference is cited
+in the UI as "Ezek 1:5-11" (no internal IDs in user-facing text). The
+three-tier mercy-seat cover profile is inferred as well (recessed neck
+0.045c + full-width slab 0.075c + inset crown 0.05c = 0.17c total);
+the footprint 2.5c x 1.5c is explicit (25:17). Full ESV chapter text:
+docs/source-verses/ezekiel-1.md.
+
+## U-19 - VR mode parameters and viewpoints (inferred; spec silent)
+T14 (2026-12-15) VR exploration mode: the SPEC fixes the honesty rules
+(3DoF only, no invented lens calibration, stationary default, no forced
+motion, tour never auto-started), but every NUMERIC VR parameter is a
+modern scene choice with no textual basis: IPD default 0.064 m (typical
+adult average; no viewer-specific calibration is offered or claimed);
+per-eye FOV 55 deg; gaze dwell 1.2 s + 0.5 s post-action cooldown;
+teleport fade 0.22 s per direction; HUD distances (reticle 1.6 m, panel
+1.9 m); and the six VIEWPOINT placements (courtyard x=18, altar east +2.6 m,
+laver offset (+1.6, +2.0), tent door +1.3 m at the door-screen pillar gap
+z=0.46, Holy Place center, Most Holy 0.85 m east of the ark face) - each
+chosen clear of solid geometry and facing its labelled subject, and each
+asserted inside the court/tent footprint by the selfcheck. Eye height 1.65 m
+reuses the walk-mode value (U-16). SBS text sizing (canvas px per meter) is
+a readability choice. All constants live in VR_DEFAULTS / VR_VIEWPOINTS in
+src/vr/vrMode.js and are adjustable without touching the engine. Real-
+device feel (IPD comfort, text size in a viewer, dwell timing) is untested
+- see the hardware checklist in docs/vr-compatibility.md.
+
+## U-20 - Camp layout: scale, positions, tent counts, banners (inferred; Num 2 is spatially silent)
+T15 (2026-12-15) tribal camps: Numbers 2 is EXPLICIT about the arrangement
+(sides — east toward the sunrise / south / west / north; tribal order within
+each division — "those to camp next to him"; chiefs; every census number;
+division totals 186,400 / 151,450 / 108,100 / 157,600; the grand total
+603,550 (2:32); the march order; "facing the tent of meeting on every side"
+(2:2)), and Numbers 3 gives the Levite ring directions (Gershon west 3:23,
+Kohath south 3:29, Merari north 3:35, priests east 3:38). EVERYTHING
+SPATIAL is a scene choice: the text states no distances, no camp
+dimensions, no tent shapes/sizes/materials/colors, no tent counts, and no
+banner designs. A literal wilderness camp of 603,550 listed men (+ families)
+spans kilometers — not renderable at this project's 0.4572 m/cubit fidelity
+— so the camp ring is drawn at a SYMBOLICALLY COMPRESSED scale (CAMP.layout
+in layout.js: division anchors 54–58 m, Levite ring 31 m, standards 40 m,
+spacings 4.6–5.0 m). The tent-count rule max(6, round(census/4000)) is a
+readability device, NOT a biblical number (174 tents total). Tent shape
+(ridge tent = triangular prism, 3.2 m × 2.34 m × 2.03 m) and the radial
+alignment (the alignment DIRECTION is explicit — 2:2 "facing the tent of
+meeting"; the tent FORM is not) are inferred. Banner colors are scene
+choices; the traditional tribal emblems (lion/man/ox/eagle) are LATER
+tradition and are NOT depicted (D-17). WHICH end of each division strip a
+given clan occupies (e.g., Judah north vs south end of the east side) is
+not stated — the model picks one order and labels it here. Shadows: the
+sun's shadow frustum still covers court + tent (±40 m); the Levite ring
+casts shadows, the outer tribal clusters mostly fall outside it — a
+performance/quality choice, recorded.

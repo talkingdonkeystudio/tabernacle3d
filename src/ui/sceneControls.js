@@ -29,11 +29,11 @@ const LAYER_KEYS = [
   { key: 'linenTabernacle', label: "Linen tabernacle (Cherubim)" },
   { key: 'goatsHairTent', label: "Goat-hair tent" },
   { key: 'ramsSkins', label: "Rams' skins dyed red" },
-  { key: 'tachash', label: 'Tachash (translation disputed — U-11)' },
+  { key: 'tachash', label: 'Tachash (translation disputed)' },
   { key: 'goatskins', label: 'Goatskins' },
 ];
 
-export function createSceneControls(sceneManager, { onStartTour } = {}) {
+export function createSceneControls(sceneManager, { onStartTour, onStartVR } = {}) {
   const root = document.createElement('div');
   root.id = 'scene-controls';
   root.style.cssText = [
@@ -73,6 +73,27 @@ export function createSceneControls(sceneManager, { onStartTour } = {}) {
   });
   panelEl.appendChild(tourBtn);
 
+  // T14: VR entry button. The click handler is provided by main.js (it owns
+  // the VRExperience instance); the button never claims what the device can
+  // do — the label reflects the detected capability summary.
+  const vrBtn = document.createElement('button');
+  vrBtn.type = 'button';
+  vrBtn.id = 'vr-start-btn';
+  vrBtn.textContent = 'Enter VR';
+  vrBtn.style.cssText = [
+    'font:12.5px system-ui, sans-serif', 'color:#e8e2d4',
+    'background:rgba(88,200,184,0.16)',
+    'border:1px solid rgba(88,200,184,0.5)', 'border-radius:6px',
+    'padding:5px 10px', 'cursor:pointer', 'margin-bottom:4px',
+  ].join(';');
+  if (onStartVR) {
+    vrBtn.addEventListener('click', () => onStartVR());
+  } else {
+    vrBtn.disabled = true;
+    vrBtn.title = 'VR is unavailable in this build.';
+  }
+  panelEl.appendChild(vrBtn);
+
   // -------------------------------------------------------------- checkbox
   function addCheckbox(labelText, hint, initial, onChange) {
     const row = document.createElement('label');
@@ -103,7 +124,7 @@ export function createSceneControls(sceneManager, { onStartTour } = {}) {
 
   const cutawayCb = addCheckbox(
     'Cutaway',
-    '(hide all five coverings — stack order disputed, U-1)',
+    '(hide all five coverings; stack order disputed)',
     false,
     (checked) => {
       sceneManager.setCutawayMode(checked);
@@ -136,21 +157,21 @@ export function createSceneControls(sceneManager, { onStartTour } = {}) {
 
   const fireCb = addCheckbox(
     'Altar fire',
-    '(Lev 6:12–13 — kept burning; scene representation)',
+    '(Lev 6:12–13, kept burning; scene representation)',
     true,
     (checked) => sceneManager.setAltarFireVisible(checked)
   );
 
   const flamesCb = addCheckbox(
     'Lampstand flames',
-    '(25:37; Lev 24:2–4 — kept burning)',
+    '(25:37; Lev 24:2–4, kept burning)',
     true,
     (checked) => sceneManager.setLampstandFlamesVisible(checked)
   );
 
   const smokeCb = addCheckbox(
     'Incense smoke',
-    '(scene representation — inferred)',
+    '(scene representation, inferred)',
     true,
     (checked) => sceneManager.setIncenseSmokeVisible(checked)
   );
@@ -163,9 +184,22 @@ export function createSceneControls(sceneManager, { onStartTour } = {}) {
 
   const overlayCb = addCheckbox(
     "Manna urn + Aaron's rod",
-    '(per Hebrews 9:4 — OPTIONAL overlay, D-6; ark turns see-through)',
+    '(per Hebrews 9:4, optional overlay; ark turns see-through)',
     false, // HIDDEN by default (D-6)
     (checked) => sceneManager.setArkContentsOverlayVisible(checked)
+  );
+
+  // ---------------------------------------------------------- tribal camps
+  const divider4 = document.createElement('div');
+  divider4.style.cssText =
+    'border-top:1px solid rgba(232,226,212,0.15); margin:4px 0;';
+  panelEl.appendChild(divider4);
+
+  const campsCb = addCheckbox(
+    'Tribal camps',
+    '(Num 2, arrangement explicit; layout inferred)',
+    true, // visible by default (T15)
+    (checked) => sceneManager.setCampsVisible(checked)
   );
 
   details.appendChild(panelEl);
@@ -175,11 +209,13 @@ export function createSceneControls(sceneManager, { onStartTour } = {}) {
   return {
     root,
     tourBtn,
+    vrBtn,
     cutawayCb,
     layerCbs, // [{ key, cb }]
     fireCb,
     flamesCb,
     smokeCb,
     overlayCb,
+    campsCb,
   };
 }

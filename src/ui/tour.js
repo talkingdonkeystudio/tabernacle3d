@@ -197,7 +197,7 @@ export function createTour(sceneManager) {
   function renderCard() {
     const stop = TOUR_STOPS[stopIndex];
     counterEl.textContent =
-      `Guided tour — stop ${stopIndex + 1} of ${TOUR_STOPS.length}` +
+      `Guided tour: stop ${stopIndex + 1} of ${TOUR_STOPS.length}` +
       (paused ? ' (paused)' : '');
     titleEl.textContent = stop.title;
     bodyEl.textContent = '';

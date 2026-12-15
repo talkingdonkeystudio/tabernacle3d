@@ -82,66 +82,77 @@ export function buildCourtFurnishings(materials) {
   // ------------------------------------------------------------------
   const META = {
     altarBoard: {
+      label: 'Altar body',
       id: 'burntAltarBoard',
       refs: ['Ex 27:1', 'Ex 27:8', 'Ex 38:1', 'Ex 38:7'],
       certainty: 'explicit',
-      note: 'Altar of burnt offering: acacia wood overlaid with bronze, 5 cubits square and 3 cubits high (27:1–2; 38:1–2, 7 — explicit). "Hollow with boards" is explicit (27:8; 38:7); board THICKNESS and the joinery/open top are not described — inferred.',
+      note: 'Altar of burnt offering: acacia wood overlaid with bronze, 5 cubits square and 3 cubits high (27:1–2; 38:1–2, 7, explicit). "Hollow with boards" is explicit (27:8; 38:7); board THICKNESS and the joinery/open top are not described, inferred.',
     },
     altarLedge: {
+      label: 'Altar ledge',
       id: 'altarLedge',
       refs: ['Ex 27:5'],
       certainty: 'explicit',
-      note: 'The ledge is named explicitly as the landmark the bronze net is set under (27:5), but its dimensions and shape are NOT stated — the band around the top is an inferred reconstruction.',
+      note: 'The ledge is named explicitly as the landmark the bronze net is set under (27:5), but its dimensions and shape are NOT stated: the band around the top is an inferred reconstruction.',
     },
     altarHorn: {
+      label: 'Altar horn',
       id: 'altarHorn',
       refs: ['Ex 27:2', 'Ex 38:2'],
       certainty: 'explicit',
-      note: 'Four horns on the four corners, "of one piece with it" (27:2; 38:2 — explicit). Height and shape are NOT stated: ~0.5-cubit tapered horn inferred (U-10).',
+      note: 'Four horns on the four corners, "of one piece with it" (27:2; 38:2, explicit). Height and shape are NOT stated: ~0.5-cubit tapered horn inferred.',
     },
     altarLattice: {
+      label: 'Bronze grating',
       id: 'altarGrating',
       refs: ['Ex 27:4', 'Ex 27:5', 'Ex 38:4'],
       certainty: 'explicit',
-      note: 'Bronze grating — "a network of bronze" — set under the ledge so the net extends halfway down the altar (27:4–5; 38:4 — explicit). Band edges and bar count/thickness are inferred; the halfway-down position is explicit (27:5).',
+      note: 'Bronze grating: "a network of bronze", set under the ledge so the net extends halfway down the altar (27:4–5; 38:4, explicit). Band edges and bar count/thickness are inferred; the halfway-down position is explicit (27:5).',
     },
     altarRing: {
+      label: 'Altar ring',
       id: 'altarRing',
       refs: ['Ex 27:4', 'Ex 27:7'],
       certainty: 'explicit',
-      note: 'Four bronze rings at the net\'s four corners (27:4 — explicit). Exact offsets are not stated: rings modeled on the pole lines at the corners so the poles pass through them (27:7); offsets inferred.',
+      note: 'Four bronze rings at the net\'s four corners (27:4, explicit). Exact offsets are not stated: rings modeled on the pole lines at the corners so the poles pass through them (27:7); offsets inferred.',
     },
     altarPole: {
+      label: 'Altar pole',
       id: 'altarPole',
       refs: ['Ex 27:6', 'Ex 27:7', 'Num 4:8'],
       certainty: 'explicit',
-      note: 'Poles of acacia wood overlaid with bronze (27:6 — explicit), put through the rings so the poles are on the two sides when carried (27:7 — explicit; Num 4:8 confirms carrying). Pole LENGTH and the count of 2 (one pair per side) are inferred.',
+      note: 'Poles of acacia wood overlaid with bronze (27:6, explicit), put through the rings so the poles are on the two sides when carried (27:7, explicit; Num 4:8 confirms carrying). Pole LENGTH and the count of 2 (one pair per side) are inferred.',
     },
     altarUtensil: {
+      label: 'Altar utensils',
       id: 'altarUtensil',
       refs: ['Ex 27:3', 'Ex 38:3', 'Num 4:14'],
       certainty: 'explicit',
-      note: 'Pots for ashes, shovels, basins, forks, and fire pans — "all its utensils of bronze" (27:3; 38:3 — explicit; Num 4:14 lists the same set). NO counts or positions are given — the scene counts (2 of each) and placement are inferred.',
+      note: 'Pots for ashes, shovels, basins, forks, and fire pans: "all its utensils of bronze" (27:3; 38:3, explicit; Num 4:14 lists the same set). NO counts or positions are given: the scene counts (2 of each) and placement are inferred.',
     },
     altarFire: {
+      label: 'Perpetual fire',
       id: 'altarFire',
       refs: ['Lev 6:12–13', 'Ex 27:3'],
       certainty: 'explicit',
-      note: 'Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV — Lev 6 now in docs/source-verses/, fetched 2026-12-14). The flame is an animated scene representation (inferred): shader-driven flame tongues swaying over a bed of glowing coals, with rising sparks and flickering light — toggleable for inspection.',
+      note: 'Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV). The flame is an animated scene representation (inferred): flame tongues swaying over a bed of glowing coals, with rising sparks and flickering light, toggleable for inspection.',
     },
     laverBowl: {
+      label: 'Laver basin',
       id: 'laverBowl',
       refs: ['Ex 30:17–21', 'Ex 38:8'],
       certainty: 'explicit',
-      note: 'ONE bronze basin for washing hands and feet, priests only (30:17–21; 38:8 — explicit, singular). "Sea + ten basins" belongs to Solomon\'s temple (1 Kgs 7:23–39; 2 Chr 4:6), not tabernacle text. NO dimensions given — size DISPUTED (U-10 / KI-4); proportions from later tradition are inferred.',
+      note: 'ONE bronze basin for washing hands and feet, priests only (30:17–21; 38:8, explicit, singular). "Sea + ten basins" belongs to Solomon\'s temple (1 Kgs 7:23–39; 2 Chr 4:6), not tabernacle text. NO dimensions given: size DISPUTED (the text is silent); proportions from later tradition are inferred.',
     },
     laverStand: {
+      label: 'Laver stand',
       id: 'laverStand',
       refs: ['Ex 30:18', 'Ex 38:8'],
       certainty: 'explicit',
-      note: 'The basin\'s foot/stand is bronze — "the basin of bronze and its foot of bronze" (38:8 — explicit), made from the women\'s bronze mirrors (38:8 — explicit). Stand shape/dimensions inferred.',
+      note: 'The basin\'s foot/stand is bronze: "the basin of bronze and its foot of bronze" (38:8, explicit), made from the women\'s bronze mirrors (38:8, explicit). Stand shape/dimensions inferred.',
     },
     laverWater: {
+      label: 'Water in the laver',
       id: 'laverWater',
       refs: ['Ex 30:18–21'],
       certainty: 'inferred',
@@ -595,7 +606,7 @@ export function buildCourtFurnishings(materials) {
       vH = clamp(position.y / uHeight, 0.0, 1.0);
       vec3 p = position;
       float t = uTime * 2.1 + uSeed * 19.0;
-      // Lateral sway grows toward the tip (quadratic) — licking motion.
+      // Lateral sway grows toward the tip (quadratic): licking motion.
       float sway = uHeight * 0.16 * vH * vH;
       p.x += snoise(vec3(p.x * 2.3, p.y * 1.6 - t * 0.8, uSeed)) * sway;
       p.z += snoise(vec3(p.z * 2.3 + 41.3, p.y * 1.6 - t * 0.8, uSeed + 7.7)) * sway;
@@ -867,7 +878,7 @@ export function buildCourtFurnishings(materials) {
     laverToDoorGapM: laverWestEdge - doorPlaneX,
     laverToAltarGapM: altarNearFaceX - laverEastEdge,
     walkwayDoorToAltarM: altarNearFaceX - doorPlaneX, // 5 cubits — derived
-    note: 'Laver on the court axis between the tabernacle door and the altar (40:30 — explicit relation; exact midpoint inferred, U-5). Gaps reported for T10 collision work; no threshold asserted.',
+    note: 'Laver on the court axis between the tabernacle door and the altar (40:30, explicit relation; exact midpoint inferred, U-5). Gaps reported for T10 collision work; no threshold asserted.',
   };
 
   // ------------------------------------------------------------------

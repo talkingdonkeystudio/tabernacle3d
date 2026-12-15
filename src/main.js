@@ -26,6 +26,18 @@ import { createTour } from './ui/tour.js';
 import { createSceneControls } from './ui/sceneControls.js';
 import { TOUR_STOPS, TOUR_SPEC_TITLES } from './data/tourContent.js';
 import { getObjectByPartId, getObjectById } from './data/objectData.js';
+// T14: VR exploration mode (WebXR preferred, Cardboard-style fallback).
+import {
+  createVRExperience,
+  VR_VIEWPOINTS,
+  VR_DEFAULTS,
+} from './vr/vrMode.js';
+import {
+  deviceOrientationQuaternion,
+  recenteredQuaternion,
+  computeEyeCameraParams,
+  yawToward,
+} from './vr/orientation.js';
 
 // ----------------------------------------------------------------------------
 // T13 validation support (spec T13 action 3): console/error capture. Collect
@@ -57,7 +69,7 @@ window.addEventListener('error', (event) => {
   div.textContent =
     'The scene failed to initialize: ' +
     String(event.message || 'unknown error') +
-    ' — see docs/known-issues.md.';
+    '. See docs/known-issues.md.';
   document.body.appendChild(div);
 });
 window.addEventListener('unhandledrejection', (event) => {
@@ -131,7 +143,7 @@ fpHelp.innerHTML = `
   Drag (no capture): look around<br/>
   F or the button: exit walk mode (camera returns to orbit)<br/>
   <span style="opacity:0.8">The gate screen, tent-door screen and veil can be
-  walked through (priestly entry — Lev 16:2 boundary); their pillars, the
+  walked through (priestly entry, Lev 16:2 boundary); their pillars, the
   boards, and the furniture are solid. Spawn: 4 m east of the gate, facing
   the court.</span>
 `;
@@ -196,15 +208,49 @@ const infoPanel = createInfoPanel(sceneManager);
 // sceneManager.onFrame (AFTER controls.update() in the render loop); the
 // deterministic self-check drives tour.update(dt) directly instead.
 const tour = createTour(sceneManager);
-sceneManager.onFrame = (dt) => tour.update(dt);
+// T14: VR exploration mode (WebXR preferred; Cardboard-style side-by-side
+// fallback with 3DoF device-orientation head tracking — no positional
+// tracking is claimed). VR NEVER auto-starts the tour; entering VR exits an
+// active tour/FP session first (same camera-handoff discipline as walk
+// mode). Both per-frame updates compose through the same onFrame hook.
+const vr = createVRExperience(sceneManager);
+sceneManager.onFrame = (dt) => {
+  tour.update(dt);
+  vr.update(dt);
+};
 const sceneControls = createSceneControls(sceneManager, {
   onStartTour: () => tour.start(),
+  onStartVR: () => vr.toggle().then(refreshVRBtn),
 });
+
+// VR button label reflects the DETECTED capability — it never claims more
+// than the device supports (spec: honest capability reporting).
+function refreshVRBtn() {
+  const btn = sceneControls.vrBtn;
+  if (!btn) return;
+  if (vr.active) {
+    btn.textContent = 'Exit VR';
+    return;
+  }
+  const caps = vr.capabilities();
+  if (caps.pending) {
+    btn.textContent = 'Enter VR';
+  } else if (caps.webxrImmersiveVr) {
+    btn.textContent = 'Enter VR (WebXR)';
+  } else if (caps.deviceOrientationEvent) {
+    btn.textContent = 'Enter VR (fallback)';
+  } else {
+    btn.textContent = 'VR unavailable here';
+  }
+  btn.title = caps.summary || '';
+}
+vr.ready.then(() => refreshVRBtn());
 
 // Expose for headless verification / debugging.
 window.__tabernacle = sceneManager;
 window.__infoPanel = infoPanel;
 window.__tour = tour;
+window.__vr = vr;
 window.__sceneControls = sceneControls;
 window.__tabernacleReady = false;
 
@@ -220,7 +266,7 @@ if (loadingEl) loadingEl.remove();
 const SHOT_PRESETS = {
   court: { pos: [30, 17, 26], target: [-8, 1.2, 0] },
   cutaway: { pos: [7, 7.5, 15], target: [-13.716, 2.2, 0], cutaway: true },
-  ark: { pos: [-17.7, 1.25, 0.95], target: [-19.317, 0.55, 0] },
+  ark: { pos: [-17.55, 1.55, 1.05], target: [-19.317, 0.85, 0] },
 };
 
 sceneManager.start(() => {
@@ -281,7 +327,7 @@ sceneManager.start(() => {
 // writes text results into <pre id="selfcheck"> so `--dump-dom` can capture
 // them. Verifies WebGL context health, draw statistics, and samples the
 // framebuffer pixels (a blank/failed context would show uniform pixels).
-function runSelfCheck() {
+async function runSelfCheck() {
   const pre = document.createElement('pre');
   pre.id = 'selfcheck';
   const out = {
@@ -1031,6 +1077,346 @@ function runSelfCheck() {
     }
     out.tour = results;
   }
+  // -------------------------------------------------------------------- T14
+  // VR exploration mode. ADDITIVE block (t13 aggregation untouched):
+  // capability detection, PURE orientation math (known-vector checks),
+  // eye-camera parameters, viewpoint sanity, and a full test-mode
+  // fallback session (Cardboard path) driven headlessly — stationary-by-
+  // default pads, gaze dwell + look-away cancel, teleport via fade,
+  // recenter, unsupported-hardware no-crash path, and teardown restoring
+  // scene children / controls / render path exactly. VR must NOT
+  // auto-start the tour. NOTE: real-hardware verification (WebXR session
+  // on a headset, gyroscope on a phone in a Cardboard viewer) is a
+  // separate MANUAL step — desktop emulation cannot verify it
+  // (docs/vr-compatibility.md). Hence T14 stays IMPLEMENTED here.
+  {
+    const v = window.__vr;
+    const results = { available: !!v };
+    if (v) {
+      const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
+      const near3 = (a, b, eps = 1e-3) =>
+        Array.isArray(a) && Array.isArray(b) &&
+        a.length === b.length && a.every((val, i) => Math.abs(val - b[i]) < eps);
+      // Quaternion equality up to sign (q and -q are the same rotation).
+      const quatNear = (qa, qb, eps = 1e-9) =>
+        Math.abs(
+          Math.abs(qa.x * qb.x + qa.y * qb.y + qa.z * qb.z + qa.w * qb.w) - 1
+        ) < eps;
+      // A THREE.Quaternion instance to clone for scratch vectors (main.js
+      // does not import three directly).
+      const protoQ = sceneManager.camera.quaternion.clone();
+      const identityQ = () => protoQ.clone().identity();
+      try {
+        // --- capability detection settles without throwing ---
+        const caps = await v.ready;
+        results.capabilities = {
+          settled: typeof caps === 'object' && caps !== null,
+          webxrApi: caps.webxrApi,
+          deviceOrientationEvent: caps.deviceOrientationEvent,
+          summaryIsString:
+            typeof v.capabilities().summary === 'string' &&
+            v.capabilities().summary.length > 0,
+        };
+
+        // --- pure orientation math: known vectors ---
+        // (alpha, beta, gamma) = (0,0,0) must yield exactly the -90° X
+        // camera correction quaternion (-√½, 0, 0, √½).
+        const q0 = protoQ.clone();
+        deviceOrientationQuaternion(q0, 0, 0, 0, 0);
+        const sq = Math.SQRT1_2;
+        results.identityPose =
+          near(q0.x, -sq) && near(q0.y, 0) && near(q0.z, 0) && near(q0.w, sq);
+        // Unit-length invariance across sample angles (no NaN/degenerate).
+        let unitOk = true;
+        for (const [a, b, g] of [
+          [0, 0, 0], [45, 30, -15], [90, -60, 45], [180, 90, 0], [359, -179, 179],
+        ]) {
+          const q = protoQ.clone();
+          deviceOrientationQuaternion(q, a, b, g, 0);
+          if (Math.abs(Math.hypot(q.x, q.y, q.z, q.w) - 1) > 1e-9) unitOk = false;
+        }
+        results.unitLength = unitOk;
+        // Recenter = baseline⁻¹ * world: identity when world === baseline,
+        // pass-through when the baseline is identity.
+        const w = protoQ.clone();
+        deviceOrientationQuaternion(w, 30, 20, -15, 0);
+        const rq = protoQ.clone();
+        recenteredQuaternion(rq, w, w);
+        results.recenterIdentity = quatNear(rq, identityQ());
+        const rq2 = protoQ.clone();
+        recenteredQuaternion(rq2, w, identityQ());
+        results.recenterPassThrough = quatNear(rq2, w);
+
+        // --- eye-camera parameters (side-by-side halves + IPD offset) ---
+        const ep = computeEyeCameraParams({
+          canvasWidth: 1920, canvasHeight: 1080, ipdM: 0.064,
+        });
+        results.eyeParams =
+          ep.eyeWidth === 960 && ep.eyeHeight === 1080 &&
+          near(ep.aspect, 960 / 1080, 1e-12) &&
+          near(ep.eyeOffsetM, 0.032, 1e-12);
+        const epOdd = computeEyeCameraParams({
+          canvasWidth: 1921, canvasHeight: 1080, ipdM: 0.064,
+        });
+        results.eyeParamsOddWidth =
+          epOdd.eyeWidth === 960 && epOdd.eyeHeight === 1080;
+
+        // --- yaw convention + viewpoint sanity ---
+        results.yawConvention =
+          near(yawToward(0, 0, -1, 0), Math.PI / 2, 1e-12) && // west
+          near(yawToward(0, 0, 1, 0), -Math.PI / 2, 1e-12) && // east
+          near(yawToward(0, 0, 0, -1), 0, 1e-12); // -Z (north)
+        let vpOk = VR_VIEWPOINTS.length === 6;
+        for (const vp of VR_VIEWPOINTS) {
+          // Every viewpoint stands inside the court.
+          if (!(
+            vp.x > COURT_BOUNDS.minX && vp.x < COURT_BOUNDS.maxX &&
+            vp.z > COURT_BOUNDS.minZ && vp.z < COURT_BOUNDS.maxZ
+          )) vpOk = false;
+          // Each faces its labelled subject: forward = (-sin yaw, -cos yaw).
+          const dx = vp.lookAt.x - vp.x;
+          const dz = vp.lookAt.z - vp.z;
+          const dl = Math.hypot(dx, dz);
+          const fwd = (-Math.sin(vp.yaw) * dx + -Math.cos(vp.yaw) * dz) / dl;
+          if (!(fwd > 0.999)) vpOk = false;
+          // Interior viewpoints sit inside the tent footprint.
+          if (vp.x < TENT_ANCHORS.eastFaceX) {
+            if (!(
+              vp.x > TENT_ANCHORS.westFaceX &&
+              vp.z > TENT_ANCHORS.northFaceZ &&
+              vp.z < TENT_ANCHORS.southFaceZ
+            )) vpOk = false;
+          }
+        }
+        results.viewpoints = vpOk;
+
+        // --- test-mode fallback session (Cardboard path) ---
+        const childrenBefore = sceneManager.scene.children.length;
+        const fovBefore = sceneManager.camera.fov;
+        const tourBefore = window.__tour.isActive();
+        const started = await v.startCardboard({ testMode: true });
+        const yaw0 = v._yawQuat.clone(); // viewpoint-0 facing, set at start
+        const st = v._debugState();
+        results.session = {
+          started: started === true,
+          mode: st.mode,
+          sceneChildrenDuring: st.sceneChildren,
+          transientAdded: st.sceneChildren - childrenBefore,
+          controlsDisabled: st.controlsEnabled === false,
+          overrideSet: st.overrideSet === true,
+          padsHiddenByDefault: st.padsVisible === false,
+          eyeOffsets:
+            near(st.eyes.leftX, -0.032, 1e-12) &&
+            near(st.eyes.rightX, 0.032, 1e-12),
+          headAtEyeHeight: near3(
+            st.headPos,
+            [VR_VIEWPOINTS[0].x, EYE_HEIGHT_M, VR_VIEWPOINTS[0].z],
+            1e-9
+          ),
+          // VR NEVER auto-starts the tour (spec requirement).
+          tourNotAutoStarted:
+            window.__tour.isActive() === false && tourBefore === false,
+          domBarSuppressedInTestMode: v._barEl === null,
+        };
+
+        // Frame ticks run without throwing (gaze raycast + dwell state).
+        let ticksOk = true;
+        try {
+          for (let i = 0; i < 10; i++) v.update(1 / 60);
+        } catch {
+          ticksOk = false;
+        }
+        results.session.updateTicksNoThrow = ticksOk;
+
+        // Orientation listener drives the head; recenter snaps back.
+        v._onDeviceOrientation({ alpha: 40, beta: 12, gamma: -6 });
+        v.update(1 / 60);
+        const headQ = v.headGroup.quaternion.clone();
+        results.orientation = {
+          finite: [headQ.x, headQ.y, headQ.z, headQ.w].every(Number.isFinite),
+          changedFromRest: !quatNear(headQ, yaw0, 1e-9),
+        };
+        v._recenter();
+        v.update(1 / 60);
+        results.orientation.recentered = quatNear(v.headGroup.quaternion, yaw0, 1e-9);
+
+        // Gaze dwell: progress accumulates on a stable target, look-away
+        // cancels instantly, completion fires the action + cooldown.
+        const dwellBtn = { kind: 'button', action: 'recenter' };
+        v._updateDwell(0.6, dwellBtn);
+        const progressed = v._dwellProgress > 0.4 && v._dwellProgress < 0.6;
+        v._updateDwell(0.6, null); // look away → instant cancel
+        const cancelled = v._dwellProgress === 0 && v._dwellKey === '';
+        v._updateDwell(VR_DEFAULTS.dwellS + 0.05, dwellBtn); // completes
+        const fired = v._cooldown > 0 && v._dwellProgress === 0;
+        results.dwell = { progressed, cancelled, fired };
+
+        // Teleport via fade lands exactly on the target viewpoint.
+        const targetVp = VR_VIEWPOINTS[2];
+        v._beginTeleport(targetVp);
+        for (let i = 0; i < 90; i++) v.update(1 / 60); // 1.5 s > 2 × fadeS
+        results.teleport = near3(
+          v.headGroup.position.toArray(),
+          [targetVp.x, EYE_HEIGHT_M, targetVp.z],
+          1e-9
+        );
+
+        // Teardown: exact restore of scene / controls / render path.
+        const stopped = v.stop('selfcheck');
+        const stAfter = v._debugState();
+        results.teardown = {
+          stopped: stopped === true,
+          active: stAfter.active === false,
+          sceneChildrenRestored: stAfter.sceneChildren === childrenBefore,
+          overrideCleared:
+            stAfter.overrideSet === false && sceneManager.renderOverride === null,
+          controlsBack: stAfter.controlsEnabled === true,
+          headRemoved: v.headGroup === null && v.eyeCameras === null,
+          vrRootRemoved: v.vrRoot === null && v.followGroup === null,
+          cameraFovUntouched: near(sceneManager.camera.fov, fovBefore, 1e-12),
+          idempotentSecondStop: v.stop() === false,
+        };
+
+        // Unsupported-hardware path: start() explains, never throws.
+        const savedDetect = v._detectPromise;
+        v._detectPromise = Promise.resolve({
+          webxrApi: false,
+          webxrImmersiveVr: false,
+          deviceOrientationEvent: false,
+          orientationPermissionRequired: false,
+          secureContext: true,
+          fullscreenApi: false,
+        });
+        let unsupportedOk = false;
+        try {
+          unsupportedOk = (await v.start()) === false && v.active === false;
+        } catch {
+          unsupportedOk = false;
+        }
+        v._detectPromise = savedDetect;
+        results.unsupportedNoCrash = unsupportedOk;
+
+        results.error = null;
+      } catch (err) {
+        results.error = String(err);
+      }
+    }
+    out.vr = results;
+  }
+  // -------------------------------------------------------------------- T15
+  // Tribal camps (Num 2 ESV): EXPLICIT arrangement (sides, tribal order,
+  // chiefs, censuses, march order — hardcoded expectations below are the
+  // numbers-2 text, docs/source-verses/numbers-2.md; Levite directions
+  // numbers-3.md) vs INFERRED layout (compressed scale, tent counts via the
+  // documented rule max(6, round(census/4000)) — U-20). The builder's
+  // geometry audits (radial facing per Num 2:2, cluster sides, court
+  // clearance) plus the toggle hook (off → on, restored) are exercised; the
+  // scene-children baseline is now 13 (the camp ring is the 13th child).
+  {
+    const d = sceneManager.campsDiagnostics;
+    const results = { available: !!d };
+    if (d) {
+      results.diagnostics = {
+        // --- explicit Num 2 data (hardcoded from the ESV text) ---
+        divisionSides:
+          d.divisionSides.judah === 'east' &&
+          d.divisionSides.reuben === 'south' &&
+          d.divisionSides.ephraim === 'west' &&
+          d.divisionSides.dan === 'north',
+        marchOrder: d.marchOrder.join(',') === 'judah,reuben,ephraim,dan',
+        censusJudah:
+          d.census.judah.total === 186400 &&
+          d.census.judah.tribes.judah === 74600 &&
+          d.census.judah.tribes.issachar === 54400 &&
+          d.census.judah.tribes.zebulun === 57400,
+        censusReuben:
+          d.census.reuben.total === 151450 &&
+          d.census.reuben.tribes.reuben === 46500 &&
+          d.census.reuben.tribes.simeon === 59300 &&
+          d.census.reuben.tribes.gad === 45650,
+        censusEphraim:
+          d.census.ephraim.total === 108100 &&
+          d.census.ephraim.tribes.ephraim === 40500 &&
+          d.census.ephraim.tribes.manasseh === 32200 &&
+          d.census.ephraim.tribes.benjamin === 35400,
+        censusDan:
+          d.census.dan.total === 157600 &&
+          d.census.dan.tribes.dan === 62700 &&
+          d.census.dan.tribes.asher === 41500 &&
+          d.census.dan.tribes.naphtali === 53400,
+        totalListed: d.census.totalListed === 603550, // 2:32
+        leviteTotal: d.census.levites === 22000, // 3:39 (clan sums 22,300 — D-17)
+        leviteSides:
+          d.leviteSides.gershon === 'west' &&
+          d.leviteSides.kohath === 'south' &&
+          d.leviteSides.merari === 'north' &&
+          d.leviteSides.priests === 'east',
+        // --- inferred-layout geometry audits (U-20) ---
+        facingRadial: d.facingRadialOk === true, // Num 2:2 — explicit
+        clusterSideOk: d.clusterSideOk === true,
+        clustersClearOfCourt: d.clustersClearOfCourt === true,
+        clansBuilt: d.clansBuilt === 16,
+        standardsBuilt: d.standardsBuilt === 4,
+        // Tent counts = the documented rule max(6, round(census/4000)):
+        tentsByClan:
+          d.tentsByClan.judah === 19 &&
+          d.tentsByClan.issachar === 14 &&
+          d.tentsByClan.zebulun === 14 &&
+          d.tentsByClan.reuben === 12 &&
+          d.tentsByClan.simeon === 15 &&
+          d.tentsByClan.gad === 11 &&
+          d.tentsByClan.ephraim === 10 &&
+          d.tentsByClan.manasseh === 8 &&
+          d.tentsByClan.benjamin === 9 &&
+          d.tentsByClan.dan === 16 &&
+          d.tentsByClan.asher === 10 &&
+          d.tentsByClan.naphtali === 13 &&
+          d.tentsByClan.gershon === 6 &&
+          d.tentsByClan.kohath === 6 &&
+          d.tentsByClan.merari === 6 &&
+          d.tentsByClan.priests === 5,
+        tentsBuilt: d.tentsBuilt === 174,
+        matchesLayout: d.matchesLayout === true,
+      };
+      // --- toggle hook (default ON; off → on, restored) ---
+      const childrenBefore = sceneManager.scene.children.length;
+      const offOk = sceneManager.setCampsVisible(false);
+      const hidden = sceneManager.campsGroup.visible === false;
+      const onOk = sceneManager.setCampsVisible(true);
+      results.toggle = {
+        offOk,
+        hidden,
+        onOk,
+        restored: sceneManager.campsGroup.visible === true,
+        childrenUnchanged:
+          sceneManager.scene.children.length === childrenBefore,
+      };
+      results.baselineSceneChildren = childrenBefore === 13;
+      // --- info entries (28 total; the t13 block asserts the count) ---
+      results.entries = {
+        overview: getObjectById('campsOfIsrael') !== null,
+        divisions:
+          getObjectById('campJudah') !== null &&
+          getObjectById('campReuben') !== null &&
+          getObjectById('campEphraim') !== null &&
+          getObjectById('campDan') !== null,
+        levites:
+          getObjectById('campLevitesGershon') !== null &&
+          getObjectById('campLevitesKohath') !== null &&
+          getObjectById('campLevitesMerari') !== null &&
+          getObjectById('campPriests') !== null,
+        partIdLookup:
+          getObjectByPartId('judahCamp')?.id === 'campJudah' &&
+          getObjectByPartId('standardDan')?.id === 'campDan' &&
+          getObjectByPartId('priestCamp')?.id === 'campPriests' &&
+          getObjectByPartId('gershonCamp')?.id === 'campLevitesGershon',
+        objectCount: window.__infoPanel
+          ? window.__infoPanel.objectCount
+          : null,
+      };
+    }
+    out.camps = results;
+  }
   // -------------------------------------------------------------------- T13
   // Systematic validation sweep (spec T13 actions 3–9): console cleanliness,
   // §4.5 error-state probe, aggregate builder diagnostics (built counts/dims
@@ -1175,7 +1561,7 @@ function runSelfCheck() {
     t13.perf = {
       renders: RENDER_COUNT,
       avgFrameMs: Math.round(avgFrameMs * 100) / 100,
-      note: 'SwiftShader software rendering in headless Edge — sanity gauge, not a GPU benchmark',
+      note: 'SwiftShader software rendering in headless Edge (sanity gauge, not a GPU benchmark)',
       ok: avgFrameMs < 500,
     };
     // Responsive: the resize handler must track container size (camera
@@ -1227,7 +1613,10 @@ function runSelfCheck() {
         out.revealHook?.restoredOk === true &&
         out.revealHook?.unknownKeyRejected === true,
       infoPanel:
-        ip.objectCount === 19 &&
+        // T15: 19 → 28 — the nine camp entries (4 divisions + 3 Levite
+        // clans + priests + the text-only overview card) are a deliberate
+        // addition (KI-13 precedent: assertions follow intentional change).
+        ip.objectCount === 28 &&
         ip.escapeClosed === true &&
         ip.stateRestored === true,
       tour:
@@ -1237,7 +1626,10 @@ function runSelfCheck() {
         tourOut.exit?.targetRestored === true &&
         tourOut.restartOk === true &&
         tourOut.toggles?.allDefaultsRestored === true &&
-        tourOut.finalSceneChildren === 12,
+        // T15: 12 → 13 — the camp ring is the 13th direct scene child
+        // (added last in the SceneManager constructor; the tour highlight
+        // is now the 14th transient child while a stop is open).
+        tourOut.finalSceneChildren === 13,
     };
     t13.priorBlocksAll = Object.values(t13.priorBlocks).every(Boolean);
     out.t13 = t13;

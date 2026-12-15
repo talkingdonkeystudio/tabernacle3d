@@ -76,7 +76,7 @@ export function createMaterials() {
       id: 'silver',
       refs: ['Ex 27:17', 'Ex 26:32', 'Ex 38:27'],
       certainty: CERTAINTY.EXPLICIT,
-      note: 'Silver: court-post capitals/hooks/bands (27:17), veil pillar bases (26:32 — the veil HOOKS are gold, 26:32), the 100 sockets (38:27). Color is artistic.',
+      note: 'Silver: court-post capitals/hooks/bands (27:17), veil pillar bases (26:32; the veil HOOKS are gold, 26:32), the 100 sockets (38:27). Color is artistic.',
     }
   );
 
@@ -98,7 +98,7 @@ export function createMaterials() {
       id: 'fineFlourBread',
       refs: ['Ex 25:30', 'Lev 24:5'],
       certainty: CERTAINTY.EXPLICIT,
-      note: 'Bread of the Presence: twelve loaves of FINE FLOUR (Lev 24:5 — explicit). Loaf size/shape not stated (builder dims INFERRED); wheat-tone color is artistic.',
+      note: 'Bread of the Presence: twelve loaves of FINE FLOUR (Lev 24:5, explicit). Loaf size/shape not stated (builder dims INFERRED); wheat-tone color is artistic.',
     }
   );
 
@@ -108,7 +108,7 @@ export function createMaterials() {
       id: 'frankincense',
       refs: ['Lev 24:7', 'Ex 30:34'],
       certainty: CERTAINTY.EXPLICIT,
-      note: 'Pure frankincense set on each bread row (Lev 24:7 — explicit); also an ingredient of the holy incense (Ex 30:34). Pile form not stated; pale-resin tone is artistic.',
+      note: 'Pure frankincense set on each bread row (Lev 24:7, explicit); also an ingredient of the holy incense (Ex 30:34). Pile form not stated; pale-resin tone is artistic.',
     }
   );
 
@@ -129,7 +129,7 @@ export function createMaterials() {
       id: 'techeletBlue',
       refs: ['Ex 26:31', 'Ex 27:16', 'Ex 36:37'],
       certainty: CERTAINTY.INFERRED,
-      note: '"Blue" yarn (Heb tekelet) for needlework. The exact dye hue is not stated — artistic reconstruction.',
+      note: '"Blue" yarn (Heb tekelet) for needlework. The exact dye hue is not stated: artistic reconstruction.',
     }
   );
 
@@ -139,7 +139,7 @@ export function createMaterials() {
       id: 'argamanPurple',
       refs: ['Ex 26:31', 'Ex 27:16', 'Ex 36:37'],
       certainty: CERTAINTY.INFERRED,
-      note: '"Purple" yarn (Heb argaman) for needlework. Exact hue not stated — artistic reconstruction.',
+      note: '"Purple" yarn (Heb argaman) for needlework. Exact hue not stated: artistic reconstruction.',
     }
   );
 
@@ -149,7 +149,7 @@ export function createMaterials() {
       id: 'shaniScarlet',
       refs: ['Ex 26:31', 'Ex 27:16', 'Ex 36:37'],
       certainty: CERTAINTY.INFERRED,
-      note: '"Scarlet" yarn for needlework. Exact hue not stated — artistic reconstruction.',
+      note: '"Scarlet" yarn for needlework. Exact hue not stated: artistic reconstruction.',
     }
   );
 
@@ -191,7 +191,7 @@ export function createMaterials() {
         id: 'gateScreenNeedlework',
         refs: ['Ex 27:16', 'Ex 38:18'],
         certainty: CERTAINTY.INFERRED,
-        note: 'Court gate screen: the blue/purple/scarlet two-fold + fine twined linen are EXPLICIT (27:16; 38:18); the striped pattern and the exact hues are NOT stated — artistic reconstruction.',
+        note: 'Court gate screen: the blue/purple/scarlet two-fold + fine twined linen are EXPLICIT (27:16; 38:18); the striped pattern and the exact hues are NOT stated: artistic reconstruction.',
       }
     );
   })();
@@ -202,7 +202,7 @@ export function createMaterials() {
       id: 'goatsHair',
       refs: ['Ex 26:7', 'Ex 36:14'],
       certainty: CERTAINTY.EXPLICIT,
-      note: "Goats' hair tent (11 curtains, 30×4). Hair color is not stated — dark tone is artistic.",
+      note: "Goats' hair tent (11 curtains, 30×4). Hair color is not stated: dark tone is artistic.",
     }
   );
 
@@ -213,7 +213,7 @@ export function createMaterials() {
       id: 'ramsSkinsDyedRed',
       refs: ['Ex 26:14', 'Ex 36:19'],
       certainty: CERTAINTY.EXPLICIT,
-      note: "Rams' skins dyed red — the dyeing is explicit; the exact red is artistic. Layer order disputed (U-1).",
+      note: "Rams' skins dyed red: the dyeing is explicit; the exact red is artistic. Layer order disputed (U-1).",
     }
   );
 
@@ -223,7 +223,7 @@ export function createMaterials() {
       id: 'tachash',
       refs: ['Ex 26:14', 'Ex 36:19'],
       certainty: CERTAINTY.DISPUTED,
-      note: 'Tachash: translation disputed (badgers’/sealskins/dolphins — U-11/KI-2). Neutral artistic color; NO translation claim is made.',
+      note: 'Tachash: translation disputed (badgers’/sealskins/dolphins, U-11/KI-2). Neutral artistic color; NO translation claim is made.',
     }
   );
 
@@ -244,7 +244,7 @@ export function createMaterials() {
       id: 'groundSand',
       refs: [],
       certainty: CERTAINTY.INFERRED,
-      note: 'Desert setting (Sinai wilderness). No ground description in the text — pure scene engineering.',
+      note: 'Desert setting (Sinai wilderness). No ground description in the text: pure scene engineering.',
     }
   );
 
@@ -256,6 +256,40 @@ export function createMaterials() {
       certainty: CERTAINTY.INFERRED,
       note: 'Court floor: the text never states a floor material (no marble anywhere in the source range). Packed-earth look is inferred.',
     }
+  );
+
+  // ------------------------------------------------------------ Tribal camps
+  // (T15 — Num 2 describes the camp ARRANGEMENT only: sides, tribes, order,
+  // censuses. Tent material/shape/color and banner designs are NEVER stated;
+  // everything below is scene engineering. See docs/uncertainties-and-
+  // inferences.md U-20 and docs/biblical-decisions.md D-17.)
+  const campTentFabric = std(
+    { color: 0xc7b896, metalness: 0.0, roughness: 1.0 },
+    {
+      id: 'campTentFabric',
+      refs: [],
+      certainty: CERTAINTY.INFERRED,
+      note: 'Camp tents (Num 2 describes the arrangement only): the text never states tent material, shape, or color: a neutral tent-cloth look is scene engineering.',
+    }
+  );
+
+  const bannerNote =
+    'Division standard banner: Num 2:2 names standards/banners but never describes their design or color. The traditional tribal emblems (lion/man/ox/eagle) are LATER tradition and are NOT depicted; the color is a scene choice.';
+  const campBannerJudah = std(
+    { color: 0x9e3b3b, metalness: 0.0, roughness: 0.9, side: THREE.DoubleSide },
+    { id: 'campBannerJudah', refs: [], certainty: CERTAINTY.INFERRED, note: bannerNote }
+  );
+  const campBannerReuben = std(
+    { color: 0x5f7d4a, metalness: 0.0, roughness: 0.9, side: THREE.DoubleSide },
+    { id: 'campBannerReuben', refs: [], certainty: CERTAINTY.INFERRED, note: bannerNote }
+  );
+  const campBannerEphraim = std(
+    { color: 0x4a6b8a, metalness: 0.0, roughness: 0.9, side: THREE.DoubleSide },
+    { id: 'campBannerEphraim', refs: [], certainty: CERTAINTY.INFERRED, note: bannerNote }
+  );
+  const campBannerDan = std(
+    { color: 0xb08d3e, metalness: 0.0, roughness: 0.9, side: THREE.DoubleSide },
+    { id: 'campBannerDan', refs: [], certainty: CERTAINTY.INFERRED, note: bannerNote }
   );
 
   return {
@@ -278,6 +312,11 @@ export function createMaterials() {
     goatsSkins,
     groundSand,
     courtEarth,
+    campTentFabric,
+    campBannerJudah,
+    campBannerReuben,
+    campBannerEphraim,
+    campBannerDan,
   };
 }
 

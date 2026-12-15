@@ -131,8 +131,80 @@ EXPLORATORY educational model — a visitor should be able to stand
 before the mercy seat and read why only the high priest could;
 (3) an invisible wall at a fabric boundary would read as a bug next to
 visible, walk-through gate/door screens that behave identically.
-**Counterweight kept:** the biblical restriction is real (Ex 30:7–10 —
-altar access priest-only; Lev 16:2 — beyond the veil once a year) and
+**Counterweight kept:** the biblical restriction is real (Ex 30:7-10 -
+altar access priest-only; Lev 16:2 - beyond the veil once a year) and
 is stated explicitly in the UI and in T11's Most Holy access panel;
 the ark/poles/lampstand/table remain physically solid so the room's
 furnishings still read as real objects.
+
+## D-15 - Cherubim figure form per Ezekiel 1:5-11; three-tier mercy-seat cover
+**Decision (2026-12-14):** the ark cherubim are modeled as humanlike
+figures (~0.95c tall): straight legs with cloven calf-like feet, human
+hands, and FOUR wings each - two upper wings spread upward to
+overshadow the mercy seat, two covering wings hanging down the body
+sides. The figure FORM is referenced from Ezek 1:5-11 (human likeness
+1:5; four wings 1:6; straight legs with calf-like feet 1:7; human hands
+under the wings 1:8; two wings spread above + two covering the body
+1:11). The four faces (1:10) and the bronze glow (1:7) are NOT applied:
+they describe the prophetic vision, while the ark cherubim are
+explicitly GOLD (Ex 25:18) with humanlike heads - a labeled scene
+choice. The mercy-seat cover uses a three-tier profile (recessed neck +
+full-width slab + inset crown; 0.17c total) so the lid reads visibly
+distinct from the ark body; the cherubim stand on the crown tier.
+**Reasoning:** (1) the text states position/material/orientation only
+(Ex 25:18-20; 37:7-9; 1 Kgs 8:7) - figure size, proportions, and
+anatomy are INFERRED (U-18); (2) Ezek 1:5-11 is Scripture's most
+detailed description of winged humanlike beings, and the user asked for
+the cherubim to be modeled more realistically per it; (3) "of one piece
+with the mercy seat" (37:8) is represented by separate meshes - a
+labeled scene representation, as with the lampstand (25:36); the
+mercy-seat FOOTPRINT 2.5c x 1.5c is explicit (25:17), the tiered
+profile is inferred.
+**Counterweight kept:** every explicit constraint is honored: pure gold
+hammered work, one at each end, wings spreading upward and
+overshadowing the mercy seat (25:20; 37:9), faces toward one another
+and toward the seat (25:20; 37:9). The form reference is cited in the
+UI as "Ezek 1:5-11"; inferred values are labeled in the META notes
+(src/structures/mostHolyPlace.js) and the mercy-seat card
+(src/data/objectData.js). Full ESV chapter text:
+docs/source-verses/ezekiel-1.md (fetched 2026-12-14).
+
+## D-16 - VR mode is an exploration aid: 3DoF stationary viewpoints, no optical calibration
+T14 (2026-12-15): the VR mode makes NO biblical claims and adds no
+scriptural content of its own - it is a viewing aid over the same scene
+and the same userData.biblical / objectData content as the desktop mode
+(info panels, labels, refs, certainty badges are reused verbatim). Two
+decisions follow from the spec's honesty rules: (1) the Cardboard-style
+fallback tracks ORIENTATION ONLY (3DoF) - the viewer stands at fixed
+viewpoints (U-19) and teleports between them; no positional/room-scale
+tracking exists or is claimed; (2) NO lens-distortion correction is
+implemented, because no tested viewer profile exists and inventing optical
+calibration values would be a false precision claim. Comfort rules are
+binding behavior, not preferences: stationary by default (teleport pads
+hidden until the user opts in), teleports user-initiated only and fade-
+wrapped, the guided tour never auto-starts in VR. The Most Holy Place
+viewpoint stands 0.85 m east of the ark - a viewing position choice, not a
+statement about priestly access rules (D-14 governs interpretation; the
+VR mode narrates nothing).
+
+## D-17 - Camp entries: the Levite census tension is recorded, not resolved; tribal emblems are not depicted
+T15 (2026-12-15) tribal camps (Num 2–4). Two honesty decisions:
+(1) NUMBERS 3:39 states 22,000 Levites a month old and upward, while the
+three clan lists in the same chapter sum to 22,300 (Gershonites 7,500 —
+3:22; Kohathites 8,600 — 3:28; Merarites 6,200 — 3:34). Both figures are
+quoted VERBATIM where they occur (scene META notes, objectData cards,
+selfcheck census echo). No resolution is offered: not harmonization, not
+emendation, not a textual-critical claim — the received-text tension is
+recorded as-is, per the project's discipline for numeric discrepancies.
+(2) NUMBERS 2 names the division STANDARDS ("by his own standard, with the
+banners of their fathers' houses" — 2:2; "the standard of the camp of
+Judah..." — 2:3) but never describes their designs or colors. The
+traditional tribal emblems (lion for Judah, man for Reuben, ox for
+Ephraim, eagle for Dan) are LATER tradition (medieval/rabbinic and
+art-historical associations, not biblical text) and are therefore NOT
+depicted: each standard is a plain colored banner on a pole, and every
+card plus the selfcheck note that the color is a scene choice (U-20).
+The camp ARRANGEMENT itself (sides, order, chiefs, censuses, march order,
+"camp facing the tent of meeting" 2:2, Levites "in the midst" 2:17,
+Levite directions Num 3:23/29/35/38) is EXPLICIT and is honored exactly;
+everything spatial is labeled inferred (U-20).
