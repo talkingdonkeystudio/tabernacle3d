@@ -99,6 +99,10 @@ lessly). Still open.
 ## KI-10 — No git repository
 Project is not under version control; no commits have been made (none were
 requested). Initialize only if asked.
+**RESOLVED (2026-12-16):** the project is now under git — `main` on
+github.com/talkingdonkeystudio/tabernacle3d. The commit-per-task workflow
+(commits carry their verification summaries; see docs/implementation-log.md)
+was established during the T16–T21 realistic-reconstruction pass.
 
 ## KI-11 — T08 renderer-stat delta under-explained
 Adding the Most Holy Place moved headless drawCalls 1192→1193 and triangles

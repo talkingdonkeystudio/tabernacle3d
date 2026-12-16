@@ -18,9 +18,9 @@ order, the "tachash" translation, and others) are surfaced as disputes,
 not resolved silently.
 
 - Authoritative specification: the local `tabernacle_master_prompt.txt`.
-- Scripture: ESV, extracted verbatim into `docs/source-verses/` (20
-  chapters: Exodus 16, 25–30, 35–38, 40; Leviticus 6, 16, 24; Numbers 3,
-  4, 17; Hebrews 9; 1 Kings 8).
+- Scripture: ESV, extracted verbatim into `docs/source-verses/` (22
+  chapters: Exodus 16, 25–30, 35–38, 40; Leviticus 6, 16, 24; Numbers 2,
+  3, 4, 17; Ezekiel 1; Hebrews 9; 1 Kings 8).
 - Scale: one cubit = 0.4572 m (standard reconstruction — itself labeled
   inferred; Scripture states cubit counts, never metres).
 
@@ -58,11 +58,18 @@ tabernacle 30 × 10, altar 5 × 5 × 3, and so on — all audited in
   and the two tablets (1 Kgs 8:9). The jar of manna and Aaron's rod
   (Heb 9:4) exist as an OPTIONAL overlay, hidden by default and labeled
   as a presented tension, not a resolution (D-6).
+- **The camp of Israel and the desert floor** (Num 2–4): the explicit
+  tribal arrangement — four divisions on four sides, facing the tent of
+  meeting, each under its own standard (Num 2:2; D-17) — rendered as
+  174 tents on a seeded desert terrain of relief, rocks, pebbles, dry
+  grass, and low scrub. The text gives the arrangement only; tent
+  shapes, materials, vegetation, and the ground itself are scene
+  dressing, labeled as such (U-20, U-25).
 
 ## How you explore it
 
 - **Orbit mode (default):** drag to orbit, wheel to zoom, right-drag to
-  pan. Click any object — or use the accessible 19-entry object list,
+  pan. Click any object — or use the accessible 29-entry object list,
   bottom-right — to open its information panel: name, function,
   dimensions, materials, scriptural references, a text certainty badge,
   and expanded per-part notes quoted verbatim from the builders' metadata.
@@ -106,28 +113,42 @@ at runtime:
 src/
   config/layout.js        single source of truth: all dimensions/anchors
                           (cubit math), orientation, collider boxes
-  structures/*.js         procedural builders (court, furnishings, tent
-                          frame, coverings, holy place, most holy place,
-                          veil + screen); each returns build diagnostics
-                          (counts/dims vs layout constants)
+  structures/*.js         procedural builders (court, camps, furnishings,
+                          tent frame, coverings, holy place, most holy
+                          place, veil + screen; ark / lampstand / incense
+                          ornament + cherubim sub-builders); each returns
+                          build diagnostics (counts/dims vs layout
+                          constants)
   scene/SceneManager.js   renderer, scene graph, orbit controls, render
                           loop + toggle hooks (cutaway, layers, fire,
                           flames, smoke, overlay, per-frame hook)
+  scene/terrain.js        desert relief field + ground mesh (T20)
+  scene/groundScatter.js  seeded rocks/pebbles/grass/scrub — instanced,
+                          culled, wind sway (T20)
+  scene/fire*.js          raymarched fire chain (volume, particles,
+                          smoke, embers) + the altar fire rig (T19)
+  scene/arkGlow.js        mercy-seat blood + glow surface effects (T16)
   scene/firstPerson.js    walk controller (pointer lock / drag-look)
   scene/collision.js      deterministic circle-vs-AABB slide resolver
-  data/objectData.js      19-entry object catalog (refs, certainty,
+  data/objectData.js      29-entry object catalog (refs, certainty,
                           verbatim per-part notes) + part-id lookups
   data/tourContent.js     the 14 tour stops (narration, refs, poses)
   ui/infoPanel.js         click-to-inspect panel + object list
   ui/tour.js              tour controller + card UI
   ui/sceneControls.js     toggle cluster UI
-  materials/materials.js  19-material catalog, each with biblical metadata
+  materials/materials.js  25-material catalog, each with biblical metadata
+  materials/*.js          shader patches + canvas textures (metal wear,
+                          desert sand/cloth, cherubim weave)
+  vr/vrMode.js            VR exploration — WebXR + Cardboard-style 3DoF
+                          fallback (T14; docs/vr-compatibility.md)
   main.js                 wiring, HUD, and the self-check harness
 ```
 
-Verification lives in two places: the in-app self-check (`?selfcheck=1`,
-below) and a Node data-verify script that asserts the object catalog's
-notes/refs are verbatim against the seven builders' metadata tables.
+Verification lives in two layers: the in-app self-check (`?selfcheck=1`,
+below) — the permanent harness, in-repo — plus per-task throwaway Node
+harnesses (stubbed-material geometry builds and META-verbatim checks)
+run from a temp directory; every run's results are recorded in
+docs/implementation-log.md.
 
 ## Requirements
 
@@ -150,8 +171,10 @@ npm run preview    # serves dist/ → http://localhost:4173
 ```
 
 There is no lint or unit-test script; the in-app self-check is the test
-harness (below). The project is intentionally not under git (none was
-requested — see docs/known-issues.md KI-10).
+harness (below). The project is under git: `main` on
+[github.com/talkingdonkeystudio/tabernacle3d](https://github.com/talkingdonkeystudio/tabernacle3d)
+— each task ships as a commit + push carrying its verification summary
+(docs/implementation-log.md).
 
 ## Self-check (headless verification)
 
@@ -180,28 +203,31 @@ Used for docs/screenshots/t13-*.png.
 
 ## Status
 
-All 14 build tasks (T00–T13) are VERIFIED: source extraction, scaffold,
-materials, court, tent frame, coverings, court furnishings, Holy Place
-furnishings, Most Holy Place, veil + door screen, navigation, info
-panels, guided tour + toggles, and the final validation/handoff sweep.
-Build green; the closing headless run shows unchanged baselines
-(1230 draw calls / 135,762 triangles / 12 scene children / 19 valid
-materials) and the full T13 validation block true. Open items (manual
-interaction feel, touch controls, the KI-11 renderer-stat curiosity) are
-listed honestly in docs/known-issues.md and docs/validation-report.md.
+T00–T13 (the original build: source extraction through the final
+validation/handoff sweep) and T15–T21 are VERIFIED. T14 (VR mode) is
+IMPLEMENTED pending real-hardware verification (docs/vr-compatibility.md).
+T15 added the tribal camps; T16–T21 are the realistic-reconstruction
+pass (ark, veil weave, lampstand, altars + fire, desert floor, ark
+orientation — credited below). Build green; the latest headless run
+shows 1191 draw calls / 1,912,362 triangles / 15 scene children / 25
+valid materials / 29 info entries, with every validation block true
+(only the intended falses). Open items (manual interaction feel, touch
+controls KI-12, the KI-11 renderer-stat curiosity, VR hardware
+verification) are listed honestly in docs/known-issues.md and
+docs/task-tracker.md.
 
 ## Documentation map
 
 | File | Purpose |
 |---|---|
-| `docs/task-tracker.md` | Task statuses T00–T13 + per-task notes |
+| `docs/task-tracker.md` | Task statuses T00–T21 + per-task notes |
 | `docs/implementation-log.md` | Session-by-session build record |
 | `docs/validation-report.md` | **Final T13 validation/handoff report** |
 | `docs/biblical-specification.md` | Dimension/placement audit vs Scripture |
 | `docs/biblical-decisions.md` | Numbered decisions D-1…D-n |
 | `docs/uncertainties-and-inferences.md` | Numbered uncertainties U-1…U-n |
 | `docs/known-issues.md` | Open/disputed items KI-1…KI-14 |
-| `docs/source-verses/` | ESV chapter extractions (verbatim, 20 chapters) |
+| `docs/source-verses/` | ESV chapter extractions (verbatim, 22 chapters) |
 | `docs/screenshots/` | T13 headless captures |
 
 ## Credits
