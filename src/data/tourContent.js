@@ -64,7 +64,13 @@ export const TOUR_STOPS = [
     ],
     refs: ['Ex 30:17–21', 'Ex 38:8', 'Ex 40:30'],
     entryIds: ['laver'],
-    pose: { pos: [0.8, 3.2, 5.2], target: [-5.715, 0.5, 0] },
+    // Camera south of the axis (the laver stands WEST of the altar, between
+    // it and the door — 40:30 — so an east-side view is blocked by the altar
+    // body/ledge). Verified by raycast: every sample on the laver (rim ring,
+    // water, bowl flank, foot) is unblocked from this pose and inside the
+    // 55-degree frustum at 16:9 and 4:3; the tent door screen frames the
+    // right edge (the washing gated the approach to the door, 30:17–21).
+    pose: { pos: [-5.3, 1.75, 3.1], target: [-5.715, 0.5, 0] },
   },
   {
     title: '5. The Tabernacle Exterior and Coverings',

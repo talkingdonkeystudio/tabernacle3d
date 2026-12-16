@@ -2112,3 +2112,38 @@ labeled in-app.
 ### Current state
 - Build green; full headless self-check green. New work committed per
   the repo's established pattern.
+
+## 2026-12-16 — Tour stop 4 fix: laver camera moved south of the altar (VERIFIED)
+
+### Problem
+Stop 4 (The Bronze Laver) posed the camera at (0.8, 3.2, 5.2) — east-
+southeast, high — looking back west at the laver. But the laver stands
+WEST of the altar (between the tent door and the altar, Ex 40:30), so
+the sight line to the laver clipped the altar's SW corner: a raycast
+harness (laver-view-test.mjs, temp) found 18 of 22 laver samples
+blocked — 15 by burntAltarBoard, 3 by altarLedge. The laver (0.69 m
+tall) sat behind the 1.37 m altar body + horns + fire.
+
+### Fix
+tourContent.js stop 4 pose → pos [-5.3, 1.75, 3.1], target [-5.715,
+0.5, 0]: south of the court axis (the +z side stop 3 already uses),
+eye height, ~3.4 m out. The sight line's x stays west of the ledge's
+west face (-4.846) the whole way, and it passes ~0.2 m above the south
+pole's end at the pole line (z +1.52, axis y 0.83) — no altar part,
+ledge, net or pole can block it. Composition: the laver centered, the
+tent-door screen framing the right edge (the washing gated the
+approach to the door, 30:17-21 — the narration's own geography).
+
+### Verification
+- Raycast harness: OLD pose FAIL (18 blocked); new pose PASS — 0
+  blocked, 0 missed, 0 outside the 55-degree frustum at 16:9 and 4:3,
+  over 20 laver samples (rim ring x8, water x5, bowl flank x4, foot,
+  mid). Rim/flank samples inset 2 cm so rays land ON the lathe instead
+  of grazing its exact edge (a numerical artifact, not visibility).
+- npm run build green (44 modules).
+- FULL headless self-check (Edge headless + SwiftShader, first
+  attempt): tour.walkAllStops walkOk (every stop settles on its pose,
+  including the new one), stop0Reached posOk/targetOk, tour toggles
+  green, consoleClean 0 errors, t13.allDiagnosticsMatch +
+  priorBlocksAll true, navigation routeCompleted, perf 14.75 ms/frame
+  SwiftShader sanity; only the five intended falses.
