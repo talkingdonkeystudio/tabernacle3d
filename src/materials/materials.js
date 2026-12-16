@@ -18,6 +18,7 @@
 
 import * as THREE from 'three';
 import { createCherubimTexture, createLinenTexture } from './cherubimWeave.js';
+import { createSandTexture, createTentClothTexture } from './desertTextures.js';
 import { VEIL, CUBIT_METERS } from '../config/layout.js';
 
 export const CERTAINTY = Object.freeze({
@@ -278,13 +279,17 @@ export function createMaterials() {
   );
 
   // ---------------------------------------------------------------- Ground
+  // T20: the sand carries a procedural grit/pebble texture (2 m tile, uv-scaled
+  // by the terrain mesh); the tone lives in the texture, so the material color
+  // is white. Terrain relief + scatter are scene engineering (U-25).
+  const sandTex = createSandTexture();
   const groundSand = std(
-    { color: 0xc9b382, metalness: 0.0, roughness: 1.0 },
+    { color: 0xffffff, metalness: 0.0, roughness: 1.0, map: sandTex },
     {
       id: 'groundSand',
       refs: [],
       certainty: CERTAINTY.INFERRED,
-      note: 'Desert setting (Sinai wilderness). No ground description in the text: pure scene engineering.',
+      note: 'Desert setting (Sinai wilderness). No ground description in the text: pure scene engineering. The procedural sand texture (grit + flint pebbles, 2 m tile) carries the tone; the gentle terrain relief outside the court is scene dressing (U-25).',
     }
   );
 
@@ -302,33 +307,61 @@ export function createMaterials() {
   // (T15 — Num 2 describes the camp ARRANGEMENT only: sides, tribes, order,
   // censuses. Tent material/shape/color and banner designs are NEVER stated;
   // everything below is scene engineering. See docs/uncertainties-and-
-  // inferences.md U-20 and docs/biblical-decisions.md D-17.)
+  // inferences.md U-20 and docs/biblical-decisions.md D-17. T20: the cloth
+  // gains the reference's coarse-weave texture + per-tent tone/scale variation
+  // (vertex colors) and the standards gain a gentle wave — scene dressing,
+  // U-25.)
+  // Tent cloth: ~1.5 m tile on the tent surface (uv repeat below); the weave
+  // also drives a faint bump. vertexColors carries the per-tent tint +
+  // contact shading baked in camps.js.
+  const tentClothTex = createTentClothTexture(83);
+  tentClothTex.repeat.set(4.7, 2.1);
   const campTentFabric = std(
-    { color: 0xc7b896, metalness: 0.0, roughness: 1.0 },
+    {
+      color: 0xd9cdb2,
+      metalness: 0.0,
+      roughness: 1.0,
+      map: tentClothTex,
+      bumpMap: tentClothTex,
+      bumpScale: 0.008,
+      vertexColors: true,
+    },
     {
       id: 'campTentFabric',
       refs: [],
       certainty: CERTAINTY.INFERRED,
-      note: 'Camp tents (Num 2 describes the arrangement only): the text never states tent material, shape, or color: a neutral tent-cloth look is scene engineering.',
+      note: 'Camp tents (Num 2 describes the arrangement only): the text never states tent material, shape, or color: a neutral tent-cloth look is scene engineering. The coarse woven-cloth texture, the per-tent tone/scale variation, and the terrain-following placement are scene dressing (U-20/U-25).',
     }
   );
 
   const bannerNote =
     'Division standard banner: Num 2:2 names standards/banners but never describes their design or color. The traditional tribal emblems (lion/man/ox/eagle) are LATER tradition and are NOT depicted; the color is a scene choice.';
+  // Banner cloth: same weave at ~0.9 m tile; colors brightened to compensate
+  // for the texture's ~0.7 multiplier (still scene choices).
+  const bannerClothTex = createTentClothTexture(137);
+  bannerClothTex.repeat.set(2.1, 1.4);
+  const bannerOpts = {
+    metalness: 0.0,
+    roughness: 0.9,
+    side: THREE.DoubleSide,
+    map: bannerClothTex,
+    bumpMap: bannerClothTex,
+    bumpScale: 0.006,
+  };
   const campBannerJudah = std(
-    { color: 0x9e3b3b, metalness: 0.0, roughness: 0.9, side: THREE.DoubleSide },
+    { ...bannerOpts, color: 0xc94d4d },
     { id: 'campBannerJudah', refs: [], certainty: CERTAINTY.INFERRED, note: bannerNote }
   );
   const campBannerReuben = std(
-    { color: 0x5f7d4a, metalness: 0.0, roughness: 0.9, side: THREE.DoubleSide },
+    { ...bannerOpts, color: 0x7ca060 },
     { id: 'campBannerReuben', refs: [], certainty: CERTAINTY.INFERRED, note: bannerNote }
   );
   const campBannerEphraim = std(
-    { color: 0x4a6b8a, metalness: 0.0, roughness: 0.9, side: THREE.DoubleSide },
+    { ...bannerOpts, color: 0x5f8ab0 },
     { id: 'campBannerEphraim', refs: [], certainty: CERTAINTY.INFERRED, note: bannerNote }
   );
   const campBannerDan = std(
-    { color: 0xb08d3e, metalness: 0.0, roughness: 0.9, side: THREE.DoubleSide },
+    { ...bannerOpts, color: 0xe0b24f },
     { id: 'campBannerDan', refs: [], certainty: CERTAINTY.INFERRED, note: bannerNote }
   );
 

@@ -31,14 +31,43 @@
 //   * Levite total 22,000 (3:39) vs the clan-list sum 22,300 (3:22+3:28+
 //     3:34) — the received-text tension is recorded, never smoothed over.
 //
+// T20 scene dressing (reference: Fours/tabernacle camp.js + textiles.js,
+// adapted — U-25; all of it INFERRED scene engineering, no biblical data):
+//   * Tents stand ON the terrain relief (src/scene/terrain.js): base height
+//     = the lowest ground under the centre + cloth corners (the reference's
+//     tentBaseY), so no edge floats.
+//   * Per-tent cloth tint + contact shading (vertex colors) and a slight
+//     scale jitter — the reference's per-instance color variation, baked
+//     into the merged clan geometries (deterministic per-clan seeds).
+//   * Standards stand on the relief too; banners carry a gentle cloth wave.
+//
 // Performance: each clan's tents are MERGED into one BufferGeometry (16
 // clan meshes + 8 standard meshes instead of ~180), so the camp ring adds
-// negligible draw calls.
+// negligible draw calls. The vertex colors ride along in the merge.
 // ============================================================================
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CAMP, COURT_BOUNDS } from '../config/layout.js';
+import { groundHeight } from '../scene/terrain.js';
+
+// Deterministic PRNG for the per-tent scene dressing (T20): cloth tint /
+// scale jitter, seeded per clan so rebuilds are byte-identical.
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function seedFrom(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
 
 // Side → (radial, tangential) unit axes in world XZ. Radial points AWAY
 // from the origin (outward); tangential runs along the camp front.
@@ -88,6 +117,11 @@ export function buildCamps(materials) {
     facingRadialOk: false, // every tent's ridge axis is radial (Num 2:2)
     clusterSideOk: false, // each cluster sits on its explicit side
     clustersClearOfCourt: false, // no cluster overlaps the court (+1 m)
+    // T20 scene dressing (U-25): tents stand ON the terrain relief.
+    tentPositions: [], // [x, z] per tent (feed for the scatter keep-outs)
+    tentsOnReliefOk: false, // every tent base finite + within the relief range
+    reliefMin: 0, // min/max tent base height (m, rendered sand surface)
+    reliefMax: 0,
     matchesLayout: false,
   };
 
@@ -142,6 +176,7 @@ export function buildCamps(materials) {
     const axes = SIDE_AXES[side];
     const rows = Math.ceil(tentCount / cols);
     const geoms = [];
+    const rnd = rng(seedFrom(clanKey)); // per-clan deterministic dressing seed
     let placed = 0;
     let facingOk = true;
     for (let r = 0; r < rows && placed < tentCount; r++) {
@@ -156,11 +191,45 @@ export function buildCamps(materials) {
         const pz = axes.radial[1] * dist + axes.tangential[1] * tangOff;
         // Ridge axis RADIAL — the tent "faces the tent of meeting" (Num 2:2).
         const yaw = Math.atan2(px, pz);
+        // T20 dressing (U-25 — scene choices, not biblical data): a slight
+        // per-tent scale jitter, and a base height that follows the terrain
+        // relief (the reference's tentBaseY: the LOWEST ground under the
+        // centre and the four cloth corners, so no edge floats).
+        const s = 0.93 + rnd() * 0.14;
+        const hs = 0.95 + rnd() * 0.11;
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        const hx = (L.tent.baseWidthM / 2) * s, hz = (L.tent.lengthM / 2) * s;
+        let y = groundHeight(px, pz);
+        for (const [a, b] of [[hx, hz], [hx, -hz], [-hx, hz], [-hx, -hz]]) {
+          y = Math.min(y, groundHeight(px + a * cosY + b * sinY, pz - a * sinY + b * cosY));
+        }
+        // Per-tent cloth tint + contact shading, baked as vertex colors (the
+        // material's vertexColors multiplies them into the cloth map).
+        const tint = 0.9 + rnd() * 0.16;
+        const hue = (rnd() - 0.5) * 0.07;
         const g = tentGeo.clone();
+        const posAttr = g.attributes.position;
+        const colors = new Float32Array(posAttr.count * 3);
+        for (let i = 0; i < posAttr.count; i++) {
+          const ao = 0.74 + 0.26 * Math.min(posAttr.getY(i) / 0.5, 1);
+          colors[i * 3] = tint * (1 + hue) * ao;
+          colors[i * 3 + 1] = tint * ao;
+          colors[i * 3 + 2] = tint * (1 - hue * 0.8) * ao;
+        }
+        g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
         g.applyMatrix4(
-          new THREE.Matrix4().makeRotationY(yaw).setPosition(px, 0, pz)
+          new THREE.Matrix4()
+            .makeRotationY(yaw)
+            .scale(new THREE.Vector3(s, hs, s))
+            .setPosition(px, y, pz)
         );
         geoms.push(g);
+        diagnostics.tentPositions.push([px, pz]);
+        if (!Number.isFinite(y)) diagnostics.tentsOnReliefOk = false;
+        else {
+          diagnostics.reliefMin = Math.min(diagnostics.reliefMin, y);
+          diagnostics.reliefMax = Math.max(diagnostics.reliefMax, y);
+        }
         // Facing audit: the applied yaw must equal the radial bearing.
         if (Math.abs(yaw - Math.atan2(px, pz)) > 1e-9) facingOk = false;
         placed++;
@@ -227,6 +296,18 @@ export function buildCamps(materials) {
     ephraim: materials.campBannerEphraim,
     dan: materials.campBannerDan,
   };
+  // T20 dressing (U-25): a gentle wave in the banner cloth — amplitude zero
+  // at the pole (center), growing toward the free edges.
+  const bannerGeo = new THREE.PlaneGeometry(1.9, 1.25, 12, 8);
+  {
+    const p = bannerGeo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      const t = Math.abs(x) / 0.95;
+      p.setZ(i, (Math.sin(x * 3.4) * 0.045 + Math.sin(x * 7.1 + 1.3) * 0.012) * (0.25 + 0.75 * t));
+    }
+    bannerGeo.computeVertexNormals();
+  }
   for (const div of CAMP.divisions) {
     const capId = div.id.charAt(0).toUpperCase() + div.id.slice(1);
     const biblicalId = `standard${capId}`;
@@ -234,23 +315,22 @@ export function buildCamps(materials) {
     const [rx, rz] = SIDE_AXES[div.side].radial;
     const sx = rx * L.standardM;
     const sz = rz * L.standardM;
+    // T20: the standard stands ON the terrain relief like everything else.
+    const gh = groundHeight(sx, sz);
 
     const pole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.07, 0.09, 6, 8),
       materials.acaciaWood
     );
-    pole.position.set(sx, 3, sz);
+    pole.position.set(sx, 3 + gh, sz);
     pole.castShadow = true;
     pole.name = `camps.standard.${div.id}.pole`;
     pole.userData.biblical = meta;
 
     // Banner hangs from the pole top, facing ALONG the radial axis so it
     // reads broadside from the court.
-    const banner = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.9, 1.25),
-      bannerMats[div.id]
-    );
-    banner.position.set(sx, 5.2, sz);
+    const banner = new THREE.Mesh(bannerGeo, bannerMats[div.id]);
+    banner.position.set(sx, 5.2 + gh, sz);
     if (rz === 0) banner.rotation.y = Math.PI / 2; // east/west: plane in ZY
     banner.castShadow = true;
     banner.name = `camps.standard.${div.id}.banner`;
@@ -337,11 +417,20 @@ export function buildCamps(materials) {
     if (diagnostics.tentsByClan[clan.id] !== want) countsOk = false;
   }
 
+  // (d) T20: tents stand ON the terrain relief — every base finite and within
+  // the dune range (relief is a few tens of cm; SAND_BASE is -0.02).
+  diagnostics.tentsOnReliefOk =
+    Number.isFinite(diagnostics.reliefMin) &&
+    Number.isFinite(diagnostics.reliefMax) &&
+    diagnostics.reliefMin >= -0.85 &&
+    diagnostics.reliefMax <= 0.75;
+
   diagnostics.matchesLayout =
     diagnostics.facingRadialOk &&
     sideOk &&
     clearOk &&
     countsOk &&
+    diagnostics.tentsOnReliefOk &&
     diagnostics.divisionSides.judah === 'east' &&
     diagnostics.divisionSides.reuben === 'south' &&
     diagnostics.divisionSides.ephraim === 'west' &&

@@ -2147,3 +2147,128 @@ approach to the door, 30:17-21 — the narration's own geography).
   green, consoleClean 0 errors, t13.allDiagnosticsMatch +
   priorBlocksAll true, navigation routeCompleted, perf 14.75 ms/frame
   SwiftShader sanity; only the five intended falses.
+
+## 2026-12-16 — Desert floor: terrain relief + ground scatter + camp cloth (VERIFIED)
+
+### Scope (as executed)
+Bring the camp's ground up to the reference project's realism
+(github.com/Fours/tabernacle, src/scene/terrain.js + groundScatter.js +
+ground.js + camp.js cloth): a desert floor with gentle terrain relief
+instead of a flat void, seeded ground scatter (rocks, pebbles, dry-grass
+tufts, low scrub) with wind sway, and camp tent cloth that carries a
+weave texture, per-tent tone/scale variation, and stands ON the relief.
+Kept THIS project's honesty rules (userData.biblical on every mesh,
+INFERRED labels, diagnostics + matchesLayout vs layout.js) and the ESV
+COUNTS / camp arrangement. The source range never describes the ground,
+stones, or vegetation — everything added is scene engineering (U-25),
+and the reference's trodden paths / footprints / blood stains and its
+QUALITY tiers / distance culling are NOT ported (recorded below).
+
+### New files
+- `src/scene/terrain.js` — the relief field (courtDistance, reliefHeight,
+  groundHeight, SAND_BASE = −0.02 folded into the grid), GROUND_GRID
+  (65×65 axis, 4 m near / 8 m mid / 20 m edge cells over a 200 m extent),
+  and `makeGroundGeometry` (~8,192 tris, heights baked so the rendered
+  surface and the analytic field agree). Flat in and immediately around
+  the court (start band keeps the pegs / gate approach level), full dune
+  height ~40 m out, bounded to a few tens of cm.
+- `src/scene/groundScatter.js` — `createGroundScatter({seed, exclude,
+  camera})`: seeded (1907) clumped placement (fbm noise masks ×
+  distance-from-court density), four kinds — rocks (per-instance
+  shader-shaped stones), pebbles, dry-grass tufts, broom/wormwood-like
+  scrub — with per-instance tint variation and a wind sway on the
+  vegetation; per-tile InstancedMesh splitting + frustum/box culling so
+  off-screen ground costs no vertex work. NO colliders (walk route
+  unchanged), no shadows cast. `isScatterClear` keep-out band + the
+  SceneManager `exclude` callback (camp tents, tabernacle, altar +
+  utensils, laver). Each item is verified against the keep-outs with its
+  OWN radius at placement, so `clearOk` is a hard guarantee. Returns a
+  Group with userData.update(dt, t) (wind + cull), userData.cull,
+  userData.tiles, userData.exclude, userData.stats, userData.diagnostics,
+  userData.removeWhere, and userData.biblical (desertScatter META).
+- `src/materials/desertTextures.js` — `createSandTexture` (grit + flint
+  pebbles, 2 m tile) and `createTentClothTexture(seed)` (coarse weave)
+  canvas textures.
+
+### Changed
+- `src/structures/camps.js` — tents and standards now stand ON the
+  relief: each tent base height is the LOWEST ground under its centre and
+  four cloth corners (the reference's tentBaseY rule), so no edge floats.
+  Per-tent cloth tint + contact shading baked as vertex colors and a
+  slight scale jitter (deterministic per-clan seeds). New diagnostics:
+  tentPositions (fed to the scatter keep-outs) + tentsOnReliefOk +
+  reliefMin/reliefMax (folded into matchesLayout). Standards offset by
+  groundHeight; banners carry a gentle wave (PlaneGeometry 12×8 with
+  amplitude zero at the pole). Census, counts (174 tents), radial facing
+  (Num 2:2), and cluster sides all unchanged.
+- `src/scene/SceneManager.js` — `_addGround` now builds the terrain
+  relief mesh (court floor stays the flat packed-earth plane at y = 0
+  above it); new `_addGroundScatter` after `_addCamps` (the 15th direct
+  scene child) with the exclude closure; render-loop driver
+  `groundScatter.userData.update(dt, clock.elapsedTime)` after the ark
+  glow.
+- `src/materials/materials.js` — groundSand gains the sand map (+ note);
+  campTentFabric gains the cloth map + bump + vertexColors (+ note); the
+  four banners gain the cloth map + bump and brightened colors (to
+  compensate for the texture's multiplier).
+- `src/data/objectData.js` — new `desertScatter` card (29 entries; the
+  builder META note + the three scatter-material notes quoted verbatim);
+  campsOfIsrael overview reworded (per-tent tone/scale vary, tents stand
+  on the relief, banners wave — all scene engineering).
+- `src/main.js` — self-check: new `out.groundScatter` block (terrain
+  flatness/bounds, field-vs-mesh agreement, scatter counts/determinism/
+  keep-out/wind, camp tents-on-relief audit, desertScatter card +
+  part-id lookup); scene-children baseline 14→15, infoPanel objectCount
+  28→29 (KI-13 precedent).
+
+### Verification
+- Headless geometry test (stubbed materials, temp .mjs): ALL PASS —
+  terrain grid symmetric/bounded, relief flat in court + present outside,
+  mesh baked from the grid exactly (max err 0), groundHeight exact at
+  grid nodes, near-field field-vs-mesh agreement (max diff 0.073 m);
+  camps counts/facing/sides/court-clearance unchanged, tentsOnReliefOk
+  (relief range [−0.420, 0.219]), 174 tentPositions deterministic, 16
+  clan meshes all carry finite vertex colors, 4 standard pole bases on
+  the relief; scatter all four kinds present, clearOk true, 24 tiles,
+  deterministic counts, seed-sensitive, ~28k instances finite + y-rule
+  (court floor 0 / relief outside) + none in the keep-out band, exclude
+  callback removes items, wind advances, cull(null) shows all.
+- META-verbatim check (temp .mjs): 4/4 — desertScatter mesh META + the
+  scatterRock/scatterGrass/scatterShrub material notes all appear
+  verbatim in objectData.js.
+- `npm run build` green (47 modules).
+- FULL headless self-check (Edge headless + SwiftShader, first attempt):
+  consoleClean 0 errors (rock/foliage shaders compile), sceneChildren 15
+  (+1 scatter), drawCalls 1191 (+20 visible scatter tiles), triangles
+  1,908,066 (instanced scatter ~28k items), materials 25 catalogValid
+  (unchanged — scatter materials are scene-local), groundScatter.allOk
+  true (all 11 diagnostics + both entries), camps.matchesLayout true
+  (tentsOnRelief), t13.allDiagnosticsMatch + priorBlocksAll true,
+  navigation routeCompleted (scatter has no colliders — walk route
+  unchanged), tour finalSceneChildren 15, infoPanel objectCount 29,
+  perf 13.28 ms/frame SwiftShader sanity; only the five intended falses.
+
+### Honesty notes
+- The text never describes the ground, stones, or vegetation of the
+  wilderness (no ground description anywhere in the source range): rocks,
+  pebbles, dry-grass tufts, and low scrub are scene engineering — the
+  Sinai wilderness read as stony steppe. Counts, placement, tints, and
+  species are all invented; nothing here is biblical data (U-25).
+- Deliberate divergences from the reference, all labeled: trodden
+  paths/footprints/blood stains NOT ported; QUALITY tiers + distance
+  culling NOT ported (this project has no QUALITY config — the
+  frustum/box tile culling stays); keep-outs adapted to this court (bare
+  band 0.9 m + 0.5 m inner margin, no torches); loose-pebble span scaled
+  to this court (±72/±60 m vs ±65/±55); NO lane/street flattening (this
+  camp has no streets — tents/standards stand ON the relief).
+- Camp dressing stays inside U-20/D-17: the explicit Num 2 arrangement
+  (sides, order, censuses, radial facing) is untouched; the cloth
+  texture, per-tent variation, and banner wave are scene dressing, and
+  the tribal emblems are still NOT depicted (later tradition).
+
+### Current state
+Desert floor shipped and verified: terrain relief + ground scatter +
+camp cloth dressing live on the dev server (http://localhost:5173/),
+self-check green, docs (U-25, this log, task-tracker T20) synced.
+Scene: 15 direct children, 1191 draw calls, ~1.91M triangles (instanced
+scatter), 25 catalog materials, 29 info entries.

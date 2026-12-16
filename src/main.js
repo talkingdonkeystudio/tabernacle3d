@@ -26,6 +26,9 @@ import { createTour } from './ui/tour.js';
 import { createSceneControls } from './ui/sceneControls.js';
 import { TOUR_STOPS, TOUR_SPEC_TITLES } from './data/tourContent.js';
 import { getObjectByPartId, getObjectById } from './data/objectData.js';
+// T20: desert floor — terrain relief + ground scatter (self-check probes).
+import { reliefHeight, groundHeight, SAND_BASE } from './scene/terrain.js';
+import { createGroundScatter } from './scene/groundScatter.js';
 // T14: VR exploration mode (WebXR preferred, Cardboard-style fallback).
 import {
   createVRExperience,
@@ -1315,9 +1318,8 @@ async function runSelfCheck() {
   // documented rule max(6, round(census/4000)) — U-20). The builder's
   // geometry audits (radial facing per Num 2:2, cluster sides, court
   // clearance) plus the toggle hook (off → on, restored) are exercised; the
-  // scene-children baseline is now 14 (the camp ring is the 13th child, the
-  // ark's glow air box the 14th — see the ark rebuild note in
-  // docs/implementation-log.md).
+  // scene-children baseline is now 15 (T20's ground scatter is the 15th
+  // direct scene child — see the T20 note in docs/implementation-log.md).
   {
     const d = sceneManager.campsDiagnostics;
     const results = { available: !!d };
@@ -1397,8 +1399,8 @@ async function runSelfCheck() {
         childrenUnchanged:
           sceneManager.scene.children.length === childrenBefore,
       };
-      results.baselineSceneChildren = childrenBefore === 14;
-      // --- info entries (28 total; the t13 block asserts the count) ---
+      results.baselineSceneChildren = childrenBefore === 15;
+      // --- info entries (29 total; the t13 block asserts the count) ---
       results.entries = {
         overview: getObjectById('campsOfIsrael') !== null,
         divisions:
@@ -1422,6 +1424,108 @@ async function runSelfCheck() {
       };
     }
     out.camps = results;
+  }
+  // -------------------------------------------------------------------- T20
+  // Desert floor: terrain relief (src/scene/terrain.js) + ground scatter
+  // (src/scene/groundScatter.js) — ported from the reference project and
+  // adapted (U-25); ALL scene engineering (the text has no ground
+  // description). The camp tents now stand on the relief (camps
+  // tentsOnReliefOk audit); the scatter must be deterministic (same seed →
+  // same counts), respect the keep-out band, and drive its wind uniform from
+  // the render loop.
+  {
+    const sm = sceneManager;
+    const results = { available: !!(sm.groundScatter && sm.groundScatterDiagnostics) };
+    if (results.available) {
+      const d = sm.groundScatterDiagnostics;
+      // --- terrain field (pure functions; deterministic LCG sample grid) ---
+      let s = 12345;
+      const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      let reliefMaxAbs = 0;
+      let reliefOutsideMax = 0;
+      let groundFieldMaxDiff = 0; // near-field only (d <= 90 m: 4-8 m cells)
+      for (let i = 0; i < 500; i++) {
+        const x = (rnd() * 2 - 1) * 150;
+        const z = (rnd() * 2 - 1) * 150;
+        const rh = reliefHeight(x, z);
+        reliefMaxAbs = Math.max(reliefMaxAbs, Math.abs(rh));
+        const dd = Math.hypot(
+          Math.max(Math.abs(x) - 22.86, 0),
+          Math.max(Math.abs(z) - 11.43, 0)
+        );
+        if (dd > 15) reliefOutsideMax = Math.max(reliefOutsideMax, Math.abs(rh));
+        if (dd <= 90) {
+          groundFieldMaxDiff = Math.max(
+            groundFieldMaxDiff,
+            Math.abs(groundHeight(x, z) - (rh + SAND_BASE))
+          );
+        }
+      }
+      results.diagnostics = {
+        // Flat in and near the court (the start band keeps the pegs/gate
+        // approach level):
+        flatInCourt:
+          reliefHeight(0, 0) === 0 &&
+          reliefHeight(12, 6) === 0 &&
+          reliefHeight(23, 11.5) === 0, // just outside the fence line: d < 10
+        // Dunes exist beyond the band and stay in the "few tens of cm" range:
+        reliefPresent: reliefOutsideMax > 0.05,
+        reliefBounded: reliefMaxAbs <= 0.8,
+        // The rendered surface (grid interpolation) meets the analytic field
+        // to grid precision where things stand (near field; the far field's
+        // coarse cells deliberately alias — nothing stands there, U-25):
+        groundMatchesField: groundFieldMaxDiff <= 0.12,
+        // --- scatter (counts, determinism, keep-out, wind) ---
+        scatterCounts:
+          d.counts.rocks > 0 &&
+          d.counts.pebbles > 0 &&
+          d.counts.grass > 0 &&
+          d.counts.shrubs > 0,
+        scatterTotal:
+          d.counts.rocks + d.counts.pebbles + d.counts.grass + d.counts.shrubs > 2000,
+        scatterClearOk: d.clearOk === true,
+        scatterTiles: d.tilesBuilt > 0,
+        // Deterministic rebuild (same seed + same keep-outs → same counts):
+        scatterDeterministic: (() => {
+          const again = createGroundScatter({
+            seed: 1907,
+            exclude: sm.groundScatter.userData.exclude,
+          });
+          const c2 = again.userData.diagnostics.counts;
+          return (
+            c2.rocks === d.counts.rocks &&
+            c2.pebbles === d.counts.pebbles &&
+            c2.grass === d.counts.grass &&
+            c2.shrubs === d.counts.shrubs
+          );
+        })(),
+        // Wind driver: the render loop's update() advances the shared
+        // uniform (and re-culls the tiles against the live camera).
+        windDriver: (() => {
+          sm.groundScatter.userData.update(1 / 60, 7.5);
+          return sm.groundScatter.userData.getWindTime() === 7.5;
+        })(),
+        // --- camp tents on the relief (camps.js T20 audit) ---
+        campTentsOnRelief: (() => {
+          const cd = sm.campsDiagnostics;
+          return (
+            cd.tentsOnReliefOk === true &&
+            cd.tentPositions.length === 174 &&
+            cd.reliefMax > 0.02 &&
+            cd.reliefMin < -0.02
+          );
+        })(),
+      };
+      // --- info entry (desertScatter card; 29 total, t13 asserts) ---
+      results.entries = {
+        card: getObjectById('desertScatter') !== null,
+        partIdLookup: getObjectByPartId('desertScatter')?.id === 'desertScatter',
+      };
+      results.allOk =
+        Object.values(results.diagnostics).every(Boolean) &&
+        Object.values(results.entries).every(Boolean);
+    }
+    out.groundScatter = results;
   }
   // -------------------------------------------------------------------- T13
   // Systematic validation sweep (spec T13 actions 3–9): console cleanliness,
@@ -1622,7 +1726,9 @@ async function runSelfCheck() {
         // T15: 19 → 28 — the nine camp entries (4 divisions + 3 Levite
         // clans + priests + the text-only overview card) are a deliberate
         // addition (KI-13 precedent: assertions follow intentional change).
-        ip.objectCount === 28 &&
+        // T20: 28 → 29 — the desert-scatter card (desertScatter) is a
+        // deliberate addition (same precedent).
+        ip.objectCount === 29 &&
         ip.escapeClosed === true &&
         ip.stateRestored === true,
       tour:
@@ -1632,13 +1738,14 @@ async function runSelfCheck() {
         tourOut.exit?.targetRestored === true &&
         tourOut.restartOk === true &&
         tourOut.toggles?.allDefaultsRestored === true &&
-        // T15: 12 → 13 — the camp ring is the 13th direct scene child
-        // (added last in the SceneManager constructor; the tour highlight
-        // is a transient child while a stop is open). Ark rebuild: 13 → 14
-        // — the ark's glow air box (src/scene/arkGlow.js) is the 14th
-        // direct scene child (KI-13 precedent: assertions follow
-        // intentional change).
-        tourOut.finalSceneChildren === 14,
+        // Scene-children baseline history (counts are the totals; the camp
+        // ring sits 14th and the ground scatter 15th in the constructor
+        // order): T13 12 → T15 camp ring → T16 ark glow → 14 total before
+        // T20. T20: 14 → 15 — the ground-scatter group
+        // (src/scene/groundScatter.js) is added last in the SceneManager
+        // constructor (KI-13 precedent: assertions follow intentional
+        // change).
+        tourOut.finalSceneChildren === 15,
     };
     t13.priorBlocksAll = Object.values(t13.priorBlocks).every(Boolean);
     out.t13 = t13;

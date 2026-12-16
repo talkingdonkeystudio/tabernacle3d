@@ -11,11 +11,14 @@
 // layout inferred) are built by src/structures/court.js, tent.js,
 // coverings.js, courtFurnishings.js, holyPlaceFurnishings.js,
 // mostHolyPlace.js, veilAndScreen.js, and camps.js, with navigation in
-// src/scene/firstPerson.js + src/scene/collision.js.
+// src/scene/firstPerson.js + src/scene/collision.js. T20 adds the desert
+// floor: terrain relief (src/scene/terrain.js) + ground scatter (rocks/
+// pebbles/grass/scrub, src/scene/groundScatter.js) — scene engineering
+// (U-25), no colliders, walk route unchanged.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { COURT } from '../config/layout.js';
+import { COURT, ALTAR, LAVER, TENT, TENT_ANCHORS } from '../config/layout.js';
 import { createMaterials } from '../materials/materials.js';
 import { buildCourt } from '../structures/court.js';
 import { buildTent } from '../structures/tent.js';
@@ -26,6 +29,8 @@ import { buildMostHolyPlace } from '../structures/mostHolyPlace.js';
 import { createArkGlow } from './arkGlow.js';
 import { buildVeilAndScreen } from '../structures/veilAndScreen.js';
 import { buildCamps } from '../structures/camps.js';
+import { makeGroundGeometry } from './terrain.js';
+import { createGroundScatter } from './groundScatter.js';
 import { FirstPersonController } from './firstPerson.js';
 
 export class SceneManager {
@@ -105,6 +110,7 @@ export class SceneManager {
     this._addArkGlow();
     this._addVeilAndScreen();
     this._addCamps();
+    this._addGroundScatter();
   }
 
   // ------------------------------------------------------------------------
@@ -134,13 +140,17 @@ export class SceneManager {
   // ------------------------------------------------------------------------
   // Ground & court floor
   // ------------------------------------------------------------------------
+  // T20: the sand is the terrain relief mesh (src/scene/terrain.js — gentle
+  // dunes away from the court, flat in/around it; the reference's ground
+  // relief, adapted, U-25). Heights are baked into the geometry (the mesh
+  // sits at y = 0; the SAND_BASE offset is in the field), so groundHeight()
+  // meets the rendered surface exactly. The court floor stays the flat
+  // packed-earth plane at y = 0 (material inferred — see materials.js).
   _addGround() {
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(400, 400),
+      makeGroundGeometry(),
       this.materials.groundSand
     );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.02;
     ground.receiveShadow = true;
     this.scene.add(ground);
 
@@ -356,12 +366,53 @@ export class SceneManager {
   // side. EVERYTHING SPATIAL IS INFERRED (compressed scale, tent shapes,
   // counts, banner colors — U-20/D-17); sides, tribal order, and censuses
   // are explicit. Built by src/structures/camps.js; diagnostics feed
-  // ?selfcheck=1. This is the 13th direct scene child (12 before T15).
+  // ?selfcheck=1. This is the 14th direct scene child (the camp ring was the
+  // last child added at T15; T20's ground scatter is the 15th).
   // ------------------------------------------------------------------------
   _addCamps() {
     const { group, diagnostics } = buildCamps(this.materials);
     this.campsGroup = group;
     this.campsDiagnostics = diagnostics;
+    this.scene.add(group);
+  }
+
+  // ------------------------------------------------------------------------
+  // Ground scatter (T20): rocks, pebbles, dry-grass tufts, and low scrub on
+  // the desert floor (reference: Fours/tabernacle groundScatter.js, adapted —
+  // U-25; ALL scene engineering, no biblical data). Seeded + deterministic;
+  // no colliders (the walk route is unchanged). Extra keep-outs beyond the
+  // fence band: the camp tents (from the camp diagnostics), the tabernacle
+  // footprint, the altar + its utensils, and the laver. The 15th direct
+  // scene child. Diagnostics feed ?selfcheck=1.
+  // ------------------------------------------------------------------------
+  _addGroundScatter() {
+    const tents = this.campsDiagnostics?.tentPositions ?? [];
+    const exclude = (x, z, r) => {
+      // Camp tents (cloth + a margin so no stone pokes through a tent wall).
+      for (const [tx, tz] of tents) {
+        if (Math.hypot(x - tx, z - tz) < 2.4 + r) return true;
+      }
+      // Tabernacle footprint + coverings margin.
+      if (
+        x > TENT_ANCHORS.westFaceX - 0.7 && x < TENT_ANCHORS.eastFaceX + 0.7 &&
+        Math.abs(z) < TENT.widthM / 2 + 0.7
+      ) return true;
+      // Bronze altar + its ledge, and the utensils on its east side.
+      if (
+        x > ALTAR.center.x - ALTAR.lengthM / 2 - 0.6 - r &&
+        x < ALTAR.center.x + ALTAR.lengthM / 2 + 3.6 + r &&
+        Math.abs(z - ALTAR.center.z) < ALTAR.widthM / 2 + 0.6 + r
+      ) return true;
+      // The laver + a margin.
+      if (Math.hypot(x - LAVER.center.x, z - LAVER.center.z) < LAVER.radiusM + 0.6 + r) return true;
+      return false;
+    };
+    const group = createGroundScatter({ exclude, camera: this.camera });
+    this.groundScatter = group;
+    this.groundScatterDiagnostics = {
+      ...group.userData.diagnostics,
+      stats: group.userData.stats,
+    };
     this.scene.add(group);
   }
 
@@ -467,6 +518,9 @@ export class SceneManager {
       // The ark's glow: caustic time + breathing colour + source drift
       // (uniforms only — no shader recompiles; see src/scene/arkGlow.js).
       if (this.arkGlow) this.arkGlow.userData.update(clock.elapsedTime);
+      // T20: ground scatter — wind-sway time + per-tile frustum culling
+      // (same driver pattern; see src/scene/groundScatter.js).
+      if (this.groundScatter) this.groundScatter.userData.update(dt, clock.elapsedTime);
       // T14: the VR fallback installs a side-by-side render override; the
       // WebXR path renders through three's xr manager inside this same
       // renderer.render() call (xr.isPresenting) — no loop change needed.

@@ -13,10 +13,11 @@
 //     label in its `note` inside `detail`;
 //   - every reconstructed detail carries its INFERRED flag in the text.
 //
-// Aggregate → part mapping: 93 unique part ids APPLIED across the structure
+// Aggregate → part mapping: 94 unique part ids APPLIED across the structure
 // modules (73 from T02–T13 + 20 camp ids from T15: <tribe>Camp ×12,
 // standardJudah/Reuben/Ephraim/Dan ×4, gershonCamp/kohathCamp/merariCamp/
-// priestCamp ×4; every defined id is applied; the middle-bar mesh carries its
+// priestCamp ×4 + 1 desert-scatter id from T20: desertScatter, shared by
+// every scatter tile; every defined id is applied; the middle-bar mesh carries its
 // own `tentMiddleBar` entry rather than the generic `tentBar`, so part-level
 // clicks on the middle bar show the precise Ex 26:28 / 36:33 label).
 // `courtPostShaft` is the ONE id
@@ -716,7 +717,7 @@ export const OBJECTS = [
         key: 'whatIsInferred',
         title: 'What this model adds (inferred, U-20)',
         body: [
-          'The text never states: distances between the camps and the tabernacle, camp dimensions, tent shapes/sizes/materials/colors, the number of tents, or the standards\' designs/colors. The scene therefore draws a SYMBOLICALLY COMPRESSED ring (a literal wilderness camp spans kilometers), with each clan shown as a cluster of identical ridge tents whose COUNT follows one documented readability rule (max(6, round(census/4000))), a scene device, not a biblical number. Tents are aligned radially because "they shall camp facing the tent of meeting on every side" (2:2) IS explicit. Banner colors and the absence of tribal emblems are scene choices (the lion/man/ox/eagle associations are later tradition, D-17).',
+          'The text never states: distances between the camps and the tabernacle, camp dimensions, tent shapes/sizes/materials/colors, the number of tents, or the standards\' designs/colors. The scene therefore draws a SYMBOLICALLY COMPRESSED ring (a literal wilderness camp spans kilometers), with each clan shown as a cluster of ridge tents sharing one inferred shape whose COUNT follows one documented readability rule (max(6, round(census/4000))), a scene device, not a biblical number. T20 dressing (all scene engineering, U-25): the cloth carries a coarse-weave texture, per-tent tone/scale vary slightly, tents stand on the gentle terrain relief, and the standards\' banners wave gently. Tents are aligned radially because "they shall camp facing the tent of meeting on every side" (2:2) IS explicit. Banner colors and the absence of tribal emblems are scene choices (the lion/man/ox/eagle associations are later tradition, D-17).',
         ],
       },
     ],
@@ -897,6 +898,46 @@ export const OBJECTS = [
         title: 'Why the priest camp faces the gate (Num 3:38)',
         body: [
           'The priestly camp sits on the east axis, the same axis as the court gate (Ex 27:16) and the approach to the altar: "before the tent of meeting toward the sunrise". In the drawn layout it stands between the court and the camp of Judah (the east division), which is a scene arrangement; the TEXT states only that the priests camped before the tabernacle on the east (3:38).',
+        ],
+      },
+    ],
+  },
+  // ====================================================== THE DESERT FLOOR
+  // T20: the ground itself — terrain relief + scatter. Part id 'desertScatter'
+  // is shared by every scatter tile (one card for all of it).
+  {
+    id: 'desertScatter',
+    name: 'The Desert Floor (Wilderness Scatter)',
+    partIds: ['desertScatter'],
+    dims: 'Scatter covers the ground from the court out to ~170 m (dense within ~55 m of the court, thin by ~130 m, gone by ~170 m where the fog swallows the ground); the terrain itself is a flat 400 x 400 m sand plane with gentle dunes (a few tens of cm) beginning ~10 m outside the hangings and reaching full height at 40 m. All distances, counts, and sizes are scene choices.',
+    materials: 'The text never describes the ground, stones, or vegetation of the wilderness (no ground description anywhere in the source range): rocks, pebbles, dry-grass tufts, and low scrub are scene engineering — the Sinai wilderness read as stony steppe. Counts, placement, tints, and species are all invented; nothing here is biblical data (U-25).',
+    function: 'Sets the camp on a real desert floor instead of a void: stony steppe around the tabernacle, wind-stirred dry grass, gentle dunes away from the court. Purely scenic — no biblical function; the court floor (packed earth) and the camps themselves have their own entries.',
+    refs: [],
+    certainty: 'inferred (scene engineering)',
+    detail: [
+      {
+        key: 'honesty',
+        title: 'What the text says (and does not)',
+        body: [
+          'The text never describes the ground, stones, or vegetation of the wilderness (no ground description anywhere in the source range): rocks, pebbles, dry-grass tufts, and low scrub are scene engineering — the Sinai wilderness read as stony steppe. Counts, placement, tints, and species are all invented; nothing here is biblical data (U-25).',
+        ],
+      },
+      {
+        key: 'model',
+        title: 'What the model adds (inferred, U-25)',
+        body: [
+          'Ported from the reference project\'s ground scatter (Fours/tabernacle groundScatter.js): seeded clumped placement (noise masks x distance-from-court density), four kinds — rocks (per-instance shader-shaped stones), pebbles, dry-grass tufts, and low scrub (broom/wormwood-like cushions) — with per-instance tint variation, wind sway on the vegetation, and per-tile instancing so off-screen ground costs no vertex work. Keep-outs: the bare band round the hangings and pegs, the tabernacle, the altar + its utensils, the laver, and the camp tents. No colliders — the walk route is unchanged. The reference\'s trodden paths/footprints/blood stains and its quality tiers/distance culling are NOT ported (U-25).',
+        ],
+      },
+      {
+        key: 'kinds',
+        title: 'The scatter kinds (scene-local material metadata)',
+        // The three material-level META notes of src/scene/groundScatter.js,
+        // quoted verbatim (the rocks and the pebbles share one material).
+        body: [
+          'Desert stones (flint/limestone tints, per-instance shapes from the rock shader): no stone description in the text; scene engineering (U-25).',
+          'Dry grass tufts with wind sway: no vegetation description in the text; scene engineering (U-25).',
+          'Low desert scrub (broom/wormwood-like cushions): no vegetation description in the text; scene engineering (U-25).',
         ],
       },
     ],

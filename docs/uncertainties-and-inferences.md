@@ -465,3 +465,64 @@ rosette and uses single lobed plates (N/S) + single beaded rosettes
 latticeRails, measured hornTopM (float32), hearth dims; incense
 ornamentBuilt, firePanBuilt, coalsBuilt, measured hornTopM, centerM.
 matchesLayout checks measured footprints/heights against layout.js.
+
+## U-25 - Desert floor: terrain relief, ground scatter, camp cloth (inferred; the text is spatially silent on the ground)
+The source range never describes the ground, the stones, or the
+vegetation of the wilderness - there is no ground description anywhere
+in it. Everything the 2026-12-16 desert-floor build adds is scene
+engineering (INFERRED): counts, placement, tints, and "species" are
+invented; nothing here is biblical data. The build ports the reference
+project Fours/tabernacle's ground ecosystem (terrain.js,
+groundScatter.js, ground.js, camp.js cloth) adapted to this project's
+ESV counts, honesty rules, and daytime rig. Deliberate adaptations,
+all labeled:
+
+1. TERRAIN RELIEF (src/scene/terrain.js). A gentle dune field (a few
+   tens of cm) that is flat in and immediately around the court (the
+   start band keeps the pegs and the gate approach level) and reaches
+   full height ~40 m out. The relief is baked into a ground grid
+   (src/scene/terrain.js makeGroundGeometry, ~8k tris) so the rendered
+   surface and the analytic field (reliefHeight / groundHeight) agree;
+   SAND_BASE (-0.02 m) is folded into the grid so groundHeight()
+   returns the rendered surface. The court floor stays the flat packed-
+   earth plane at y = 0 above it. Grid extent 200 m (4 m cells near,
+   8 m mid, 20 m at the edge); the far field's coarse cells deliberately
+   alias - nothing stands there.
+2. NO LANE/STREET FLATTENING. The reference flattens streets for its
+   camp; this camp has no streets. Tents and standards instead stand ON
+   the relief: each tent base height is the LOWEST ground under its
+   centre and four cloth corners (the reference's tentBaseY), so no edge
+   floats (camps.js tentsOnReliefOk audit).
+3. GROUND SCATTER (src/scene/groundScatter.js). Seeded, deterministic
+   clumped placement (noise masks x distance-from-court density): rocks
+   (per-instance shader-shaped stones), pebbles, dry-grass tufts, and
+   low scrub (broom/wormwood-like cushions), with per-instance tint
+   variation and a wind sway on the vegetation. Per-tile InstancedMesh
+   splitting + frustum/box culling so off-screen ground costs no vertex
+   work. NO colliders (the walk route is unchanged) and no shadows cast.
+   Keep-outs: the bare band round the hangings and pegs, plus the
+   tabernacle, the altar + its utensils, the laver, and the camp tents
+   (via a SceneManager exclude callback). Each item is verified against
+   the keep-outs with its OWN radius at placement (the reference's fixed
+   proxy radii can under-size a tuft, which would clip the band), so
+   clearOk is a hard guarantee.
+4. DROPPED FROM THE REFERENCE (labeled deviations): the trodden paths /
+   footprints / blood stains of the reference's ground.js court wear are
+   NOT ported; the QUALITY tiers and distance-tier culling are NOT
+   ported (this project has no QUALITY config - the frustum/box tile
+   culling stays). The loose-pebble span is scaled to this court
+   (+/-72/60 m vs the reference's +/-65/55).
+5. CAMP CLOTH + STANDARDS (src/structures/camps.js, src/materials/
+   desertTextures.js). Tent cloth gains a coarse-weave texture + a faint
+   bump; each tent carries a slight tone/scale jitter and contact
+   shading baked as vertex colors (deterministic per-clan seeds). The
+   standards' banners gain a gentle cloth wave. Banner colors are
+   brightened to compensate for the texture's multiplier. All of it is
+   scene dressing on top of the explicit Num 2 arrangement (U-20); the
+   tribal emblems are still NOT depicted (later tradition, D-17).
+6. DAYTIME RIG. No new lights are added; the scatter/foliage materials
+   are scene-local (like the fire/glow materials) and carry
+   userData.biblical. The scatter self-check block (out.groundScatter)
+   asserts terrain flatness/bounds, field-vs-mesh agreement, scatter
+   counts/determinism/keep-out/wind, and the camp tents-on-relief audit.
+   New objectData entry: desertScatter (one card for all scatter tiles).
