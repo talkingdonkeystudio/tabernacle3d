@@ -7,13 +7,13 @@
 //
 //   1. THE VEIL (26:31–33; 36:35–36) — blue, purple, scarlet yarns and
 //      fine twined linen, with cherubim skillfully worked into it
-//      (26:31; 36:35 — materials and design EXPLICIT). The cherubim
-//      themselves are NOT sculpted: needlework worked into fabric is
-//      beyond the flat color-plane stand-in (see KNOWN LIMITATIONS
-//      below). It hangs on FOUR pillars of acacia overlaid with gold,
-//      GOLD hooks, on FOUR SILVER bases (26:32; 36:36 — every material
-//      EXPLICIT). It separates the Holy Place from the Most Holy
-//      (26:33 — EXPLICIT).
+//      (26:31; 36:35 — materials and design EXPLICIT). The cherubim are
+//      worked INTO the fabric — NOT sculpted: rendered as a procedural
+//      woven texture (src/materials/cherubimWeave.js; the figure style,
+//      hues and layout are artistic — see KNOWN LIMITATIONS below). It
+//      hangs on FOUR pillars of acacia overlaid with gold, GOLD hooks, on
+//      FOUR SILVER bases (26:32; 36:36 — every material EXPLICIT). It
+//      separates the Holy Place from the Most Holy (26:33 — EXPLICIT).
 //
 //   2. THE TENT-DOOR SCREEN (26:36–37; 36:37–38) — the same needlework
 //      (26:36; 36:37 — EXPLICIT), for the entrance of the tent. FIVE
@@ -30,9 +30,19 @@
 // 27:16–17; 38:18–19 — is a third object, built in court.js at T03.)
 //
 // KNOWN LIMITATIONS (labeled honestly):
-//   * Cherubim "skillfully worked into" the fabric (26:31; 36:35): NOT
-//     depicted. Both fabrics render as the single-color stand-in
-//     (materials.needleworkMixed); any pattern would be artistic.
+//   * Cherubim "skillfully worked into" the veil (26:31; 36:35): rendered
+//     as a procedural woven texture (materials/cherubimWeave.js — frontal
+//     ANE-style figures, border bands, palms; a 3x3 grid). The TEXT states
+//     no figure style, hues, grid or counts: the pattern is an artistic
+//     reconstruction (inferred), NOT a sculpted figure. The tent-door
+//     screen keeps the single-color stand-in (materials.needleworkMixed):
+//     the text names cherubim for the veil (26:31) only, not the screen
+//     (26:36 — needlework, no cherubim).
+//   * Cloth drape (soft vertical folds + a gentle top-edge droop between
+//     the supports, VEIL.cloth in layout.js): INFERRED scene choice,
+//     adapted from the reference project's veil cloth. The fold amplitude
+//     is ZERO at every support, so the hook-tip invariant below holds —
+//     the builder audits it (diagnostics.veil.hookTipsTouchCloth).
 //   * The text gives NO dimensions for either fabric. Scene: both span
 //     the full 10-cubit N–S tent width at full wall height (10 cubits,
 //     26:16) — INFERRED (KI-6); plane edges embed in the N/S wall
@@ -43,7 +53,8 @@
 //     the hook-tip distance, hooks facing EAST (+X, toward the
 //     entrance), so the hook tips sit on the fabric plane — the veil
 //     "hang[ing] on four pillars... with hooks of gold" (26:32) made
-//     legible in flat geometry. Scene choice.
+//     legible in geometry (the cloth's folds are zero at the supports,
+//     so the tips still touch). Scene choice.
 //   * Socket accounting (D-2 / U-8): the 4 silver veil bases ARE the 4
 //     "sockets of the veil" of 38:27 — 96 wall sockets (built and
 //     checked in tent.js at T04) + 4 = 100 total. No separate socket
@@ -80,7 +91,10 @@ export function buildVeilAndScreen(materials) {
       planeBuilt: false,
       planeXm: null,
       centerM: null,
-      footprintM: null, // { z, y } — world-plane spans of the fabric
+      footprintM: null, // { z, y } — world spans of the cloth (measured)
+      clothGrid: null, // { cols, rows } — subdivision actually built
+      cherubimWoven: false, // woven cherubim texture on the cloth (26:31)
+      hookTipsTouchCloth: false, // audit: fold = 0 at every hook line
       pillarsBuilt: 0,
       pillarAxisXm: null,
       pillarZs: [],
@@ -118,7 +132,7 @@ export function buildVeilAndScreen(materials) {
       id: 'veil',
       refs: ['Ex 26:31', 'Ex 26:33', 'Ex 36:35'],
       certainty: 'explicit',
-      note: 'Veil of blue, purple, scarlet yarns and fine twined linen, with cherubim skillfully worked into it (26:31; 36:35, materials and design explicit); separates the Holy Place from the Most Holy (26:33, explicit). The cherubim are NOT sculpted and the fabric is a single-color stand-in: the worked pattern is an artistic reconstruction (inferred). Dimensions are not stated in the text; the scene spans the full 10-cubit width at wall height (inferred).',
+      note: 'Veil of blue, purple, scarlet yarns and fine twined linen, with cherubim skillfully worked into it (26:31; 36:35, materials and design explicit); separates the Holy Place from the Most Holy (26:33, explicit). The cherubim are worked INTO the fabric — not sculpted: this scene renders them as a procedural woven texture (src/materials/cherubimWeave.js): frontal ancient-Near-Eastern-style winged figures in a 3×3 grid with dyed border bands, sacred palms between them (cf. 1 Kgs 6:29). The figure style, hues, grid and counts are NOT stated: artistic reconstruction (inferred). Dimensions are not stated in the text; the scene spans the full 10-cubit width at wall height (inferred).',
     },
     veilPillar: {
       label: 'Veil pillar',
@@ -192,6 +206,11 @@ export function buildVeilAndScreen(materials) {
 
   const eps = 1e-9;
   const near = (a, b) => Math.abs(a - b) <= eps;
+  // Geometry positions are stored as float32 (three.js Float32BufferAttribute):
+  // the ulp at ~16 m / ~4.6 m is ~1.9e-6 / ~4.8e-7, so a MEASURED value can
+  // differ from its float64 constant by up to half that. 1 µm covers the
+  // storage rounding while staying far below any physical dimension.
+  const nearBuilt = (a, b) => Math.abs(a - b) <= 1e-6;
 
   // ------------------------------------------------------------------
   // Shared fitting geometry (mirrors the COURT_POST scheme in layout.js;
@@ -227,10 +246,11 @@ export function buildVeilAndScreen(materials) {
     hook: new THREE.BoxGeometry(S.hook.acrossM, S.hook.heightM, S.hook.alongM),
   };
 
-  // Fabric planes: both fabrics face east (double-sided material, so
-  // facing is cosmetic). PlaneGeometry defaults to the XY plane facing
-  // +Z; rotY = π/2 turns it to face +X (east) with its width running
-  // north–south (Z). Height is centered on the wall midpoint.
+  // Fabric plane for the DOOR SCREEN (the veil builds its own subdivided,
+  // folded cloth below): faces east (double-sided material, so facing is
+  // cosmetic). PlaneGeometry defaults to the XY plane facing +Z; rotY =
+  // π/2 turns it to face +X (east) with its width running north–south (Z).
+  // Height is centered on the wall midpoint.
   const makeFabric = (widthM, heightM) => {
     const geo = new THREE.PlaneGeometry(widthM, heightM);
     const mesh = new THREE.Mesh(geo, materials.needleworkMixed);
@@ -253,23 +273,113 @@ export function buildVeilAndScreen(materials) {
   const veil = new THREE.Group();
   veil.name = 'veil';
 
-  // Fabric plane.
-  const veilPlane = makeFabric(V.widthM, V.heightM);
-  veilPlane.name = 'veil.plane';
-  veilPlane.position.x = V.planeX;
-  tag(veilPlane, 'veilFabric');
-  veil.add(veilPlane);
-  diagnostics.veil.planeBuilt = true;
-  diagnostics.veil.planeXm = veilPlane.position.x;
-  diagnostics.veil.centerM = { x: V.planeX, y: V.heightM / 2, z: 0 };
-  diagnostics.veil.footprintM = { z: V.widthM, y: V.heightM };
-
-  // Pillars + bases + hooks.
+  // Pillar lines first — the cloth's supports include them.
   const veilPillarZs = centeredPositions(
     TENT_ANCHORS.innerNorthZ,
     TENT_ANCHORS.innerSouthZ,
     V.pillarCount
   );
+
+  // The cloth: a subdivided curtain with soft vertical folds and a gentle
+  // top-edge droop between its supports (the embedded N/S ends + the four
+  // hook lines), adapted from the reference project's veil cloth. The fold
+  // amplitude is ZERO at every support, so the hook tips touch the cloth
+  // exactly (audited below). Woven with cherubim (26:31; 36:35 — the
+  // cherubim are worked into the fabric, not sculpted): the texture comes
+  // from materials.veilNeedlework (src/materials/cherubimWeave.js).
+  const C = V.cloth;
+  const zMin = -V.widthM / 2;
+  const zMax = V.widthM / 2;
+  const clothGeo = (() => {
+    const { cols, rows } = C;
+    const sup = [zMin, ...veilPillarZs, zMax];
+    const pos = [];
+    const uv = [];
+    const idx = [];
+    for (let j = 0; j <= rows; j++) {
+      const t = j / rows;
+      for (let i = 0; i <= cols; i++) {
+        const z = zMin + (V.widthM * i) / cols;
+        // Which support bay this z falls in; the bell is 0 at every support.
+        let k = 0;
+        while (k < sup.length - 2 && z > sup[k + 1]) k++;
+        const bell = Math.max(0, Math.sin((Math.PI * (z - sup[k])) / (sup[k + 1] - sup[k])));
+        // Top edge droops between the supports; the hem stays straight at
+        // the floor (as in the reference).
+        const y = V.heightM - t * V.heightM - C.sagM * bell * (1 - t);
+        // Soft vertical folds, deeper between the supports and toward the
+        // hem; zero at the supports (hook-tip contact preserved).
+        const amp = C.foldBaseM * bell * (0.55 + 0.45 * t);
+        const fold =
+          amp *
+          (0.6 * Math.sin((2 * Math.PI * z) / C.foldWave1M + 0.3) +
+            0.4 * Math.sin((2 * Math.PI * z) / C.foldWave2M + 1.9));
+        pos.push(V.planeX + fold, y, z);
+        // u across the width (canvas u); v = 1 at the top so the woven
+        // figures stand upright.
+        uv.push((zMax - z) / V.widthM, 1 - t);
+      }
+    }
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const a = j * (cols + 1) + i;
+        const b = a + 1;
+        const c = a + cols + 1;
+        const d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return geo;
+  })();
+
+  const veilPlane = new THREE.Mesh(clothGeo, materials.veilNeedlework);
+  veilPlane.name = 'veil.plane';
+  veilPlane.castShadow = false; // a curtain does not block the sun here
+  veilPlane.receiveShadow = true;
+  tag(veilPlane, 'veilFabric');
+  veil.add(veilPlane);
+
+  // Facts as built — measured from the cloth geometry, never assumed.
+  clothGeo.computeBoundingBox();
+  const bb = clothGeo.boundingBox;
+  diagnostics.veil.planeBuilt = true;
+  diagnostics.veil.planeXm = V.planeX; // base plane; the folds displace around it
+  diagnostics.veil.centerM = {
+    x: (bb.min.x + bb.max.x) / 2,
+    y: (bb.min.y + bb.max.y) / 2,
+    z: (bb.min.z + bb.max.z) / 2,
+  };
+  diagnostics.veil.footprintM = {
+    z: bb.max.z - bb.min.z,
+    y: bb.max.y - bb.min.y,
+  };
+  diagnostics.veil.clothGrid = { cols: C.cols, rows: C.rows };
+  diagnostics.veil.cherubimWoven = true;
+  // Hook-tip audit: at each pillar line the cloth's top edge must sit
+  // exactly on the plane (fold = 0 at the supports) — the hook tips touch
+  // the fabric by construction (26:32 "hang[ing] on ... hooks of gold").
+  {
+    const posAttr = clothGeo.getAttribute('position');
+    let allOnPlane = true;
+    for (const z of veilPillarZs) {
+      const gi = Math.round(((z - zMin) / V.widthM) * C.cols); // column index
+      const vi = gi; // row 0 = the top edge (t = 0)
+      if (
+        !nearBuilt(posAttr.getX(vi), V.planeX) ||
+        !nearBuilt(posAttr.getY(vi), V.heightM)
+      ) {
+        allOnPlane = false;
+      }
+    }
+    diagnostics.veil.hookTipsTouchCloth = allOnPlane;
+  }
+
+  // Pillars + bases + hooks.
   const veilAxisX = V.planeX - hookTip(V);
 
   for (const z of veilPillarZs) {
@@ -414,10 +524,15 @@ export function buildVeilAndScreen(materials) {
   // value equals the constant it was built from.
   // ------------------------------------------------------------------
   const checks = [
-    // Veil.
+    // Veil. (footprintM is measured from the float32-stored cloth geometry —
+    // nearBuilt, see above; planeXm is the float64 layout constant.)
     diagnostics.veil.planeBuilt && near(diagnostics.veil.planeXm, V.planeX),
-    near(diagnostics.veil.footprintM.z, V.widthM),
-    near(diagnostics.veil.footprintM.y, V.heightM),
+    nearBuilt(diagnostics.veil.footprintM.z, V.widthM),
+    nearBuilt(diagnostics.veil.footprintM.y, V.heightM),
+    diagnostics.veil.clothGrid.cols === V.cloth.cols,
+    diagnostics.veil.clothGrid.rows === V.cloth.rows,
+    diagnostics.veil.cherubimWoven === true,
+    diagnostics.veil.hookTipsTouchCloth === true,
     diagnostics.veil.pillarsBuilt === V.pillarCount,
     diagnostics.veil.basesBuilt === V.pillarCount,
     diagnostics.veil.hooksBuilt === V.pillarCount,

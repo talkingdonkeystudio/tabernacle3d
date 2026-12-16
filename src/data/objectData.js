@@ -378,10 +378,10 @@ export const OBJECTS = [
     name: 'The Inner Veil',
     partIds: ['veil', 'veilPillar', 'veilHook', 'veilBase'],
     dims: `Dimensions NOT stated; scene: ${cubits(10)} wide × ${cubits(10)} high at wall height (inferred). Four pillars (Ex 26:32; 36:36, explicit); fitting dims INFERRED. Plane 10 cubits east of the west face plane (derived split).`,
-    materials: 'Blue, purple, scarlet yarns and fine twined linen, with cherubim skillfully worked into it (Ex 26:31; 36:35, explicit). Pillars of acacia overlaid with gold (26:32; 36:36, explicit); hooks of GOLD (26:32; 36:36, explicit); bases of SILVER (26:32; 36:36, explicit).',
+    materials: 'Blue, purple, scarlet yarns and fine twined linen, with cherubim skillfully worked into it (Ex 26:31; 36:35, explicit) — rendered here as a woven texture; the figure style and hues are artistic (inferred). Pillars of acacia overlaid with gold (26:32; 36:36, explicit); hooks of GOLD (26:32; 36:36, explicit); bases of SILVER (26:32; 36:36, explicit).',
     function: 'The curtain separating the Holy Place from the Most Holy Place (Ex 26:33, explicit). Its four silver bases complete the 100 sockets of Ex 38:27 (reconciliation).',
     refs: ['Ex 26:31', 'Ex 26:32', 'Ex 26:33', 'Ex 36:35', 'Ex 36:36', 'Ex 38:27'],
-    certainty: 'explicit; dimensions inferred; worked cherubim pattern is an artistic stand-in',
+    certainty: 'explicit; dimensions inferred; the woven cherubim pattern is an artistic reconstruction',
     detail: [
       {
         key: 'mostHolyAccess',
@@ -396,7 +396,7 @@ export const OBJECTS = [
         key: 'parts',
         title: 'Per-part notes',
         body: [
-          'Veil [explicit] · refs: Ex 26:31; Ex 26:33; Ex 36:35. Veil of blue, purple, scarlet yarns and fine twined linen, with cherubim skillfully worked into it (26:31; 36:35, materials and design explicit); separates the Holy Place from the Most Holy (26:33, explicit). The cherubim are NOT sculpted and the fabric is a single-color stand-in: the worked pattern is an artistic reconstruction (inferred). Dimensions are not stated in the text; the scene spans the full 10-cubit width at wall height (inferred).',
+          'Veil [explicit] · refs: Ex 26:31; Ex 26:33; Ex 36:35. Veil of blue, purple, scarlet yarns and fine twined linen, with cherubim skillfully worked into it (26:31; 36:35, materials and design explicit); separates the Holy Place from the Most Holy (26:33, explicit). The cherubim are worked INTO the fabric — not sculpted: this scene renders them as a procedural woven texture (src/materials/cherubimWeave.js): frontal ancient-Near-Eastern-style winged figures in a 3×3 grid with dyed border bands, sacred palms between them (cf. 1 Kgs 6:29). The figure style, hues, grid and counts are NOT stated: artistic reconstruction (inferred). Dimensions are not stated in the text; the scene spans the full 10-cubit width at wall height (inferred).',
           'Veil pillar [explicit] · refs: Ex 26:32; Ex 36:36. Pillar of acacia overlaid with gold (26:32; 36:36, explicit). Dimensions inferred. NO capitals or fillets: the text is silent for the veil pillars (honest omission; the screen pillars have them, 36:38).',
           'Veil hook [explicit] · refs: Ex 26:32; Ex 36:36. Hook of GOLD (26:32; 36:36, explicit). Not silver: silver belongs to the veil BASES and the 100 sockets (26:32; 38:27). Dimensions inferred.',
           'Veil base [explicit] · refs: Ex 26:32; Ex 36:36; Ex 38:27. Base of SILVER (26:32; 36:36, explicit). These four bases are the four "sockets of the veil" of 38:27: 96 wall sockets + 4 = 100 (reconciliation inferred). Dimensions inferred.',

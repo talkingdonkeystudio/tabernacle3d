@@ -17,6 +17,8 @@
 // ============================================================================
 
 import * as THREE from 'three';
+import { createCherubimTexture, createLinenTexture } from './cherubimWeave.js';
+import { VEIL, CUBIT_METERS } from '../config/layout.js';
 
 export const CERTAINTY = Object.freeze({
   EXPLICIT: 'explicit',
@@ -157,11 +159,49 @@ export function createMaterials() {
     { color: 0x4b4583, metalness: 0.0, roughness: 0.88, side: THREE.DoubleSide },
     {
       id: 'needleworkMixed',
-      refs: ['Ex 26:31', 'Ex 27:16', 'Ex 36:37'],
+      refs: ['Ex 26:1', 'Ex 26:36', 'Ex 36:8', 'Ex 36:37'],
       certainty: CERTAINTY.INFERRED,
-      note: 'Single-plane stand-in for the blue/purple/scarlet needlework of the veil and the tent-door screen (T09). The court gate screen has its own striped material (gateScreenNeedlework, T03).',
+      note: 'Single-plane stand-in for needlework surfaces: the tent-door screen (26:36–37; 36:37) and the linen tabernacle strips (26:1–6; 36:8–13). The veil now carries its own woven cherubim texture (veilNeedlework); the court gate screen has its own striped material (gateScreenNeedlework, T03). Any pattern would be artistic.',
     }
   );
+
+  // The veil (26:31; 36:35): blue/purple/scarlet yarns and fine twined linen
+  // with CHERUBIM SKILLFULLY WORKED INTO it — rendered as a procedural woven
+  // texture (src/materials/cherubimWeave.js, ported from the reference
+  // project): frontal ancient-Near-Eastern winged figures in a 3x3 grid with
+  // dyed border bands, sacred palms between them (cf. 1 Kgs 6:29). The
+  // figures are woven into the fabric surface, NOT sculpted. The text names
+  // the yarns and the worked design; the figure style, hues, grid and counts
+  // are NOT stated: artistic reconstruction (inferred).
+  const veilNeedlework = (() => {
+    const cherubim = createCherubimTexture({
+      w: VEIL.widthM / CUBIT_METERS, // 10 cubits across (KI-6 scene size)
+      h: VEIL.heightM / CUBIT_METERS, // 10 cubits down (wall height, 26:16)
+      ppc: 160,
+      cols: 3,
+      rows: 3,
+      border: true,
+      seed: 53,
+    });
+    const weave = createLinenTexture(); // bump only: fine twined linen relief
+    weave.repeat.set(VEIL.widthM / 0.5, VEIL.heightM / 0.5); // ~0.5 m tiles
+    return std(
+      {
+        map: cherubim,
+        bumpMap: weave,
+        bumpScale: 0.6,
+        metalness: 0.0,
+        roughness: 0.88,
+        side: THREE.DoubleSide,
+      },
+      {
+        id: 'veilNeedlework',
+        refs: ['Ex 26:31', 'Ex 26:33', 'Ex 36:35'],
+        certainty: CERTAINTY.INFERRED,
+        note: 'Veil needlework: blue, purple, scarlet yarns and fine twined linen with cherubim skillfully worked into it (26:31; 36:35 — yarns and worked design explicit); separates the Holy Place from the Most Holy (26:33, explicit). Rendered as a procedural woven texture (src/materials/cherubimWeave.js): frontal ancient-Near-Eastern-style winged figures in a 3x3 grid with border bands and palms between them (cf. 1 Kgs 6:29). The figure style, hues, grid and counts are NOT stated: artistic reconstruction (inferred). The cherubim are woven into the fabric, NOT sculpted.',
+      }
+    );
+  })();
 
   // Court gate screen (T03): 20 cubits long × 5 high of needlework — blue,
   // purple, and scarlet two-fold with fine twined linen (27:16; 38:18).
@@ -305,6 +345,7 @@ export function createMaterials() {
     argamanPurple,
     shaniScarlet,
     needleworkMixed,
+    veilNeedlework,
     gateScreenNeedlework,
     goatsHair,
     ramsSkinsDyedRed,

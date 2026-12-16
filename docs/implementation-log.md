@@ -1723,3 +1723,101 @@ Place (biblically correct: Ex 25:22 — behind the veil; the request's
 - Build green; full headless self-check green on the final build.
 - T15 → VERIFIED (its in-progress run completed by this session's
   green run). New work committed per the repo's established pattern.
+
+## 2026-12-16 — Veil: cherubim woven into the needlework + folded cloth (VERIFIED)
+
+### Scope (as executed)
+Render the veil's cherubim (Ex 26:31; 36:35 — "cherubim skillfully
+worked into it", materials + design EXPLICIT) the way the reference
+project does (github.com/Fours/tabernacle, src/scene/veil.js +
+cherubimWeave.js): WOVEN INTO the fabric, not sculpted. Ported the
+reference's procedural cherubim texture + adapted its folded-cloth
+mesh to this project's veil (10c × 10c plane at x = −16.002 facing
+east). The tent-door screen KEEPS the single-color stand-in
+(needleworkMixed): 26:36 names needlework but NO cherubim — no scope
+creep. The court gate screen is untouched (its own striped material).
+
+### New files
+- `src/materials/cherubimWeave.js` — port of the reference's
+  cherubimWeave.js (createCherubimTexture + seeded PRNG + paintWeave +
+  createLinenTexture + the figure/garden drawing helpers kept intact,
+  including the unused profile-figure path): the design is drawn at
+  one pixel per thread (TH = 3), enlarged without smoothing, then
+  given a plain-weave thread pass, so outlines step like real tapestry
+  weaving. Veil configuration: { w: 10, h: 10, ppc: 160, cols: 3,
+  rows: 3, border: true, seed: 53 } — frontal ANE-style winged
+  figures, dyed border bands, palms + lily/pomegranate stalks between
+  them (cf. 1 Kgs 6:29; 7:19), muted natural-dye tones. Hues/style/
+  grid/counts NOT stated in the text: artistic reconstruction
+  (U-22). Browser-only (canvas), like the rest of the material
+  library.
+
+### Changed
+- `src/materials/materials.js` — new `veilNeedlework` material
+  (cherubim map + fine-twined-linen bumpMap repeated per ~0.5 m tile,
+  roughness 0.88, DoubleSide; catalog 24 → 25, recorded not asserted;
+  refs Ex 26:31/26:33/36:35, INFERRED pattern note). `needleworkMixed`
+  note rewritten: it now covers the door screen + linen tabernacle
+  strips only (refs updated to 26:1/26:36/36:8/36:37).
+- `src/config/layout.js` — VEIL comment updated (no longer a
+  solid-color stand-in); new `VEIL.cloth` constants (cols 180, rows
+  16, sagM 0.06c, foldBaseM 0.05c, foldWave1M 0.7c, foldWave2M 1.7c —
+  INFERRED scene choice, adapted from the reference). 180 columns =
+  18 per cubit, so the pillar z's (±1c, ±3c) fall exactly on grid
+  vertices.
+- `src/structures/veilAndScreen.js` — the veil plane is now a
+  subdivided cloth (180×16 = 5,760 tris): soft vertical folds + a
+  gentle top-edge droop between the supports (embedded N/S ends +
+  four hook lines), fold amplitude ZERO at every support so the
+  hook-tip invariant holds; hem straight at the floor; UV v = 1 at
+  the top so the woven figures stand upright. New diagnostics:
+  clothGrid, cherubimWoven, hookTipsTouchCloth (audited from the
+  built geometry); footprintM now MEASURED from the float32-stored
+  cloth bounding box (new nearBuilt 1 µm tolerance — the float32 ulp
+  at ~16 m / ~4.6 m is ~1.9e-6 / ~4.8e-7, far below any physical
+  dimension). KNOWN LIMITATIONS + META.veilFabric rewritten; the
+  door screen keeps makeFabric/needleworkMixed unchanged.
+- `src/data/objectData.js` — veil card: certainty string + materials
+  line + per-part note synced with META.veilFabric (verbatim check
+  1/1 green).
+- `docs/uncertainties-and-inferences.md` — U-22 added (veil cherubim
+  weave: figure style/hues/grid inferred; distinct from the ark's
+  mercy-seat cherubim, U-18).
+
+### Verification
+- Headless geometry test (stubbed materials, test-veil-build.mjs —
+  deleted before commit): matchesLayout true; cloth 3,077 verts /
+  5,760 tris, no NaN; x within ±foldBaseM; y span [0, heightM];
+  top edge at heightM, hem at floor; UV range [0,1]²; hook contact
+  at all four pillar lines re-derived independently; folds present
+  (max deviation 0.0213 m); pillar z's on grid vertices.
+- npm run build green.
+- FULL headless self-check (Edge headless + SwiftShader, first
+  attempt): consoleClean 0 errors (the 1600×1600 cherubim canvas +
+  linen bump generate clean), materials count 25 catalogValid true,
+  veilScreen.matchesLayout true, cherubimWoven true,
+  hookTipsTouchCloth true, clothGrid 180×16, footprint 4.572 ×
+  4.572 m; drawCalls 1246 (unchanged — the veil is still one draw),
+  triangles 342,704 (+5,758 = cloth 5,760 − plane 2), sceneChildren
+  14; perf 12.39 ms/frame avg (SwiftShader sanity gauge, T16 was
+  9.28 — the textured cloth costs software-renderer time);
+  pixelSample 19 unique colors; t13.allDiagnosticsMatch true,
+  priorBlocksAll true; camps + VR + tour blocks ALL true; only the
+  five intended falses.
+- META-verbatim: veilFabric note appears verbatim in objectData.js.
+
+### Honesty notes
+- The cherubim are WOVEN (needlework, 26:31 "skillfully worked"),
+  NOT sculpted — sculpting would misread the text. Their style,
+  hues, 3×3 grid and counts are reconstruction (U-22), labeled in
+  the material note, META, KNOWN LIMITATIONS and the objectData card.
+- Cloth drape (folds + droop) is an INFERRED scene choice; the
+  fold-amplitude-zero-at-supports rule keeps the hook-tip invariant
+  (26:32) auditable in the builder.
+- The door screen's needlework stays a stand-in: 26:36 names the
+  yarns but no cherubim — depicting them there would be invention
+  beyond the text.
+
+### Current state
+- Build green; full headless self-check green. New work committed
+  per the repo's established pattern.

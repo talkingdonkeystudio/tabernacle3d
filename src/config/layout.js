@@ -239,11 +239,13 @@ export const TENT_ANCHORS = Object.freeze({
 // ----------------------------------------------------------------------------
 // VEIL: blue/purple/scarlet yarns and fine twined linen, with Cherubim
 // skillfully worked into it (26:31; 36:35 — materials + design EXPLICIT;
-// the rendering is a solid-color stand-in, see materials.needleworkMixed).
-// Hung on 4 pillars of acacia overlaid with gold, hooks of gold, on 4
-// bases of silver (26:32; 36:36 — every material EXPLICIT). The veil
-// separates the Holy Place from the Most Holy (26:33 — explicit); its
-// plane sits 10 cubits east of the west face plane (derived split, U-5).
+// the cherubim are rendered as a procedural woven texture, see
+// materials/cherubimWeave.js + materials.veilNeedlework — the pattern's
+// figure style/hues/layout are artistic, INFERRED). Hung on 4 pillars of
+// acacia overlaid with gold, hooks of gold, on 4 bases of silver
+// (26:32; 36:36 — every material EXPLICIT). The veil separates the Holy
+// Place from the Most Holy (26:33 — explicit); its plane sits 10 cubits
+// east of the west face plane (derived split, U-5).
 //
 // Dimensions: the text gives NO numbers for either fabric. Scene: the veil
 // spans the full Most Holy breadth (10 cubits N–S) at full wall height
@@ -276,6 +278,21 @@ export const VEIL = Object.freeze({
     alongM: cubits(0.22), // eastward protrusion from the shaft surface
     acrossM: cubits(0.12),
     heightM: cubits(0.14),
+  }),
+  // Cloth drape: soft vertical folds + a gentle top-edge droop between its
+  // supports (the embedded N/S ends and the four hooks) — INFERRED scene
+  // choice, adapted from the reference project's veil cloth. The fold
+  // amplitude is ZERO at every support, so the hook tips still touch the
+  // cloth exactly (the project's hook-tip invariant). 180 columns = 18 per
+  // cubit: the pillar z's (±1c, ±3c from center) fall exactly on grid
+  // vertices, which the builder audits.
+  cloth: Object.freeze({
+    cols: 180, // grid divisions across the width
+    rows: 16, // grid divisions down the height
+    sagM: cubits(0.06), // top-edge droop between supports (~2.7 cm)
+    foldBaseM: cubits(0.05), // deepest fold amplitude (~2.3 cm)
+    foldWave1M: cubits(0.7), // primary fold wavelength
+    foldWave2M: cubits(1.7), // secondary fold wavelength
   }),
 });
 

@@ -329,3 +329,26 @@ a warm unseen light above the mercy seat (caustic bands on the gold +
 raymarched air shafts; src/scene/arkGlow.js), NOT a biblical claim:
 the glory (Ex 40:34-35) is not depicted as a lamp. Neither adds a
 THREE light or a draw beyond the one additive raymarch box.
+
+## U-22 - Veil cherubim weave: figure style, hues, grid (inferred; text names design only)
+The veil's MATERIALS and the fact that cherubim are worked into it are
+EXPLICIT (Ex 26:31; 36:35 - "blue, purple, and scarlet yarn and fine
+twined linen, with cherubim skillfully worked into it"). Everything
+about the PATTERN's appearance is NOT stated: figure style, number,
+layout, hues, and border design are all reconstruction - INFERRED.
+The 2026-12-16 build (port of the reference project Fours/tabernacle's
+cherubimWeave.js, kept intact) renders frontal ancient-Near-Eastern
+winged figures in a 3x3 grid with dyed border bands, sacred palms and
+lily/pomegranate stalks between them (cf. 1 Kgs 6:29 cherubim + palm
+trees; 1 Kgs 7:19 the lily-work), in muted natural-dye tones (indigo
+tekhelet, murex purple, kermes scarlet). The figures are WOVEN INTO
+the fabric surface (a procedural canvas texture,
+src/materials/cherubimWeave.js), NOT sculpted - the text says
+"skillfully worked" (needlework), so sculpting would misread it. The
+cherubim here are DISTINCT from the ark's mercy-seat cherubim (U-18):
+those are hammered gold sculpture, these are textile design. The
+tent-door screen keeps the single-color stand-in (26:36 names
+needlework but NO cherubim - scope kept honest). The cloth drape
+(soft vertical folds + top-edge droop between supports, VEIL.cloth in
+layout.js) is also an INFERRED scene choice; fold amplitude is zero
+at every support so the hook-tip invariant holds.
