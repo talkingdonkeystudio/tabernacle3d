@@ -69,7 +69,7 @@ the 40:30 relation (basin between tent and altar); incense altar on the axis
 the Holy Place (x≈−11.430 m) with a 1-cubit gap from the inner wall faces
 (z=∓1.143 m: inner faces ∓1.829 ± 1c gap + ½c half-depth). All labeled
 inferred in-app. Lampstand shape/size not stated
-(inferred ~2-cubit seven-branch stand); the branch PLANE is also not
+(inferred seven-branch stand); the branch PLANE is also not
 stated — the scene sweeps the branches EAST–WEST because the layout's
 north–south reach would breach the inner south-wall clearance (scene
 choice, labeled in holyPlaceFurnishings.js META lampBranch). **T09 note
@@ -77,7 +77,12 @@ choice, labeled in holyPlaceFurnishings.js META lampBranch). **T09 note
 referenced is now BUILT and verified at x = −16.002 m, so the incense
 altar's ~2-cubit-east-of-veil placement (x ≈ −15.088 = veilX + 0.9144)
 is measured against a real, self-checked plane — the ~2c distance itself
-remains inferred.
+remains inferred. **T18 note (2026-12-16):** the lampstand's stand-in
+proportions (~2-cubit stand) are superseded — the rebuilt scene follows
+Menachot 28b tradition (18 handbreadths = 3 cubits to the lamps' seats)
+with realistic ornament; see U-23. The lampstand POSITION in this
+section (centered in the Holy Place, z = +1.143 m, opposite the table)
+is unchanged.
 
 ## U-6 — Orientation convention (scene engineering)
 Scripture does not prescribe axes. Scene convention: +X = east (gate side),
@@ -126,10 +131,12 @@ outside the SOUTH boards, its ends stopping at the wall span; one ring
 mounts at each board center on each bar level. Whether the middle bar
 instead wrapped around the corners is disputed and unresolved.
 
-## U-10 — Altar horn height, grating detail, basin/lampstand/incense proportions (inferred)
+## U-10 - Altar horn height, grating detail, basin/lampstand/incense proportions (inferred)
 Horns ~0.5 cubit; grating under the ledge at half height; basin and
 lampstand proportions from later tradition (Josephus, MishnahTamid) — all
-inferred and labeled in-app.
+inferred and labeled in-app. **T18 update (2026-12-16):** the lampstand
+portion is rebuilt on Menachot 28b handbreadth proportions (18 hb = 3
+cubits to the lamps' seats) — see U-23.
 
 ## U-11 — Tachash translation (disputed)
 "tachash" rendered "badgers'" (KJV/ESV), "sealskins," or "dolphins" by
@@ -352,3 +359,41 @@ needlework but NO cherubim - scope kept honest). The cloth drape
 (soft vertical folds + top-edge droop between supports, VEIL.cloth in
 layout.js) is also an INFERRED scene choice; fold amplitude is zero
 at every support so the hook-tip invariant holds.
+
+## U-23 - Lampstand realistic reconstruction: ornament + handbreadth proportions (inferred; counts explicit)
+The lampstand's MATERIAL (pure gold, hammered work, 25:31/36/39; 37:17)
+and its explicit COUNTS (25:31-37; 37:17-22) are unchanged: 6 branches
+(3+3), 3 cups per branch + 4 stem cups = 22 cups, a calyx under each
+pair (3 pairs), 7 lamps. Everything about the ORNAMENT and the
+PROPORTIONS is reconstruction. The 2026-12-16 build ports the reference
+project Fours/tabernacle's menorah.js geometry into
+src/structures/lampstandOrnament.js, adapted to this project's honesty
+rules. Two deliberate divergences from the reference are labeled:
+
+1. ESV COUNTS, not the reference's Menachot 28b grouping. The reference
+   groups three cups -> one knob -> one flower per column (~9 flowers).
+   This scene keeps the PLAIN ESV READING of 25:33-34 - each cup "with
+   calyx AND flower" - so every one of the 22 cups carries its own
+   calyx + flower mesh (22 cups / 25 calyxes / 22 flowers), and the
+   25:35 "calyx under each pair" (3) is rendered as a lobed boss at
+   each pair's spring point. The reference's base crown flower is NOT
+   built (the ESV flower count must not be inflated by ornament).
+2. ORNAMENT MOTIFS are Ancient Near Eastern plant forms (fluted
+   almond-blossom cups, five-petalled blossoms, lobed knobs with bead
+   rings, hanging leaves, spouted oil lamps, a moulded tripod base on
+   leaf-scroll feet) - scene choices/reconstruction, not biblical
+   claims. The tripod base follows Rashi on 25:31 (tradition).
+
+The VERTICAL LAYOUT uses handbreadths per the rabbinic tradition
+(Menachot 28b: 18 handbreadths = 3 cubits to the lamps' seats; arm
+spring points at 8.5/10.5/12.5 hb, arm radii 6/4/2 hb) - a TRADITION,
+not a biblical dimension (the text gives NO height; U-10 family). The
+spout directions (six outer lamps turn toward the centre, Rashi on
+25:37; the middle lamp faces west, Menachot 98b "western lamp") are
+also tradition. Branches sweep EAST-WEST (this project's labeled scene
+choice; the N-S reach would breach the inner south wall). Gold tongs +
+trays ARE kept (25:38; 37:23 explicit - the reference omits them).
+Measured footprint/height diagnostics (float32, nearBuilt) are checked
+against the declared collider coverage in layout.js
+(ornamentReachHb, baseReachM) - containment, not equality, since the
+ornament is organic.

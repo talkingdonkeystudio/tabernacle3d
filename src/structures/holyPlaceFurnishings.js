@@ -20,8 +20,14 @@
 //     3 almond-blossom cups with calyx + flower (25:33 — explicit), 4 stem
 //     cups (25:34 — explicit), 1 calyx under each pair of branches (25:35 —
 //     explicit; count of pairs derived), 7 lamps (25:37 — explicit).
-//     Branch shape/arc and flame geometry INFERRED (U-6 family). Gold
-//     tongs + trays (25:38; 37:23 — explicit; counts inferred).
+//     Rebuilt on the reference project's realistic geometry
+//     (lampstandOrnament.js): tripod base (Rashi 25:31), semicircular
+//     arms, per-cup calyx + flower (plain ESV reading of 25:33–34),
+//     spouted oil lamps. Vertical layout in handbreadths per Menachot
+//     28b tradition (18 hb = 3 cubits — TRADITION; the text gives NO
+//     height, U-10 family). Ornament motifs are ANE plant forms
+//     (INFERRED). Gold tongs + trays (25:38; 37:23 — explicit; counts
+//     inferred).
 //   * Altar of incense: 1 × 1 × 2 cubits, solid acacia (30:1 — explicit;
 //     no "boards" wording), horns of one piece (30:2; 37:25 — explicit;
 //     count inferred by analogy 27:2), gold overlay + molding (30:3;
@@ -47,6 +53,7 @@ import {
   INCENSE_ALTAR,
   TENT_ANCHORS,
 } from '../config/layout.js';
+import { buildLampstandGeometries } from './lampstandOrnament.js';
 
 /**
  * Build the Holy Place furnishings group (table + lampstand + incense altar).
@@ -86,11 +93,12 @@ export function buildHolyPlaceFurnishings(materials) {
       calyxesBuilt: 0, // 25 derived (25:33–35)
       flowersBuilt: 0, // 22 derived (25:33–34)
       pairCalyxesBuilt: 0, // 3 (25:35 — explicit; pairs derived)
+      lampsBuilt: 0, // 7 (25:37 — explicit) — spouted oil bowls
       flamesBuilt: 0, // 7 (25:37 — explicit)
       utensilsBuilt: { tongs: 0, trays: 0 },
-      footprintM: { x: 0, z: 0 }, // max branch reach (E–W) × stem/cup width
-      totalHeightM: 0,
-      baseRadiusM: 0,
+      footprintM: { x: 0, z: 0 }, // MEASURED: E–W blossom spread × N–S base reach
+      seatHeightM: 0, // the lamps' seats (18 hb — Menachot 28b tradition)
+      totalHeightM: 0, // MEASURED top of the built geometry
     },
     incenseAltar: {
       bodyBuilt: false, // solid block (30:1 — plain reading, no boards)
@@ -173,42 +181,49 @@ export function buildHolyPlaceFurnishings(materials) {
       id: 'lampstand',
       refs: ['Ex 25:31', 'Ex 25:36', 'Ex 25:39', 'Ex 37:17'],
       certainty: 'explicit',
-      note: 'Lampstand of PURE GOLD, hammered work: base, stem, cups, calyxes, flowers "of one piece with it" (25:31, 36, 39, explicit; a talent of pure gold, 25:39). Fabrication is explicit; modeling as separate meshes is a scene choice, noted here.',
+      note: 'Lampstand of PURE GOLD, hammered work: base, stem, cups, calyxes, flowers "of one piece with it" (25:31, 36, 39, explicit; a talent of pure gold, 25:39). The base is a tripod on leaf-scroll feet (Rashi on 25:31 — tradition; the text does not describe the base). Fabrication is explicit; modeling as separate meshes is a scene choice, noted here.',
     },
     lampBranch: {
       label: 'Branch',
       id: 'lampBranch',
       refs: ['Ex 25:32'],
       certainty: 'explicit',
-      note: 'Six branches, three on one side and three on the other (25:32, explicit). The branch PLANE is not stated: branches sweep EAST–WEST here because the north–south reach (1.72c) would breach the inner south wall (1.5c clearance), scene choice, labeled.',
+      note: 'Six branches, three on one side and three on the other (25:32, explicit), as semicircular arms rising from the stem (shape INFERRED — the text gives no arm details; the vertical layout follows Menachot 28b, tradition). The branch PLANE is not stated: branches sweep EAST–WEST here because the north–south reach would breach the inner south wall, scene choice, labeled.',
     },
     lampCup: {
       label: 'Cup',
       id: 'lampCup',
       refs: ['Ex 25:33', 'Ex 25:34', 'Ex 37:19–20'],
       certainty: 'explicit',
-      note: '"Three cups made like almond blossoms, each with calyx and flower," per branch (25:33, explicit), and "four cups made like almond blossoms" on the lampstand itself (25:34, explicit). Cup SIZE/shape not stated, inferred.',
+      note: '"Three cups made like almond blossoms, each with calyx and flower," per branch (25:33, explicit), and "four cups made like almond blossoms" on the lampstand itself (25:34, explicit). The fluted almond-blossom form is an Ancient Near Eastern reconstruction (INFERRED); cup SIZE not stated.',
     },
     lampCalyx: {
       label: 'Calyx',
       id: 'lampCalyx',
       refs: ['Ex 25:33', 'Ex 25:35'],
       certainty: 'explicit',
-      note: 'Cups each "with calyx and flower" (25:33, explicit) and "a calyx of one piece with it under each pair of the six branches" (25:35, explicit; the count of pairs, 3, is derived). Calyx SIZE not stated, inferred.',
+      note: 'Cups each "with calyx and flower" (25:33, explicit — one calyx per cup here, the plain ESV reading) and "a calyx of one piece with it under each pair of the six branches" (25:35, explicit; the count of pairs, 3, is derived — rendered as a lobed boss at each pair\'s spring point on the stem). Calyx SIZE not stated, inferred.',
     },
     lampFlower: {
       label: 'Flower',
       id: 'lampFlower',
       refs: ['Ex 25:33', 'Ex 25:34'],
       certainty: 'explicit',
-      note: 'Flowers with the cups and branches (25:33–34, explicit). Flower SIZE not stated, inferred.',
+      note: 'Flowers with the cups and branches (25:33–34, explicit — one blossom per cup here, the plain ESV reading). The five-petalled almond-blossom form is an Ancient Near Eastern reconstruction (INFERRED); flower SIZE not stated.',
+    },
+    lampBowl: {
+      label: 'Lamp',
+      id: 'lampBowl',
+      refs: ['Ex 25:37', 'Ex 25:31'],
+      certainty: 'explicit',
+      note: '"And the seven lamps thereof" (25:37, explicit count) — spouted oil bowls, one atop each column. The bowl shape/spout is INFERRED (the text gives no lamp details); the six outer spouts turn toward the centre (Rashi on 25:37) and the middle lamp faces west (Menachot 98b, the "western lamp") — tradition.',
     },
     lampFlame: {
       label: 'Flame',
       id: 'lampFlame',
       refs: ['Ex 25:37', 'Lev 24:2–4'],
       certainty: 'explicit',
-      note: 'Seven lamps (25:37, explicit count), set up "so as to give light on the space in front of it" (25:37, direction inferred); kept burning regularly, evening to morning (Lev 24:2–4, explicit). Flame GEOMETRY and arrangement INFERRED: 6 at branch tops + 1 at the stem top.',
+      note: 'Seven lamps (25:37, explicit count), set up "so as to give light on the space in front of it" (25:37, direction inferred); kept burning regularly, evening to morning (Lev 24:2–4, explicit). Flame GEOMETRY and arrangement INFERRED: a cone flame at each lamp\'s spout (one per column).',
     },
     lampUtensil: {
       label: 'Lampstand utensils',
@@ -493,156 +508,95 @@ export function buildHolyPlaceFurnishings(materials) {
   // LAMPSTAND (menorah) — hammered PURE GOLD, ONE piece (25:31, 36, 39;
   // 37:17 — explicit; a talent of gold, 25:39). The separate meshes below
   // are a scene REPRESENTATION of that scriptural unity (noted in
-  // META.lampstandBody). Shape/size details INFERRED (U-10 family).
-  // Branches sweep EAST–WEST (scene choice: the layout's N–S reach would
-  // breach the inner south wall — labeled in layout.js).
+  // META.lampstandBody). The geometry is ported from the reference
+  // project's realistic build (lampstandOrnament.js): tripod base on
+  // leaf-scroll feet (Rashi 25:31), semicircular arms, fluted almond cups
+  // each with its OWN calyx + flower (the plain ESV reading of 25:33–34),
+  // a lobed calyx boss under each pair of branches (25:35), spouted oil
+  // lamps (25:37). The vertical layout is in handbreadths per Menachot
+  // 28b tradition (18 hb = 3 cubits — TRADITION; the text gives NO height,
+  // U-10 family). Ornament motifs are Ancient Near Eastern plant forms
+  // (INFERRED). Branches sweep EAST–WEST (scene choice: the N–S reach
+  // would breach the inner south wall — labeled in layout.js).
   // ==================================================================
   const Ls = LAMPSTAND;
   const lx = Ls.center.x; // -11.430 (south side, opposite the table — 40:24)
   const lz = Ls.center.z; // +1.143
   const eps = 1e-9;
   const near = (a, b) => Math.abs(a - b) <= eps;
+  // Measured geometry is float32-stored — compare measured values with
+  // nearBuilt tolerance (the veil convention, veilAndScreen.js).
+  const nearBuilt = (a, b) => Math.abs(a - b) <= 1e-6;
 
-  // Base + stem.
-  const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(Ls.baseRadiusM, Ls.baseRadiusM * 1.2, Ls.baseHeightM, 24),
-    materials.goldSolid,
-  );
-  base.position.set(lx, Ls.baseHeightM / 2, lz);
-  base.castShadow = true;
-  lampstandGroup.add(tag(base, 'lampstandBody'));
+  // One geometry per ESV-counted part (6 branches, 22 cups, 22 calyxes,
+  // 3 pair-calyxes, 22 flowers, 7 lamps) + the uncounted body (base +
+  // shaft + collars, merged). Local metres; the stand stands at the
+  // origin, base on y = 0.
+  const lampGeoSet = buildLampstandGeometries(Ls);
 
-  const stem = new THREE.Mesh(
-    new THREE.CylinderGeometry(Ls.stemRadiusM, Ls.stemRadiusM * 1.3, Ls.heightM, 16),
-    materials.goldSolid,
-  );
-  stem.position.set(lx, Ls.heightM / 2, lz);
-  stem.castShadow = true;
-  lampstandGroup.add(tag(stem, 'lampstandBody'));
-  diagnostics.lampstand.footprintM = {
-    // E–W governed by the max branch reach; N–S by the base diameter
-    // (the widest N–S element). Tube/cup radii excluded — facts reported.
-    x: 2 * Ls.branchRadiusFractions[2] * Ls.heightM,
-    z: 2 * Ls.baseRadiusM,
+  // Each built geometry becomes ONE mesh at the stand's center, tagged
+  // with its ESV part metadata.
+  const addLampPart = (geometry, key) => {
+    const mesh = new THREE.Mesh(geometry, materials.goldSolid);
+    mesh.position.set(lx, 0, lz);
+    mesh.castShadow = true;
+    lampstandGroup.add(tag(mesh, key));
   };
-  diagnostics.lampstand.totalHeightM = Ls.heightM;
-  diagnostics.lampstand.baseRadiusM = Ls.baseRadiusM;
 
-  // Shared cup/calyx/flower geometries — one instance each, reused by both
-  // cup loops below (meshes are cheap; geometry is shared). Cup = open bowl
-  // (hemisphere, rim up after rotation); calyx cone flares below the cup;
-  // flower sphere peeks above the rim. Dims INFERRED (U-10 family).
-  const cupGeo = new THREE.SphereGeometry(
-    Ls.cupRadiusM,
-    12,
-    8,
-    0,
-    Math.PI * 2,
-    0,
-    Math.PI / 2,
-  );
-  const calyxGeo = new THREE.ConeGeometry(Ls.cupRadiusM * 0.8, Ls.calyxHeightM, 10);
-  const flowerGeo = new THREE.SphereGeometry(Ls.flowerRadiusM, 10, 8);
+  addLampPart(lampGeoSet.body, 'lampstandBody');
 
-  // Six branches — three on one side, three on the other (25:32 —
-  // explicit). Staggered stem junctions; all six tips meet the stem-top
-  // height ("common top height" — arc shape INFERRED). Reach = fraction ×
-  // heightM (layout.js — fractions are of heightM; NO extra factor).
-  const branchTopY = Ls.heightM;
-  const branchTips = [];
-  for (const sx of [-1, 1]) {
-    for (let i = 0; i < Ls.branches / 2; i += 1) {
-      const reach = Ls.branchRadiusFractions[i] * Ls.heightM;
-      const jY = Ls.branchJunctionFractions[i] * Ls.heightM;
-      const curve = new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(lx, jY, lz),
-        new THREE.Vector3(lx + sx * reach * 0.45, branchTopY, lz),
-        new THREE.Vector3(lx + sx * reach, branchTopY, lz),
-      );
-      const tube = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 16, Ls.branchTubeM, 8),
-        materials.goldSolid,
-      );
-      tube.castShadow = true;
-      lampstandGroup.add(tag(tube, 'lampBranch'));
-      diagnostics.lampstand.branchesBuilt += 1;
-      branchTips.push({ x: lx + sx * reach, y: branchTopY, z: lz });
-
-      // Three cups per branch, each "with calyx and flower" (25:33 —
-      // explicit). Cup = open bowl (hemisphere, rim up); calyx flares
-      // BELOW the cup; flower peeks above the rim. Dims INFERRED.
-      for (const f of Ls.cupArcFractions) {
-        const p = curve.getPoint(f);
-        const cup = new THREE.Mesh(cupGeo, materials.goldSolid);
-        cup.rotation.x = Math.PI; // bowl opens upward
-        cup.position.copy(p);
-        lampstandGroup.add(tag(cup, 'lampCup'));
-        diagnostics.lampstand.cupsBuilt += 1;
-
-        const calyx = new THREE.Mesh(calyxGeo, materials.goldSolid);
-        calyx.rotation.x = Math.PI; // tip down under the cup
-        calyx.position.set(
-          p.x,
-          p.y - Ls.cupRadiusM - Ls.calyxHeightM / 2,
-          p.z,
-        );
-        lampstandGroup.add(tag(calyx, 'lampCalyx'));
-        diagnostics.lampstand.calyxesBuilt += 1;
-
-        const flower = new THREE.Mesh(flowerGeo, materials.goldSolid);
-        flower.position.set(p.x, p.y + Ls.flowerRadiusM * 0.5, p.z);
-        lampstandGroup.add(tag(flower, 'lampFlower'));
-        diagnostics.lampstand.flowersBuilt += 1;
-      }
-    }
+  // Six branches (25:32 — explicit): semicircular arms.
+  for (const g of lampGeoSet.branch) {
+    addLampPart(g, 'lampBranch');
+    diagnostics.lampstand.branchesBuilt += 1;
   }
 
-  // Four cups on the lampstand itself (25:34 — explicit), each with calyx
-  // + flower (layout.js counts one calyx/flower per cup, 25:33–34). Cups
-  // centered on the stem; dims INFERRED.
-  for (const f of Ls.stemCupFractions) {
-    const y = f * Ls.heightM;
-    const cup = new THREE.Mesh(cupGeo, materials.goldSolid);
-    cup.rotation.x = Math.PI;
-    cup.position.set(lx, y, lz);
-    lampstandGroup.add(tag(cup, 'lampCup'));
+  // 22 cups (25:33–34), each with its own calyx + flower (the plain ESV
+  // reading); 22 flowers, one per cup.
+  for (const g of lampGeoSet.cup) {
+    addLampPart(g, 'lampCup');
     diagnostics.lampstand.cupsBuilt += 1;
-
-    const calyx = new THREE.Mesh(calyxGeo, materials.goldSolid);
-    calyx.rotation.x = Math.PI;
-    calyx.position.set(lx, y - Ls.cupRadiusM - Ls.calyxHeightM / 2, lz);
-    lampstandGroup.add(tag(calyx, 'lampCalyx'));
+  }
+  for (const g of lampGeoSet.calyx) {
+    addLampPart(g, 'lampCalyx');
     diagnostics.lampstand.calyxesBuilt += 1;
-
-    const flower = new THREE.Mesh(flowerGeo, materials.goldSolid);
-    flower.position.set(lx, y + Ls.flowerRadiusM * 0.5, lz);
-    lampstandGroup.add(tag(flower, 'lampFlower'));
+  }
+  for (const g of lampGeoSet.flower) {
+    addLampPart(g, 'lampFlower');
     diagnostics.lampstand.flowersBuilt += 1;
   }
 
-  // One calyx under each PAIR of the six branches (25:35 — explicit; the
-  // count of pairs, 3, is derived). A wider flare on the stem just below
-  // each pair of branch junctions (placement INFERRED); it must flare
-  // wider than the stem (0.055c) to read as a distinct element.
-  const pairCalyxGeo = new THREE.ConeGeometry(
-    cubits(0.08),
-    Ls.calyxHeightM,
-    12,
-  );
-  for (let i = 0; i < Ls.pairCalyxes; i += 1) {
-    const jY = Ls.branchJunctionFractions[i] * Ls.heightM;
-    const calyx = new THREE.Mesh(pairCalyxGeo, materials.goldSolid);
-    calyx.rotation.x = Math.PI; // tip down
-    calyx.position.set(lx, jY - Ls.calyxHeightM / 2 - 0.01, lz);
-    lampstandGroup.add(tag(calyx, 'lampCalyx'));
+  // Three pair-calyxes (25:35 — explicit; the count of pairs, 3, derived):
+  // lobed bosses at the arms' spring points on the stem.
+  for (const g of lampGeoSet.pairCalyx) {
+    addLampPart(g, 'lampCalyx');
     diagnostics.lampstand.pairCalyxesBuilt += 1;
     diagnostics.lampstand.calyxesBuilt += 1;
   }
 
+  // Seven spouted oil lamps (25:37 — explicit count).
+  for (const g of lampGeoSet.lamp) {
+    addLampPart(g, 'lampBowl');
+    diagnostics.lampstand.lampsBuilt += 1;
+  }
+
+  // MEASURED facts (float32 geometry): footprint extents + heights. The
+  // collider in layout.js declares the coverage; matchesLayout checks the
+  // measured footprint fits inside it (containment, not equality — the
+  // ornament is organic).
+  diagnostics.lampstand.footprintM = {
+    x: 2 * lampGeoSet.reachX, // E–W: outer columns' blossom spread
+    z: 2 * lampGeoSet.reachZ, // N–S: tripod base paws + leaf feet
+  };
+  diagnostics.lampstand.seatHeightM = lampGeoSet.seatHeightM; // lamps' seats
+  diagnostics.lampstand.totalHeightM = lampGeoSet.heightM; // measured top
+
   // Seven lamps, kept burning (25:37; Lev 24:2–4 — explicit count). Flame
-  // arrangement INFERRED: 6 at the branch tops + 1 at the stem top.
-  // Materials are BUILDER-LOCAL (the material library has no flame keys) —
-  // mirrors the T06 altar-fire convention (local MeshBasicMaterial).
+  // arrangement INFERRED: a cone flame at each lamp's spout (one per
+  // column — lampTops are the local spout positions from the ornament
+  // module). Materials are BUILDER-LOCAL (the material library has no
+  // flame keys) — mirrors the T06 altar-fire convention (local
+  // MeshBasicMaterial).
   const flameMat = new THREE.MeshBasicMaterial({
     color: 0xff7a1a,
     transparent: true,
@@ -668,10 +622,9 @@ export function buildHolyPlaceFurnishings(materials) {
     flamesGroup.add(tag(core, 'lampFlame'));
     diagnostics.lampstand.flamesBuilt += 1;
   };
-  for (const tip of branchTips) {
-    addFlame(tip.x, tip.y, tip.z);
+  for (const top of lampGeoSet.lampTops) {
+    addFlame(lx + top.x, top.y, lz + top.z);
   }
-  addFlame(lx, Ls.heightM, lz); // stem top
   const lampLight = new THREE.PointLight(0xff8a3a, 6, 9, 2);
   lampLight.position.set(lx, Ls.heightM, lz);
   lampLight.name = 'holyPlace.lampstandFlamesLight';
@@ -846,13 +799,18 @@ export function buildHolyPlaceFurnishings(materials) {
     lb.calyxesBuilt === Ls.calyxesTotal && // 25 — derived (25:33–35)
     lb.flowersBuilt === Ls.flowersTotal && // 22 — derived (25:33–34)
     lb.pairCalyxesBuilt === Ls.pairCalyxes && // 3 — explicit (25:35)
+    lb.lampsBuilt === Ls.lamps && // 7 — explicit (25:37)
     lb.flamesBuilt === Ls.lamps && // 7 — explicit (25:37)
     lb.utensilsBuilt.tongs === Ls.utensils.tongs && // counts inferred (25:38)
     lb.utensilsBuilt.trays === Ls.utensils.trays &&
-    near(lb.footprintM.x, 2 * Ls.branchRadiusFractions[2] * Ls.heightM) &&
-    near(lb.footprintM.z, 2 * Ls.baseRadiusM) &&
-    near(lb.totalHeightM, Ls.heightM) &&
-    near(lb.baseRadiusM, Ls.baseRadiusM) &&
+    // The lamps' seats at 18 hb (Menachot 28b tradition — the text gives
+    // NO height); measured geometry is float32 (nearBuilt):
+    nearBuilt(lb.seatHeightM, Ls.heightM) &&
+    // MEASURED footprint fits the declared collider coverage (E–W: outer
+    // arm + ornament reach; N–S: base reach) — containment, not equality
+    // (the ornament is organic); 1e-6 = float32 storage slack:
+    lb.footprintM.x <= 2 * (Ls.armRadiiHb[0] + Ls.ornamentReachHb) * Ls.hbM + 1e-6 &&
+    lb.footprintM.z <= 2 * Ls.baseReachM + 1e-6 &&
     // Altar of incense (30:1–10; 37:25–28):
     ib.bodyBuilt === true && // solid block (30:1 — plain reading)
     ib.hornsBuilt === Ia.hornCount && // 4 — inferred by analogy (27:2)

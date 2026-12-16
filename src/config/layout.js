@@ -577,19 +577,47 @@ export const SHOWBREAD_TABLE = Object.freeze({
   }),
 });
 
-// Lampstand (menorah): 7 lamps (25:37) — explicit; SHAPE/SIZE not stated
-// (~2-cubit seven-branch stand inferred, U-5/U-10 / KI-4). Counts below are
-// EXPLICIT arithmetic (25:31–36); the curves/placement of the parts are
-// inferred.
-// Side: SOUTH (40:24) — explicit; "opposite the table" (40:24) — the facing
-// relation is explicit, the exact geometry inferred.
+// Lampstand (menorah): 7 lamps (25:37) — explicit; SHAPE/SIZE not stated.
+// Counts below are EXPLICIT arithmetic (25:31–36). The SHAPE follows the
+// reference project's realistic reconstruction (Fours/tabernacle
+// menorah.js): a tripod base (Rashi on 25:31), semicircular arms, fluted
+// almond-blossom cups each with its OWN calyx + flower (the plain ESV
+// reading of 25:33–34 — each cup "with calyx and flower"), a calyx under
+// each pair of branches (25:35), and spouted oil lamps. The VERTICAL
+// LAYOUT and handbreadth unit follow the rabbinic tradition (Menachot
+// 28b: 18 handbreadths = 3 cubits) — a TRADITION, not a biblical
+// dimension (U-10 family; the text gives NO height). Ornament motifs are
+// Ancient Near Eastern plant forms — scene choices, not biblical claims.
+// Side: SOUTH (40:24) — explicit; "opposite the table" (40:24) — the
+// facing relation is explicit, the exact geometry inferred. Branches
+// sweep EAST–WEST (scene choice: the N–S reach would breach the inner
+// south wall — labeled in the builder).
 export const LAMPSTAND = Object.freeze({
-  heightM: cubits(2), // INFERRED placeholder (overall stand height)
-  baseRadiusM: cubits(0.5), // INFERRED placeholder
-  baseHeightM: cubits(0.12), // INFERRED
-  stemRadiusM: cubits(0.055), // INFERRED
+  // --- Handbreadth unit + vertical layout (Menachot 28b tradition; the
+  // text gives NO dimensions — INFERRED/tradition, U-10 family). All *Hb
+  // values are in handbreadths (1 hb = 1/6 cubit); the builder converts
+  // with hbM. Ported from the reference project's MENORAH constants.
+  hbM: cubits(1 / 6), // one handbreadth in metres (0.0762)
+  heightM: cubits(3), // 18 hb: the lamps' seats (Menachot 28b)
+  lowerCupHb: 5, // the shaft's lowest cup — one of the four stem cups (25:34)
+  pairCalyxHb: [8.5, 10.5, 12.5], // a calyx under each pair of branches
+  // (25:35 — explicit; count of pairs, 3, derived); these heights are the
+  // arms' spring points on the shaft (Menachot 28b layout).
+  armRadiiHb: [6, 4, 2], // semicircular arms, outermost to innermost
+  armCenterHb: 14.5, // height of the arms' arc centres; arms rise vertically above it
+  topHb: 15, // top of the shaft + every branch — the lamp stacks begin here
+  // 15 hb + 3 cup units (1 hb each) = 18 hb seats (heightM), by construction.
+  shaftRadiusM: cubits(0.04), // shaft radius (not in text; ~0.24 hb)
+  armRadiusM: cubits(0.033), // arm tube radius (not in text; ~0.2 hb)
+  // Footprint coverage for the collider + diagnostics (the builder MEASURES
+  // the built extents and checks they fit inside these declared reaches):
+  ornamentReachHb: 0.65, // max radial spread of the outer columns' blossom
+  // petals + leaves from the column axis (INFERRED ornament; measured
+  // ~0.59 hb in the builder) — E–W coverage = outer arm radius + this.
+  baseReachM: cubits(0.45), // N–S coverage: the tripod legs' paws + leaf feet
+  // reach ~2.6 hb (measured in the builder; declared 2.7 hb).
+  // --- EXPLICIT counts (25:31–36; 37:17–22) — unchanged:
   lamps: 7, // explicit (25:37; 37:23)
-  // EXPLICIT counts (25:31–36; 37:17–22):
   branches: 6, // "six branches... three on one side, three on the other" (25:32)
   cupsPerBranch: 3, // 25:33 — explicit per branch
   stemCups: 4, // "on the lampstand itself... four cups" (25:34) — explicit
@@ -598,27 +626,17 @@ export const LAMPSTAND = Object.freeze({
   cupsTotal: 22, // derived: 3 × 6 + 4 = 22
   calyxesTotal: 25, // derived: 22 (one per cup, 25:33–34) + 3 (25:35)
   flowersTotal: 22, // derived: one per cup (25:33–34)
-  // Branch geometry INFERRED: swept arcs from staggered stem junctions to a
-  // common top height; radius/junction fractions of heightM (no text dim).
-  branchRadiusFractions: [0.5, 0.68, 0.86], // INFERRED (no text dimension)
-  branchJunctionFractions: [0.4, 0.52, 0.64], // INFERRED stem junction heights
-  branchTubeM: cubits(0.03), // INFERRED
-  // Cup positions along each branch: fractions of the arc (INFERRED).
-  cupArcFractions: [0.45, 0.7, 0.92],
-  // Stem cup heights: fractions of heightM (INFERRED).
-  stemCupFractions: [0.42, 0.6, 0.78, 0.96],
-  // Decorative element sizes INFERRED (almond-blossom cups, 25:33–34).
-  cupRadiusM: cubits(0.06),
-  calyxHeightM: cubits(0.05),
-  flowerRadiusM: cubits(0.035),
-  // Lamps: 7 flames (25:37 — explicit count; Lev 24:2–3 — kept burning
-  // regularly, explicit). Flame geometry/arrangement INFERRED: 6 at the
-  // branch tops + 1 at the stem top, giving light "on the space in front"
-  // (25:37 — direction inferred).
+  // Lamps: 7 spouted oil bowls (25:37 — explicit count; Lev 24:2–4 — kept
+  // burning regularly, explicit), one atop each column. Flame geometry/
+  // arrangement INFERRED: a cone flame at each lamp's spout, giving light
+  // "on the space in front" (25:37 — direction inferred); the six outer
+  // spouts turn toward the centre (Rashi 25:37), the middle lamp faces west
+  // (Menachot 98b, the "western lamp").
   flameRadiusM: cubits(0.035),
   flameHeightM: cubits(0.12),
   // Tongs and trays: PURE GOLD (25:38; 37:23 — explicit). Plural in the
-  // text; counts (2 + 2) and placement inferred.
+  // text; counts (2 + 2) and placement inferred. (The reference project
+  // omits them; the ESV names them, so this scene keeps them.)
   utensils: Object.freeze({ tongs: 2, trays: 2 }),
   center: {
     x: TENT_ANCHORS.holyCenterX, // opposite the table (inferred)
@@ -884,13 +902,15 @@ export const COLLIDERS = Object.freeze([
 
   // T10 — the lampstand footprint (solid gold stand, 25:31–37; 37:17–22).
   // The E–W extent mirrors the builder's matchesLayout check in
-  // holyPlaceFurnishings.js (2 × branchRadiusFractions[2] × heightM); the
-  // N–S extent is the base diameter (2 × baseRadiusM):
+  // holyPlaceFurnishings.js: 2 × (outermost arm radius + the ornament's max
+  // radial spread — the blossom petals reach past the arm tubes); the N–S
+  // extent is the tripod base's declared reach (2 × baseReachM). The builder
+  // MEASURES the built geometry and checks it fits inside this box:
   wallBox(
-    LAMPSTAND.center.x - LAMPSTAND.branchRadiusFractions[2] * LAMPSTAND.heightM,
-    LAMPSTAND.center.x + LAMPSTAND.branchRadiusFractions[2] * LAMPSTAND.heightM,
-    LAMPSTAND.center.z - LAMPSTAND.baseRadiusM,
-    LAMPSTAND.center.z + LAMPSTAND.baseRadiusM,
+    LAMPSTAND.center.x - (LAMPSTAND.armRadiiHb[0] + LAMPSTAND.ornamentReachHb) * LAMPSTAND.hbM,
+    LAMPSTAND.center.x + (LAMPSTAND.armRadiiHb[0] + LAMPSTAND.ornamentReachHb) * LAMPSTAND.hbM,
+    LAMPSTAND.center.z - LAMPSTAND.baseReachM,
+    LAMPSTAND.center.z + LAMPSTAND.baseReachM,
     LAMPSTAND.heightM
   ),
 

@@ -1821,3 +1821,118 @@ creep. The court gate screen is untouched (its own striped material).
 ### Current state
 - Build green; full headless self-check green. New work committed
   per the repo's established pattern.
+
+## 2026-12-16 — Lampstand: realistic ornament + handbreadth proportions (VERIFIED)
+
+### Scope (as executed)
+Rebuild the golden lampstand (menorah) the way the reference project
+does (github.com/Fours/tabernacle, src/scene/menorah.js): a realistic
+hammered-gold reconstruction — tripod base, semicircular arms, fluted
+almond-blossom cups, hanging leaves, spouted oil lamps — instead of the
+previous primitive stand-in (cylinder stem + sphere cups + cone calyxes).
+Kept THIS project's honesty rules (userData.biblical on every mesh,
+INFERRED labels, diagnostics + matchesLayout vs layout.js) and the ESV
+COUNTS. The reference's own grouping was NOT copied wholesale: two
+deliberate divergences are recorded (below) and labeled in-app.
+
+### New files
+- `src/structures/lampstandOrnament.js` — port of the reference's
+  menorah.js geometry primitives (handbreadth lathe / sculpt / leafGeo /
+  whorl / beads / fillet; the fluted almond-blossom cup gavia, the
+  five-petalled blossom perach, the lobed knob kaftor, the spouted oil
+  lamp, the semicircular ArmCurve, the moulded tripod base). Grouped so
+  each ESV-counted part is ONE geometry: 6 branches, 22 cups, 22 calyxes,
+  3 pair-calyxes, 22 flowers, 7 lamps + the uncounted merged body.
+  Returns MEASURED extents (heightM / reachX / reachZ, float32) + the
+  exact seatHeightM (topHb + 3 cup units = 18 hb).
+
+### Changed
+- `src/config/layout.js` — LAMPSTAND reworked to handbreadth (hb)
+  proportions: hbM, heightM = 3c (18 hb seats, Menachot 28b), armRadiiHb
+  [6,4,2], armCenterHb 14.5, topHb 15, pairCalyxHb [8.5,10.5,12.5],
+  shaft/arm radii, ornamentReachHb 0.65 + baseReachM (declared collider
+  coverage). EXPLICIT counts unchanged (22 cups / 25 calyxes / 22
+  flowers / 3 pairs / 7 lamps / 6 branches). The lampstand collider box
+  now derives E–W from (armRadiiHb[0] + ornamentReachHb) × hbM and N–S
+  from baseReachM.
+- `src/structures/holyPlaceFurnishings.js` — the lampstand section now
+  builds from lampstandOrnament.js: one mesh per ESV-counted part, tagged
+  with its META (new `lampBowl` part for the seven spouted lamps). New
+  diagnostics: lampsBuilt, seatHeightM, totalHeightM; footprintM now
+  MEASURED (nearBuilt 1 µm float32 tolerance, veil convention). Flames
+  moved to one cone per lamp spout (lampTops). META lampstandBody /
+  lampBranch / lampCup / lampCalyx / lampFlower / lampFlame notes
+  rewritten; lampBowl added. matchesLayout checks seat == heightM
+  (nearBuilt) and the measured footprint fits the declared collider
+  coverage (containment, not equality — the ornament is organic).
+- `src/main.js` — walk-route comments updated to the new lampstand
+  footprint (the two-leg detour + axis leg clearances re-derived; the
+  route waypoints are geometry-derived and unchanged — the narrower
+  tripod base only adds clearance).
+- `src/data/objectData.js` — lampstand card synced with META (verbatim):
+  dims line now cites Menachot 28b tradition (18 hb = 3c seats) instead
+  of "~2-cubit inferred"; per-part notes rewritten + lampBowl added;
+  partIds extended.
+- `src/data/tourContent.js` — tour stop 9 body synced (traditional
+  proportions, labeled tradition not biblical dimension); camera target
+  raised to frame the taller stand.
+- `docs/uncertainties-and-inferences.md` — U-10 lampstand clause updated;
+  U-23 added (ornament + handbreadth proportions inferred; the two
+  reference divergences recorded).
+
+### The two reference divergences (labeled)
+1. **ESV counts, not Menachot 28b grouping.** The reference groups three
+   cups → one knob → one flower per column (~9 flowers). This scene keeps
+   the plain ESV reading of 25:33–34 — each cup "with calyx AND flower" —
+   so all 22 cups carry their own calyx + flower (22 / 25 / 22), and the
+   25:35 "calyx under each pair" (3) is a lobed boss at each pair's
+   spring point. The reference's base crown flower is NOT built (the ESV
+   flower count must not be inflated by ornament).
+2. **Gold tongs + trays kept** (25:38; 37:23 explicit) — the reference
+   omits them; the ESV names them, so this scene does too.
+
+### Verification
+- Headless geometry test (stubbed materials, lampstand-geo-test.mjs —
+  temp, not committed): 20/20 PASS. Mesh census 87 lampstand meshes
+  (1 body + 6 branches + 22 cups + 25 calyxes + 22 flowers + 7 lamps +
+  4 utensils) + 14 flame meshes; no missing biblical metadata; no NaN
+  geometry; matchesLayout true; seatHeightM == 3c; measured footprint
+  (x 1.005 m, z 0.390 m) within the declared collider coverage.
+- npm run build green (35 modules).
+- FULL headless self-check (Edge headless + SwiftShader, first attempt):
+  consoleClean 0 errors; materials 25 catalogValid true;
+  holyPlace.matchesLayout true; lampstand branchesBuilt 6 / cupsBuilt 22
+  / calyxesBuilt 25 / flowersBuilt 22 / pairCalyxesBuilt 3 / lampsBuilt 7
+  / flamesBuilt 7; seatHeightM 1.3716; footprint x 1.005 / z 0.390 m;
+  drawCalls 1252 (+6 — the ornament adds one merged body draw + per-part
+  lamp meshes vs the old primitives), triangles 464,908 (+122,204 — the
+  lathe/sculpt ornament), sceneChildren 14; perf 9.81 ms/frame SwiftShader
+  sanity; holyPlaceHooks flames + smoke all true; t13.allDiagnosticsMatch
+  + priorBlocksAll true; navigation routeCompleted true (lampstand detour
+  leg arrived); tour + camps + VR blocks ALL true; only the five intended
+  falses (contextLost, mostHoly overlayDefaultVisible/overlayVisible,
+  infoPanel textOnly/closed highlightPresent).
+- META-verbatim: the six rewritten lampstand META notes + lampBowl appear
+  verbatim in objectData.js.
+
+### Honesty notes
+- The COUNTS are explicit arithmetic (25:31–37) and unchanged. The
+  ORNAMENT (fluted cups, five-petalled blossoms, lobed knobs, hanging
+  leaves, spouted lamps, tripod base) is Ancient Near Eastern plant-form
+  reconstruction — a scene choice, not a biblical claim (U-23). The
+  tripod base follows Rashi on 25:31 (tradition).
+- The VERTICAL LAYOUT (18 hb = 3 cubits to the seats; arm radii/spring
+  points) is Menachot 28b TRADITION, not a biblical dimension — the text
+  gives NO height (U-10 family). Labeled in layout.js, META, objectData,
+  tour, and U-23.
+- Spout directions (six outer toward the centre, Rashi 25:37; middle
+  facing west, Menachot 98b "western lamp") are tradition, labeled.
+- Branches sweep EAST–WEST (this project's labeled scene choice; the
+  N–S reach would breach the inner south wall). The measured footprint
+  is checked for CONTAINMENT within the declared collider coverage, not
+  equality — the ornament is organic, so an exact-match assertion would
+  be dishonest.
+
+### Current state
+- Build green; full headless self-check green. New work committed
+  per the repo's established pattern.

@@ -110,11 +110,11 @@ export const TOUR_STOPS = [
     title: '9. The Golden Lampstand',
     body: [
       'The lampstand (menorah) is PURE GOLD, hammered work: base, stem, cups, calyxes, and flowers "of one piece with it," a talent of pure gold (Ex 25:31, 36, 39, explicit): six branches (three per side) and seven lamps (25:32, 37, explicit counts).',
-      'The lamps were kept burning regularly, evening to morning (Lev 24:2–4, explicit). The overall shape and size are NOT stated: the scene\'s ~2-cubit stand is inferred.',
+      'The lamps were kept burning regularly, evening to morning (Lev 24:2–4, explicit). The overall shape and size are NOT stated in the text: the scene is a realistic reconstruction (tripod base — Rashi on 25:31; semicircular arms; almond-blossom cups each with its own calyx and flower; spouted oil lamps), with the vertical layout following Menachot 28b tradition — 18 handbreadths (about 3 cubits) to the lamps\' seats — a tradition, not a biblical dimension.',
     ],
     refs: ['Ex 25:31–40', 'Ex 37:17–24', 'Lev 24:2–4'],
     entryIds: ['lampstand'],
-    pose: { pos: [-9.7, 1.8, -0.7], target: [-11.43, 0.95, 1.143] },
+    pose: { pos: [-9.7, 1.8, -0.7], target: [-11.43, 1.05, 1.143] },
   },
   {
     title: '10. The Altar of Incense',

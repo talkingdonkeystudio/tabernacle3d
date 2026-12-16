@@ -511,8 +511,10 @@ async function runSelfCheck() {
   //     -z), then west to the tent-door screen pillar gap at z = 0.46
   //     (pillars at z = 0 and z = 0.9144);
   //   * Holy Place: showbread table (north, z [-1.3716, -0.9144]) and
-  //     lampstand (south, z [0.9144, 1.3716]) — two-leg detour via z = 0.9;
-  //     the direct diagonal would graze the lampstand corner by ~0.025 m;
+  //     lampstand (south, declared footprint x [-11.94, -10.92], z [0.937,
+  //     1.349]) — the axis leg (z = 0) passes ~0.72 m clear of the stand
+  //     (player radius 0.22) and the z = 0.9 detour leg runs at x <= -12.6,
+  //     WEST of the stand's footprint — no overlap either way;
   //   * veil: the central gap |z| <= 0.1532 (pillars at z +/-0.4572) is a
   //     ~0.52 m corridor vs the 0.44 m player diameter — too fragile, so
   //     the walk crosses the veil plane through the SIDE fabric window
@@ -682,11 +684,13 @@ async function runSelfCheck() {
     legs.push(walkLeg(-8.0, 0.46));
     enteredTent = fp.position.x < TENT_ANCHORS.eastFaceX;
     // 4) Holy Place inspection point on the axis (showbread table north,
-    //    lampstand south — 0.69 m clearance each side):
+    //    lampstand south — the stand's declared footprint starts at
+    //    z = 0.937 and the table ends at z = -0.9144, so the axis leg has
+    //    ~0.72 m clearance each side at player radius 0.22):
     legs.push(walkLeg(TENT_ANCHORS.holyCenterX, 0));
-    // 5) Two-leg lampstand detour: a straight diagonal from the holy-place
-    //    point to (-12.6, 0.9) would pass ~0.025 m from the lampstand's
-    //    near corner, so go west along the axis first, then south to z = 0.9:
+    // 5) Two-leg lampstand detour (conservative): go west along the axis to
+    //    x = -12.6 (west of the stand's footprint, x >= -11.94), then south
+    //    to z = 0.9 — that leg never overlaps the stand's footprint:
     legs.push(walkLeg(-12.6, 0));
     legs.push(walkLeg(-12.6, 0.9));
     // 6) Cross the veil plane through the SIDE fabric window (|z| in

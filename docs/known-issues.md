@@ -31,9 +31,14 @@ translation claim is made anywhere in the app.
 ~5-cubit west margin (U-4) and altar/basin distances (U-5) are modeling
 choices, not Scripture. The scene must keep labeling them inferred.
 
-## KI-4 — Basin and lampstand sizes are placeholders
-No dimensions exist in the text (U-5, U-10). Josephus/Mishnah proportions
-are used and labeled inferred.
+## KI-4 — Basin size placeholder; lampstand rebuilt on tradition
+No dimensions exist in the text for either (U-5, U-10). The BASIN
+remains a placeholder (Josephus/Mishnah proportions, labeled inferred).
+The LAMPSTAND was rebuilt 2026-12-16 (T18): realistic ANE ornament +
+Menachot 28b handbreadth proportions (18 hb = 3 cubits to the lamps'
+seats) — tradition/reconstruction, labeled inferred, NOT Scripture
+(U-23); the ESV counts (22 cups / 25 calyxes / 22 flowers / 3 pairs /
+7 lamps) are explicit and unchanged.
 
 ## KI-5 — Ark placement inferred (cherubim facing explicit)
 West wall placement, poles east–west (U-7). Majority reconstruction, not

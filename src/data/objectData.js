@@ -445,8 +445,8 @@ export const OBJECTS = [
   {
     id: 'lampstand',
     name: 'The Golden Lampstand',
-    partIds: ['lampstand', 'lampBranch', 'lampCup', 'lampCalyx', 'lampFlower', 'lampFlame', 'lampUtensil'],
-    dims: `Seven lamps (Ex 25:37, explicit); six branches, three per side (25:32, explicit); cups: 3 per branch + 4 on the stem (25:33–34, explicit; 22 total derived); calyxes under each branch pair (25:35, explicit; 3 pairs derived). Overall SHAPE/SIZE not stated: ~${cubits(2)} stand height inferred. South side, opposite the table (Ex 40:24, explicit).`,
+    partIds: ['lampstand', 'lampBranch', 'lampCup', 'lampCalyx', 'lampFlower', 'lampBowl', 'lampFlame', 'lampUtensil'],
+    dims: `Seven lamps (Ex 25:37, explicit); six branches, three per side (25:32, explicit); cups: 3 per branch + 4 on the stem (25:33–34, explicit; 22 total derived); calyxes under each branch pair (25:35, explicit; 3 pairs derived). Overall SHAPE/SIZE not stated in the text: the vertical layout follows Menachot 28b TRADITION — 18 handbreadths (3 cubits, ~${cubits(3)}) to the lamps' seats — a tradition, not a biblical dimension. South side, opposite the table (Ex 40:24, explicit).`,
     materials: 'PURE GOLD, hammered work: base, stem, cups, calyxes, flowers "of one piece with it" (Ex 25:31, 36, 39, explicit; a talent of pure gold, 25:39). Tongs and trays PURE GOLD (25:38, explicit).',
     function: 'The golden lampstand (menorah), light for the Holy Place, kept burning regularly evening to morning (Lev 24:2–4, explicit). Stands SOUTH in the Holy Place, "opposite the table" (Ex 40:24, explicit).',
     refs: [
@@ -454,26 +454,27 @@ export const OBJECTS = [
       'Ex 25:37', 'Ex 25:38', 'Ex 25:39', 'Ex 37:17', 'Ex 37:19–20',
       'Ex 37:23', 'Lev 24:2–4',
     ],
-    certainty: 'explicit; shape/size inferred',
+    certainty: 'explicit; seat height from tradition (Menachot 28b); shape/size inferred',
     detail: [
       {
         key: 'theSevenLamps',
-        title: 'Explicit counts, inferred shape',
+        title: 'Explicit counts, traditional proportions, inferred shape',
         body: [
-          'The COUNTS are explicit arithmetic (25:31–36): 6 branches (3+3), 3 cups per branch + 4 on the stem = 22 cups (derived), a calyx under each pair (3 pairs derived), flowers with the cups. The SHAPE/SIZE are not stated: the ~2-cubit seven-branch stand, branch curves, and placement are inferred. The branch PLANE sweeps EAST–WEST here because the north–south reach would breach the inner south wall, a labeled scene choice.',
-          'The seven lamps give light "on the space in front of it" (25:37, direction inferred) and are kept burning regularly, evening to morning (Lev 24:2–4, explicit). Flame geometry: 6 at the branch tops + 1 at the stem top (INFERRED arrangement).',
+          'The COUNTS are explicit arithmetic (25:31–36): 6 branches (3+3), 3 cups per branch + 4 on the stem = 22 cups (derived), a calyx under each pair (3 pairs derived), flowers with the cups — each cup "with calyx and flower," the plain ESV reading (one calyx + one flower per cup). The SHAPE/SIZE are not stated: the geometry is a realistic reconstruction (tripod base on leaf-scroll feet, Rashi on 25:31; semicircular arms; fluted almond-blossom cups; spouted oil lamps), with ornament motifs as Ancient Near Eastern plant forms — INFERRED. The vertical layout follows Menachot 28b TRADITION: 18 handbreadths (3 cubits) to the lamps\' seats — a tradition, not a biblical dimension. The branch PLANE sweeps EAST–WEST here because the north–south reach would breach the inner south wall, a labeled scene choice.',
+          'The seven lamps give light "on the space in front of it" (25:37, direction inferred) and are kept burning regularly, evening to morning (Lev 24:2–4, explicit). Flame geometry: a cone flame at each lamp\'s spout (INFERRED arrangement); the six outer spouts turn toward the centre (Rashi on 25:37) and the middle lamp faces west (Menachot 98b, the "western lamp") — tradition.',
         ],
       },
       {
         key: 'parts',
         title: 'Per-part notes',
         body: [
-          'Lampstand [explicit] · refs: Ex 25:31; Ex 25:36; Ex 25:39; Ex 37:17. Lampstand of PURE GOLD, hammered work: base, stem, cups, calyxes, flowers "of one piece with it" (25:31, 36, 39, explicit; a talent of pure gold, 25:39). Fabrication is explicit; modeling as separate meshes is a scene choice, noted here.',
-          'Branch [explicit] · refs: Ex 25:32. Six branches, three on one side and three on the other (25:32, explicit). The branch PLANE is not stated: branches sweep EAST–WEST here because the north–south reach (1.72c) would breach the inner south wall (1.5c clearance), scene choice, labeled.',
-          'Cup [explicit] · refs: Ex 25:33; Ex 25:34; Ex 37:19–20. "Three cups made like almond blossoms, each with calyx and flower," per branch (25:33, explicit), and "four cups made like almond blossoms" on the lampstand itself (25:34, explicit). Cup SIZE/shape not stated, inferred.',
-          'Calyx [explicit] · refs: Ex 25:33; Ex 25:35. Cups each "with calyx and flower" (25:33, explicit) and "a calyx of one piece with it under each pair of the six branches" (25:35, explicit; the count of pairs, 3, is derived). Calyx SIZE not stated, inferred.',
-          'Flower [explicit] · refs: Ex 25:33; Ex 25:34. Flowers with the cups and branches (25:33–34, explicit). Flower SIZE not stated, inferred.',
-          'Flame [explicit] · refs: Ex 25:37; Lev 24:2–4. Seven lamps (25:37, explicit count), set up "so as to give light on the space in front of it" (25:37, direction inferred); kept burning regularly, evening to morning (Lev 24:2–4, explicit). Flame GEOMETRY and arrangement INFERRED: 6 at branch tops + 1 at the stem top.',
+          'Lampstand [explicit] · refs: Ex 25:31; Ex 25:36; Ex 25:39; Ex 37:17. Lampstand of PURE GOLD, hammered work: base, stem, cups, calyxes, flowers "of one piece with it" (25:31, 36, 39, explicit; a talent of pure gold, 25:39). The base is a tripod on leaf-scroll feet (Rashi on 25:31 — tradition; the text does not describe the base). Fabrication is explicit; modeling as separate meshes is a scene choice, noted here.',
+          'Branch [explicit] · refs: Ex 25:32. Six branches, three on one side and three on the other (25:32, explicit), as semicircular arms rising from the stem (shape INFERRED — the text gives no arm details; the vertical layout follows Menachot 28b, tradition). The branch PLANE is not stated: branches sweep EAST–WEST here because the north–south reach would breach the inner south wall, scene choice, labeled.',
+          'Cup [explicit] · refs: Ex 25:33; Ex 25:34; Ex 37:19–20. "Three cups made like almond blossoms, each with calyx and flower," per branch (25:33, explicit), and "four cups made like almond blossoms" on the lampstand itself (25:34, explicit). The fluted almond-blossom form is an Ancient Near Eastern reconstruction (INFERRED); cup SIZE not stated.',
+          'Calyx [explicit] · refs: Ex 25:33; Ex 25:35. Cups each "with calyx and flower" (25:33, explicit — one calyx per cup here, the plain ESV reading) and "a calyx of one piece with it under each pair of the six branches" (25:35, explicit; the count of pairs, 3, is derived — rendered as a lobed boss at each pair\'s spring point on the stem). Calyx SIZE not stated, inferred.',
+          'Flower [explicit] · refs: Ex 25:33; Ex 25:34. Flowers with the cups and branches (25:33–34, explicit — one blossom per cup here, the plain ESV reading). The five-petalled almond-blossom form is an Ancient Near Eastern reconstruction (INFERRED); flower SIZE not stated.',
+          'Lamp [explicit] · refs: Ex 25:37; Ex 25:31. "And the seven lamps thereof" (25:37, explicit count) — spouted oil bowls, one atop each column. The bowl shape/spout is INFERRED (the text gives no lamp details); the six outer spouts turn toward the centre (Rashi on 25:37) and the middle lamp faces west (Menachot 98b, the "western lamp") — tradition.',
+          'Flame [explicit] · refs: Ex 25:37; Lev 24:2–4. Seven lamps (25:37, explicit count), set up "so as to give light on the space in front of it" (25:37, direction inferred); kept burning regularly, evening to morning (Lev 24:2–4, explicit). Flame GEOMETRY and arrangement INFERRED: a cone flame at each lamp\'s spout (one per column).',
           'Lampstand utensils [explicit] · refs: Ex 25:38; Ex 37:23. "Its tongs and their trays shall be of pure gold" (25:38; 37:23, explicit). Plural in the text; counts (2 + 2) and placement INFERRED.',
         ],
       },
