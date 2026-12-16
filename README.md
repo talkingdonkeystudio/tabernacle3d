@@ -203,3 +203,26 @@ listed honestly in docs/known-issues.md and docs/validation-report.md.
 | `docs/known-issues.md` | Open/disputed items KI-1…KI-14 |
 | `docs/source-verses/` | ESV chapter extractions (verbatim, 20 chapters) |
 | `docs/screenshots/` | T13 headless captures |
+
+## Credits
+
+The realistic-reconstruction pass (2026-12-16, T16–T21) adapts geometry,
+materials, and effects from the [Fours/tabernacle](https://github.com/Fours/tabernacle)
+project (MIT license) — a walkable 3D reconstruction of the Tabernacle:
+
+- the Ark of the Covenant — chest, crown, ornament, rings, poles,
+  cherubim — plus its mercy-seat blood and glow effects (T16; the
+  north–south orientation of T21),
+- the woven cherubim veil (T17),
+- the lampstand's Ancient Near Eastern ornament and handbreadth
+  proportions (T18),
+- the bronze and incense altars and the raymarched fire chain
+  (volume + particles + smoke + embers), with the metal-wear shader
+  patches (T19),
+- the desert floor — terrain relief, ground scatter (rocks, pebbles,
+  dry grass, scrub), and camp tent cloth dressing (T20).
+
+Everything was ported and adapted to THIS project's ESV counts,
+coordinate conventions, and honesty/labeling rules rather than copied
+verbatim; deliberate divergences from the reference are recorded per
+task in `docs/implementation-log.md`.
