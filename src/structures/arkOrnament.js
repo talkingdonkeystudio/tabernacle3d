@@ -1,8 +1,12 @@
 // ============================================================================
 // Ark ornament — realistic reconstruction (port of the reference project's
-// ornament.js helpers + arkOrnament.js, adapted to this project's orientation:
-// the ark's LONG axis runs along X (east–west), the poles run E–W, and the
-// rings sit on the N/S faces).
+// ornament.js helpers + arkOrnament.js). The builders are dimension-driven:
+// `lengthM` is the chest's X extent and `widthM` its Z extent (hx =
+// lengthM/2, hz = widthM/2), so they are orientation-neutral. This
+// project's ark (T21): the LONG axis runs along Z (north–south), the poles
+// run E–W, and the rings sit on the N/S faces near the E/W corners — the
+// builder is called with the swapped extents (lengthM = the ark's width,
+// widthM = the ark's length).
 // ----------------------------------------------------------------------------
 // HONESTY: the text gives only the crown — "thou shalt make a mercy seat...
 // and thou shalt make a molding of gold round about it" (Ex 25:11; 37:2, the
@@ -397,13 +401,13 @@ export function arkCrownGeometry(d) {
  * text names only the crown, Ex 25:11). d: the ark's dimensions in meters:
  * { lengthM, widthM, H, FH, FS, SEAT_TOP, CW, C_BELOW, C_LIP, ringX, ringY }.
  *
- * Orientation note (this project): the LONG axis runs along X, the rings sit
- * on the N/S faces (z = ±widthM/2) near the E/W ends, so the ring-side panel
+ * Orientation note (this project): the LONG axis runs along Z, the rings sit
+ * on the N/S faces (z = ±widthM/2) near the E/W corners, so the ring-side panel
  * treatment (central panel + side panels above the rings + lobed plates
  * behind the rings) goes on the N/S faces, and the single-panel treatment
- * with the central medallion on the E/W faces. The reference project had the
- * reverse (its length ran N–S); the treatment follows the face that carries
- * the rings either way.
+ * with the central medallion on the E/W faces. The treatment follows the
+ * face that carries the rings either way (the reference project had the
+ * reverse: its length ran N–S with the same ring placement).
  */
 export function arkOrnamentParts(d) {
   const { lengthM, widthM, H, FH, FS, SEAT_TOP, CW, C_BELOW, C_LIP, ringX, ringY } = d;
@@ -539,8 +543,9 @@ export function arkOrnamentParts(d) {
 
   // Mercy seat border inside the crown: a beaded edge, a frieze of palmettes and almond buds
   // linked by arcs, rosettes at the corners, then a half-round rail.
-  // Lid plane: x along the ark's length (X), y across (Z), z up. The frieze stops short of
-  // the cherubim's feet at the ends, so the seat around them stays plain.
+  // Lid plane: x across the ark's breadth (X), y along its length (Z), z up. The frieze stops short of
+  // the cherubim's feet at the ends (the figures stand at the N–S ends, on the
+  // centre line x ≈ 0), so the seat around them stays plain.
   {
     const r = new Relief();
     const hu = hx, hv = hz;
@@ -574,7 +579,7 @@ export function arkOrnamentParts(d) {
       for (let i = 0; i <= n; i++) {
         const s = s0 + ((s1 - s0) * i) / n;
         const [x, y] = at(s, base);
-        const blocked = e.t[1] !== 0 && Math.abs(y) < 0.12; // under the cherubim's feet
+        const blocked = e.t[0] !== 0 && Math.abs(x) < 0.12; // under the cherubim's feet (N/S-end edges, centre line)
         if (blocked) { prev = null; continue; }
         if (i % 2 === 0) r.palmette(x, y, ang, 0.042);
         else r.bud(x, y, ang, 0.04);

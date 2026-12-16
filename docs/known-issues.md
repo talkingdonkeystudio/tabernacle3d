@@ -41,10 +41,13 @@ seats) — tradition/reconstruction, labeled inferred, NOT Scripture
 7 lamps) are explicit and unchanged.
 
 ## KI-5 — Ark placement inferred (cherubim facing explicit)
-West wall placement, poles east–west (U-7). Majority reconstruction, not
-explicit. The cherubim facing is NOT inferred: 25:20 is explicit ("their
-faces one to another… toward the mercy seat"); with the ark's long axis
-east–west they stand at the two ends facing each other.
+West wall placement (U-7). Majority reconstruction, not explicit. Since
+T21 (2026-12-16) the LONG axis runs north–south with the carrying poles
+east–west toward the veil — a scene choice matching the reference
+reconstruction, still not explicit. The cherubim facing is NOT inferred:
+25:20 is explicit ("their faces one to another… toward the mercy seat");
+with the long axis north–south they stand at the two N–S ends facing each
+other along the axis (neither faces the veil).
 
 ## KI-6 — Veil size inferred (implemented per scene choice)
 No dimension in text (U-3); the scene assumes the full interior width

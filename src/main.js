@@ -269,7 +269,7 @@ if (loadingEl) loadingEl.remove();
 const SHOT_PRESETS = {
   court: { pos: [30, 17, 26], target: [-8, 1.2, 0] },
   cutaway: { pos: [7, 7.5, 15], target: [-13.716, 2.2, 0], cutaway: true },
-  ark: { pos: [-17.55, 1.55, 1.05], target: [-19.317, 0.85, 0] },
+  ark: { pos: [-16.3, 1.7, 1.5], target: [-19.55, 0.55, 0] },
 };
 
 sceneManager.start(() => {
@@ -701,8 +701,9 @@ async function runSelfCheck() {
     //    scene choice; the central gap is too fragile at 0.52 m wide):
     legs.push(walkLeg(-16.8, 0.9));
     crossedVeil = fp.position.x < BOUNDARIES.veilPlaneX;
-    // 7) Most Holy inspection point, east of the ark (face -18.7452,
-    //    clearance 0.457 m) and clear of the west wall:
+    // 7) Most Holy inspection point, east of the ark (body face -19.2024,
+    //    clearance 0.914 m), clear of the west wall, and ~0.7 m clear of
+    //    the pole ends (x ≈ -17.945, z = ±0.62 — poles not collided):
     legs.push(walkLeg(TENT_ANCHORS.mostHolyCenterX, 0));
     routeCompleted = legs.every((l) => l.arrived);
     // Eye height is only written by step() (enable() sets rotation only),

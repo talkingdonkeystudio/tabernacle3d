@@ -6,8 +6,9 @@
 // 16:14–15; 1 Kings 8:6–9; Hebrews 9:3–5.
 // ----------------------------------------------------------------------------
 // Builds (port of the reference project's realistic ark, adapted to this
-// project's orientation — the LONG axis runs east–west, the poles run E–W,
-// the rings sit on the N/S faces):
+// project's orientation — a scene choice, U-7: the LONG axis runs
+// north–south, the poles run E–W with their ends toward the veil (1 Kgs
+// 8:8), the rings sit on the N/S faces near the E/W corners):
 //   * Ark: 2.5 × 1.5 × 1.5 cubits (25:10–11; 37:1–2 — explicit), acacia
 //     overlaid with pure gold inside and outside; a gold crown/cornice
 //     (zer, 25:11; 37:2 — explicit; profile inferred) round the top, a
@@ -99,7 +100,7 @@ export function buildMostHolyPlace(materials) {
       heightM: 0, // chest rim height (feet included)
       centerM: { x: 0, z: 0 },
       ringHeightM: 0, // ring/pole axis height above the floor
-      ringXOffsetM: 0, // |ring x − ark center x| (inset from the ends)
+      ringXOffsetM: 0, // |ring x − ark center x| (inset from the E/W edges)
       poleLineZM: 0, // |z| of the pole/ring lines outside the N/S faces
       poleAxisYM: 0,
       poleWestEndM: 0,
@@ -122,8 +123,8 @@ export function buildMostHolyPlace(materials) {
       wingsBuilt: 0, // 4 — TWO per cherub (form: rabbinic tradition, Sukkah 5b)
       featherBladesBuilt: 0, // 2 × FEATHER_BLADES_PER_CHERUB (inferred detail)
       kneeling: false, // form label (Sukkah 5b tradition), not a dimension
-      westFacing: null, // '+x' / '-x' — explicit orientation (25:20; D-7)
-      eastFacing: null,
+      northFacing: null, // '+z' / '-z' — explicit orientation (25:20; D-7)
+      southFacing: null,
       facesEachOther: false,
       wingsOvershadowSeat: false, // both wing-bone tips of each cherub above the seat, over it
       wingTipHeightAboveSeatM: 0, // measured from the built geometry (tradition: ~10 hb)
@@ -169,14 +170,14 @@ export function buildMostHolyPlace(materials) {
       id: 'arkRings',
       refs: ['Ex 25:12', 'Ex 37:3'],
       certainty: 'explicit',
-      note: 'Four gold rings cast for the ark, two on one side and two on the other, at its four corners (25:12; 37:3, explicit count + relation). Exact offsets not stated, inferred: near the ends on the pole lines, on short staples.',
+      note: 'Four gold rings cast for the ark, two on one side and two on the other, at its four corners (25:12; 37:3, explicit count + relation). Exact offsets not stated, inferred: near the corners on the pole lines just outside the N/S faces, on short staples.',
     },
     arkPoles: {
       label: 'Carrying poles',
       id: 'arkPoles',
       refs: ['Ex 25:13', 'Ex 25:14', 'Ex 25:15', 'Ex 37:4', 'Ex 37:5', '1 Kgs 8:8'],
       certainty: 'explicit',
-      note: 'Poles of acacia wood overlaid with gold, put into the rings to carry the ark (25:13–14; 37:4–5, explicit material). "The poles shall be in the rings of the ark; they shall not be taken from it" (25:15, explicit: ALWAYS in the rings; the scene never shows bare rings). COUNT (2: one per long side, through both collinear rings on it; mirrors 27:6–7) and LENGTH are INFERRED within the 1 Kgs 8:8 bounds (ends noticeable beyond the ark toward the veil, yet inside the tent; west ends clear the wall).',
+      note: 'Poles of acacia wood overlaid with gold, put into the rings to carry the ark (25:13–14; 37:4–5, explicit material). "The poles shall be in the rings of the ark; they shall not be taken from it" (25:15, explicit: ALWAYS in the rings; the scene never shows bare rings). COUNT (2: one per ring-bearing side, through both collinear rings on it; mirrors 27:6–7) and LENGTH are INFERRED within the 1 Kgs 8:8 bounds (ends noticeable beyond the ark toward the veil, yet inside the tent; west ends clear the wall).',
     },
     mercySeat: {
       label: 'Mercy seat',
@@ -189,7 +190,7 @@ export function buildMostHolyPlace(materials) {
       label: 'Cherubim',
       refs: ['Ex 25:18', 'Ex 25:19', 'Ex 25:20', 'Ex 37:7', 'Ex 37:8', 'Ex 37:9', '1 Kgs 8:7'],
       certainty: 'explicit',
-      note: 'TWO cherubim of HAMMERED GOLD at the two ENDS of the mercy seat (25:18; 37:7–8, explicit). "Of one piece with the mercy seat he made the cherubim" (37:8, explicit): the separate meshes are a scene REPRESENTATION of that scriptural unity (as with the lampstand, 25:36). Wings spread out ABOVE, overshadowing the mercy seat (25:20; 37:9; cf. 1 Kgs 8:7, explicit); faces ONE TOWARD ANOTHER, toward the mercy seat (25:20; 37:9, explicit): with the long axis E–W, the west cherub faces east and the east cherub faces west. FIGURE FORM follows the RABBINIC TRADITION of winged figures with childlike faces (Sukkah 5b; Rashi on 25:18): kneeling, heads bowed toward the seat, hands joined, wings raised and spread forward so the tips nearly meet above the seat\'s centre; wing tips ~10 handbreadths above the seat (tradition, not a biblical dimension). The text gives NO figure details — the shaping (kneeling SDF-sculpted body, layered feather wings) is INFERRED. NOTE: an earlier build in this project followed Ezek 1:5–11 (four wings, straight legs, cloven feet); that prophetic vision describes a different context — the tradition followed here is a labeled choice.',
+      note: 'TWO cherubim of HAMMERED GOLD at the two ENDS of the mercy seat (25:18; 37:7–8, explicit). "Of one piece with the mercy seat he made the cherubim" (37:8, explicit): the separate meshes are a scene REPRESENTATION of that scriptural unity (as with the lampstand, 25:36). Wings spread out ABOVE, overshadowing the mercy seat (25:20; 37:9; cf. 1 Kgs 8:7, explicit); faces ONE TOWARD ANOTHER, toward the mercy seat (25:20; 37:9, explicit): with the long axis N–S, the north cherub faces south and the south cherub faces north. FIGURE FORM follows the RABBINIC TRADITION of winged figures with childlike faces (Sukkah 5b; Rashi on 25:18): kneeling, heads bowed toward the seat, hands joined, wings raised and spread forward so the tips nearly meet above the seat\'s centre; wing tips ~10 handbreadths above the seat (tradition, not a biblical dimension). The text gives NO figure details — the shaping (kneeling SDF-sculpted body, layered feather wings) is INFERRED. NOTE: an earlier build in this project followed Ezek 1:5–11 (four wings, straight legs, cloven feet); that prophetic vision describes a different context — the tradition followed here is a labeled choice.',
     },
     tablets: {
       label: 'Tablets of the covenant',
@@ -232,10 +233,10 @@ export function buildMostHolyPlace(materials) {
   arkGroup.name = 'mostHolyPlace.ark';
   const cherubGroup = new THREE.Group();
   cherubGroup.name = 'mostHolyPlace.cherubim';
-  const cherubWest = new THREE.Group();
-  cherubWest.name = 'mostHolyPlace.cherubWest';
-  const cherubEast = new THREE.Group();
-  cherubEast.name = 'mostHolyPlace.cherubEast';
+  const cherubNorth = new THREE.Group();
+  cherubNorth.name = 'mostHolyPlace.cherubNorth';
+  const cherubSouth = new THREE.Group();
+  cherubSouth.name = 'mostHolyPlace.cherubSouth';
   const contentsGroup = new THREE.Group();
   contentsGroup.name = 'mostHolyPlace.contents';
   const tabletsGroup = new THREE.Group();
@@ -243,7 +244,7 @@ export function buildMostHolyPlace(materials) {
   const overlayGroup = new THREE.Group();
   overlayGroup.name = 'mostHolyPlace.contentsOverlay';
   group.add(arkGroup, cherubGroup, contentsGroup);
-  cherubGroup.add(cherubWest, cherubEast);
+  cherubGroup.add(cherubNorth, cherubSouth);
   contentsGroup.add(tabletsGroup, overlayGroup);
 
   // ==================================================================
@@ -252,14 +253,14 @@ export function buildMostHolyPlace(materials) {
   const A = ARK;
   const P = ARK_POLES;
   const D = A.detail;
-  const cx = A.center.x; // -19.317 (against the west wall — U-7, inferred)
+  const cx = A.center.x; // -19.5453 (against the west wall — U-7, inferred)
   const cz = A.center.z; // 0
   group.position.set(cx, 0, cz);
   const eps = 1e-9;
   const near = (a, b) => Math.abs(a - b) <= eps;
 
-  const L = A.lengthM; // along X (poles E–W)
-  const W = A.widthM; // along Z
+  const L = A.lengthM; // along Z (north–south long axis, scene choice U-7)
+  const W = A.widthM; // along X
   const H = A.heightM; // chest rim, feet included
   const KT = A.mercySeat.thicknessM; // mercy seat slab (1 handbreadth)
   const FH = D.footHeightM;
@@ -270,8 +271,8 @@ export function buildMostHolyPlace(materials) {
   const SEAT_TOP = H + KT;
   const RING_R = P.ringRadiusM;
   const RING_T = P.ringTubeM;
-  const ringX = L / 2 - P.ringInsetM; // ring x-offset from the centre
-  const ringZ = W / 2 + P.poleLineOffsetM; // pole/ring line, just outside the N/S faces
+  const ringX = W / 2 - P.ringInsetM; // ring x-offset from the centre (inset from the E/W edges)
+  const ringZ = L / 2 + P.poleLineOffsetM; // pole/ring line, just outside the N/S faces
 
   // D-6 SEE-THROUGH VIEW: bodyMat/seatMat/cherubMat are PRIVATE CLONES of
   // the shared catalog materials (goldOverlay/goldSolid are also used by the
@@ -292,24 +293,27 @@ export function buildMostHolyPlace(materials) {
   // rendering convention, cf. the showbread table).
   // ------------------------------------------------------------------
   const chest = new THREE.Mesh(
-    boxPart(L, H - FH, W, [0, (H + FH) / 2, 0]),
+    boxPart(W, H - FH, L, [0, (H + FH) / 2, 0]),
     bodyMat,
   );
   chest.castShadow = true;
   chest.receiveShadow = true;
   arkGroup.add(tag(chest, 'arkBody'));
   diagnostics.ark.bodyBuilt = true;
-  diagnostics.ark.footprintM = { x: L, z: W };
+  diagnostics.ark.footprintM = { x: W, z: L };
   diagnostics.ark.heightM = H;
   diagnostics.ark.centerM = { x: cx, z: cz };
 
   // ------------------------------------------------------------------
   // CROWN (zer) — "a molding of gold round about it" (25:11; 37:2 —
   // explicit; profile/dims inferred). Its own mesh so the EXPLICIT element
-  // keeps its own metadata.
+  // keeps its own metadata. The builders are dimension-driven: lengthM is
+  // the chest's X extent, widthM its Z extent (hx = lengthM/2, hz =
+  // widthM/2) — with the long axis N–S the ark's WIDTH goes in along X and
+  // its LENGTH along Z.
   // ------------------------------------------------------------------
   const crown = new THREE.Mesh(
-    arkCrownGeometry({ lengthM: L, widthM: W, H, SEAT_TOP, CW, C_BELOW, C_LIP }),
+    arkCrownGeometry({ lengthM: W, widthM: L, H, SEAT_TOP, CW, C_BELOW, C_LIP }),
     seatMat,
   );
   crown.castShadow = true;
@@ -325,8 +329,8 @@ export function buildMostHolyPlace(materials) {
   const ornament = new THREE.Mesh(
     merge(
       arkOrnamentParts({
-        lengthM: L,
-        widthM: W,
+        lengthM: W, // the chest's X extent (see the crown note above)
+        widthM: L, // the chest's Z extent
         H,
         FH,
         FS,
@@ -348,8 +352,9 @@ export function buildMostHolyPlace(materials) {
 
   // ------------------------------------------------------------------
   // RINGS + STAPLES — 4 gold rings at the chest's corners (25:12; 37:3 —
-  // explicit; offsets/dims inferred), each on a short staple at the face;
-  // the ring tube embeds slightly in the face.
+  // explicit; offsets/dims inferred), each on a short staple at the N/S
+  // face near the E/W corner; the ring tube embeds slightly in the face.
+  // The ring holes run E–W (the poles' direction).
   // ------------------------------------------------------------------
   const ringParts = [];
   for (const sx of [-1, 1]) {
@@ -365,7 +370,7 @@ export function buildMostHolyPlace(materials) {
           RING_T * 2.2,
           RING_T * 3,
           RING_T * 2.4,
-          [sx * ringX, P.ringHeightM + RING_R * 0.55, sz * (W / 2 + RING_T)],
+          [sx * ringX, P.ringHeightM + RING_R * 0.55, sz * (L / 2 + RING_T)],
         ),
       );
     }
@@ -379,10 +384,11 @@ export function buildMostHolyPlace(materials) {
   diagnostics.ark.poleLineZM = ringZ;
 
   // ------------------------------------------------------------------
-  // POLES — 2 acacia+gold poles, one per long (N/S) side, each threading
-  // that side's two collinear rings (INFERRED count — geometrically
-  // necessary reading; mirrors the burnt-offering altar pattern, 27:6–7).
-  // ALWAYS in the rings (25:15 — explicit). West end stops P.westClearanceM
+  // POLES — 2 acacia+gold poles, one per ring-bearing (N/S) side, each
+  // threading that side's two collinear rings (INFERRED count —
+  // geometrically necessary reading; mirrors the burnt-offering altar
+  // pattern, 27:6–7). ALWAYS in the rings (25:15 — explicit). The poles run
+  // E–W, ends toward the veil (1 Kgs 8:8). West end stops P.westClearanceM
   // clear of the inner west wall face; length inferred within the
   // 1 Kgs 8:8 bounds (layout.js). Poles REST in the rings: axis height =
   // ringHeight − (ringRadius − ringTube) + poleRadius (P.poleHeightM).
@@ -424,10 +430,11 @@ export function buildMostHolyPlace(materials) {
   // ------------------------------------------------------------------
   // MERCY SEAT — pure gold slab, 2.5 × 1.5c (25:17; 37:6 — explicit), one
   // handbreadth thick (Sukkah 5a tradition — inferred value), resting
-  // inside the crown and lidding the ark.
+  // inside the crown and lidding the ark. Same footprint as the chest:
+  // lengthM (2.5c) along Z, widthM (1.5c) along X.
   // ------------------------------------------------------------------
   const seat = new THREE.Mesh(
-    boxPart(A.mercySeat.lengthM, KT, A.mercySeat.widthM, [0, H + KT / 2, 0]),
+    boxPart(A.mercySeat.widthM, KT, A.mercySeat.lengthM, [0, H + KT / 2, 0]),
     seatMat,
   );
   seat.castShadow = true;
@@ -447,38 +454,38 @@ export function buildMostHolyPlace(materials) {
   // are a REPRESENTATION of that unity. Form: rabbinic tradition
   // (Sukkah 5b; Rashi on 25:18) — see arkCherubim.js.
   // ------------------------------------------------------------------
-  const FACING = { west: '+x', east: '-x' }; // explicit (25:20; D-7)
+  const FACING = { north: '+z', south: '-z' }; // explicit (25:20; D-7)
   const cherub = cherubGeometry(); // local frame: +z faces, knees at z = 0
   const zc = L / 2 - D.cherubKneesM; // knees this far in from each end
-  // West cherub: faces +x (east, toward the veil) → rotate +π/2 about Y.
-  // East cherub: faces -x (west) → rotate -π/2 about Y. The transform is
-  // BAKED into the geometry (ark-local coordinates); the wing-tip check
-  // below re-applies the same matrices.
-  const westXform = new THREE.Matrix4()
-    .makeRotationY(Math.PI / 2)
-    .setPosition(-zc, SEAT_TOP, 0);
-  const eastXform = new THREE.Matrix4()
-    .makeRotationY(-Math.PI / 2)
-    .setPosition(zc, SEAT_TOP, 0);
-  const westGeo = cherub.clone().applyMatrix4(westXform);
-  const eastGeo = cherub.clone().applyMatrix4(eastXform);
+  // North cherub: faces +z (south, toward the seat/other cherub) → no
+  // rotation. South cherub: faces -z (north) → rotate π about Y. The
+  // transform is BAKED into the geometry (ark-local coordinates); the
+  // wing-tip check below re-applies the same matrices.
+  const northXform = new THREE.Matrix4()
+    .makeRotationY(0)
+    .setPosition(0, SEAT_TOP, -zc);
+  const southXform = new THREE.Matrix4()
+    .makeRotationY(Math.PI)
+    .setPosition(0, SEAT_TOP, zc);
+  const northGeo = cherub.clone().applyMatrix4(northXform);
+  const southGeo = cherub.clone().applyMatrix4(southXform);
   cherub.dispose();
 
-  const westMesh = new THREE.Mesh(westGeo, cherubMat);
-  westMesh.castShadow = true;
-  cherubWest.add(tag(westMesh, 'cherubim'));
-  const eastMesh = new THREE.Mesh(eastGeo, cherubMat);
-  eastMesh.castShadow = true;
-  cherubEast.add(tag(eastMesh, 'cherubim'));
+  const northMesh = new THREE.Mesh(northGeo, cherubMat);
+  northMesh.castShadow = true;
+  cherubNorth.add(tag(northMesh, 'cherubim'));
+  const southMesh = new THREE.Mesh(southGeo, cherubMat);
+  southMesh.castShadow = true;
+  cherubSouth.add(tag(southMesh, 'cherubim'));
   diagnostics.cherubim.built = 2;
   diagnostics.cherubim.wingsBuilt = 4; // two per cherub (form: tradition)
   diagnostics.cherubim.featherBladesBuilt = 2 * FEATHER_BLADES_PER_CHERUB;
   diagnostics.cherubim.kneeling = true; // form label (Sukkah 5b tradition)
-  diagnostics.cherubim.westFacing = FACING.west;
-  diagnostics.cherubim.eastFacing = FACING.east;
+  diagnostics.cherubim.northFacing = FACING.north;
+  diagnostics.cherubim.southFacing = FACING.south;
   diagnostics.cherubim.facesEachOther =
-    diagnostics.cherubim.westFacing === '+x' &&
-    diagnostics.cherubim.eastFacing === '-x';
+    diagnostics.cherubim.northFacing === '+z' &&
+    diagnostics.cherubim.southFacing === '-z';
 
   // ==================================================================
   // CONTENTS — tablets by default (25:16; 1 Kgs 8:9); manna urn + Aaron's
@@ -509,24 +516,28 @@ export function buildMostHolyPlace(materials) {
   diagnostics.contents.tabletsDefaultVisible = tabletsGroup.visible; // true
 
   // Manna urn — golden vessel (Heb 9:4; Ex 16:33–34). Shape INFERRED
-  // (tapered jar). Inside the ark, west of the tablets.
+  // (tapered jar). Inside the ark, west of the tablets (the chest's X
+  // extent is now the 1.5c breadth, so the urn sits close to the west
+  // face — inferred placement).
   const urn = new THREE.Mesh(
     new THREE.CylinderGeometry(cubits(0.14), cubits(0.18), cubits(0.3), 12),
     materials.goldSolid,
   );
-  urn.position.set(-cubits(0.6), cubits(0.15), 0);
+  urn.position.set(-cubits(0.42), cubits(0.15), 0);
   overlayGroup.add(tag(urn, 'mannaUrn'));
   diagnostics.contents.mannaUrnBuilt += 1;
 
   // Aaron's rod — the budded staff of the house of Levi (Num 17:8, 10;
   // Heb 9:4). Acacia wood (materials.acaciaWood); the budding is
-  // historical narrative, not depicted. Lying inside the ark.
+  // historical narrative, not depicted. Lying inside the ark along the
+  // long (N–S) axis — the 1.8c rod no longer fits along the 1.5c X
+  // extent — east of the tablets (inferred placement).
   const rod = new THREE.Mesh(
     new THREE.CylinderGeometry(cubits(0.03), cubits(0.03), cubits(1.8), 8),
     materials.acaciaWood,
   );
-  rod.rotation.z = Math.PI / 2; // lying E–W
-  rod.position.set(cubits(0.3), cubits(0.05), cubits(0.55));
+  rod.rotation.x = Math.PI / 2; // lying N–S
+  rod.position.set(cubits(0.3), cubits(0.05), 0);
   overlayGroup.add(tag(rod, 'aaronsRod'));
   diagnostics.contents.aaronsRodBuilt += 1;
 
@@ -689,8 +700,8 @@ float msNoise(vec3 p) {
   // baked into the geometry, so the tips are placed with the same
   // matrices + the group's world position. No thresholds.
   // ------------------------------------------------------------------
-  const westEndX = cx - L / 2;
-  const eastEndX = cx + L / 2;
+  const northEndZ = cz - L / 2;
+  const southEndZ = cz + L / 2;
   const tip = new THREE.Vector3();
   const tipWorld = (xform, [tx, ty, tz]) =>
     tip.set(tx, ty, tz).applyMatrix4(xform).add(group.position);
@@ -699,17 +710,17 @@ float msNoise(vec3 p) {
       tipWorld(xform, t);
       return (
         tip.y > SEAT_TOP &&
-        tip.x >= westEndX &&
-        tip.x <= eastEndX &&
-        Math.abs(tip.z - cz) <= W / 2
+        tip.z >= northEndZ &&
+        tip.z <= southEndZ &&
+        Math.abs(tip.x - cx) <= W / 2
       );
     });
   diagnostics.cherubim.wingsOvershadowSeat =
-    tipOverSeat(westXform) && tipOverSeat(eastXform);
+    tipOverSeat(northXform) && tipOverSeat(southXform);
   // Measured fact: the wing-bone tip's height above the seat (the
   // Sukkah 5b tradition says ~10 handbreadths — a tradition, not a
   // biblical dimension; the built sculpture reports its own height).
-  tipWorld(westXform, WING_TIPS[0]);
+  tipWorld(northXform, WING_TIPS[0]);
   diagnostics.cherubim.wingTipHeightAboveSeatM = tip.y - SEAT_TOP;
 
   // ------------------------------------------------------------------
@@ -726,8 +737,8 @@ float msNoise(vec3 p) {
     ak.crownBuilt === true && // explicit (25:11)
     ak.ornamentBuilt === true && // inferred reconstruction
     ak.feetBuilt === 4 &&
-    near(ak.footprintM.x, A.lengthM) &&
-    near(ak.footprintM.z, A.widthM) &&
+    near(ak.footprintM.x, A.widthM) &&
+    near(ak.footprintM.z, A.lengthM) &&
     near(ak.heightM, A.heightM) &&
     near(ak.centerM.x, A.center.x) &&
     near(ak.centerM.z, A.center.z) &&
@@ -735,8 +746,8 @@ float msNoise(vec3 p) {
     ak.ringsBuilt === 4 && // explicit (25:12; 37:3)
     ak.polesBuilt === P.count && // INFERRED count (2)
     near(ak.ringHeightM, P.ringHeightM) &&
-    near(ak.ringXOffsetM, L / 2 - P.ringInsetM) &&
-    near(ak.poleLineZM, W / 2 + P.poleLineOffsetM) &&
+    near(ak.ringXOffsetM, W / 2 - P.ringInsetM) &&
+    near(ak.poleLineZM, L / 2 + P.poleLineOffsetM) &&
     near(ak.poleAxisYM, P.poleHeightM) &&
     near(ak.poleWestEndM, TENT_ANCHORS.innerWestX + P.westClearanceM) &&
     near(

@@ -2272,3 +2272,122 @@ camp cloth dressing live on the dev server (http://localhost:5173/),
 self-check green, docs (U-25, this log, task-tracker T20) synced.
 Scene: 15 direct children, 1191 draw calls, ~1.91M triangles (instanced
 scatter), 25 catalog materials, 29 info entries.
+
+## 2026-12-16 — Ark orientation: long axis N–S, poles E–W toward the veil (VERIFIED)
+
+### Scope (as executed)
+Rebuild the ark so its LONG axis runs north–south and its carrying poles
+run east–west with their ends toward the veil, matching the reference
+reconstruction (github.com/Fours/tabernacle ark.js) — T16 had built the
+ark E–W long. The text never states the orientation (U-7); this is a
+scene choice grounded in the reference + the 1 Kgs 8:8 "before the
+inner sanctuary" bounds reading already encoded in layout.js ARK_POLES.
+The explicit 25:20 cherub facing (faces one to another, toward the mercy
+seat) is preserved — now ALONG the long axis (north cherub faces south,
+south cherub faces north). All ESV counts and honesty rules kept
+(userData.biblical on every mesh, INFERRED labels, diagnostics +
+matchesLayout vs layout.js). Also updated the tour stop 13 camera (and
+SHOT_PRESETS.ark, stop 12 target, VR mostHoly viewpoint) so the WHOLE
+ark — chest, cherubim, both poles to their ends — is in frame.
+
+### Changed
+- `src/config/layout.js` — ARK comment block + axis comments (lengthM is
+  the Z extent, widthM the X extent); `center.x = innerWestX + 0.5c
+  clearance + 0.75c (pole ring inset) = −19.5453` (the inferred
+  0.5c west-wall clearance now measured to the NARROWER 1.5c X face);
+  ARK_POLES geometry comment (poles run E–W on the N/S pole lines, ring
+  inset 0.2c from each E/W edge); collider footprint swap (x span =
+  crown width [−19.9202, −19.1704], z span = length + margin).
+- `src/structures/mostHolyPlace.js` — native rebuild (NOT a group
+  rotation; object space stays world-aligned): chest/seat footprints
+  L = 2.5c along Z, W = 1.5c along X; crown/molding/ornament/seat/
+  rings/staples called with swapped dims (the builders are
+  dimension-driven); poles unchanged along X at z = ±(L/2 +
+  poleLineOffsetM) = ±0.6205; cherub groups renamed `cherubNorth` /
+  `cherubSouth` facing each other along Z; wing-tip check re-applies the
+  new baked transforms; urn moved to x = −0.42c (the old −0.6c would
+  have poked through the narrower X face); Aaron's rod re-laid along Z
+  (the 1.8c rod exceeds the 1.5c X extent); BLOOD_FIELD kept (z half
+  0.27 < 0.3505 knee line; the east-run detail is unchanged because
+  object space = world space); diagnostics renamed (northFacing '+z' /
+  southFacing '−z'); matchesLayout extended with the new footprint/
+  pole facts.
+- `src/structures/arkOrnament.js` — header + orientation note; frieze
+  cherub-feet keep-out flipped to the N/S ends (feet on the centre line,
+  |x| < 0.12); logic otherwise dimension-driven and unchanged.
+- `src/structures/arkCherubim.js` — header/orientation note only
+  (geometry unchanged; transforms supplied by mostHolyPlace).
+- `src/scene/arkGlow.js` — ARK_BOX swapped to the new footprint.
+- `src/data/objectData.js` — ark card dims/orientation notes synced;
+  three META part-notes verbatim (the 11/11 verbatim check passes).
+- `src/data/tourContent.js` — stop 12 target x −19.3 → −19.55 (new
+  ark centre); stop 13 pose → pos [−16.3, 1.7, 1.5], target [−19.55,
+  0.55, 0]: stands east of the pole ends (x ≈ −17.945) and tilts down so
+  the WHOLE assembly is framed — verified by the raycast + frustum
+  harness at 16:9 AND 4:3 (max |ndc| 0.77).
+- `src/main.js` — SHOT_PRESETS.ark mirrors the new stop 13 pose;
+  walk-route comment updated (body east face −19.2024, clearance
+  0.914 m; the route crosses the pole lines east of the pole ends —
+  poles deliberately not collided).
+- `src/vr/vrMode.js` — mostHoly viewpoint now DERIVED from ARK (0.85 m
+  east of the new east face; lookAt ARK.center), replacing the old
+  hard-coded −17.9 / −18.7452 / −19.317.
+
+### Verification
+- Headless geometry test (stubbed materials, temp .mjs): ALL PASS —
+  matchesLayout; chest + seat footprints x = 0.6858 (W) / z = 1.1430
+  (L) centred at ARK.center; rings inset from the E/W edges (0.2515 <
+  0.3429); each pole threads both rings on its line and the pole lines
+  (z ±0.6205) stand outside the N/S faces (±0.5715); pole ends match the
+  formula (−20.0025 / −17.9451); cherubim face each other; wings
+  overshadow the seat (tips 0.722 m above the seat); tablets, urn, and
+  rod all fit inside the chest.
+- Pose harness: the OLD stop 13 pose clips BOTH pole ends out of frame
+  (max |ndc| 2.15) — confirming the camera had to move; candidate H
+  passes with blocked 0 / missed 0 / outside 0 and margin max |ndc|
+  0.77 at both aspect ratios.
+- META-verbatim check (temp .mjs): 11/11 mostHolyPlace.js META notes
+  appear verbatim in objectData.js.
+- No stale references: cherubWest/cherubEast/westFacing/eastFacing, the
+  old centre −19.317, and the old east face −18.7452 are gone from
+  src/ (grep clean).
+- `npm run build` green (47 modules).
+- FULL headless self-check (Edge headless + SwiftShader, first attempt):
+  consoleClean 0 errors, sceneChildren 15, drawCalls 1191 (unchanged),
+  triangles 1,912,362 (+4,296 — ornament frieze/feet geometry; counts
+  are informational, not asserted), materials 25 catalogValid,
+  mostHoly.matchesLayout true (footprint 0.6858 × 1.1430, centre
+  −19.5453, pole span [−20.0025, −17.9451], clearsWestWall +
+  clearsVeil, northFacing '+z' / southFacing '−z', facesEachOther,
+  wingsOvershadowSeat), arkContentsHook all true (tablets default,
+  overlay toggles both ways), groundScatter.allOk + camps.matchesLayout
+  true (T20 intact), t13.allDiagnosticsMatch + priorBlocksAll +
+  responsiveAll true, navigation mostHolyReached + routeCompleted, VR
+  viewpoint tests pass with the derived mostHoly viewpoint, tour
+  walkAllStops/toggles/exit/restart all green; only the five intended
+  falses (contextLost false, overlay default/visible flags, two
+  infoPanel highlightPresent flags).
+
+### Honesty notes
+- The text never states the ark's orientation, which way it faces, or
+  that its poles point toward the veil: N–S long axis + E–W poles is a
+  SCENE CHOICE (U-7), grounded in the reference reconstruction + the 1
+  Kgs 8:8 bounds reading. The cherub facing one another is the only
+  explicit part (25:20), now expressed along the long axis; under the
+  new orientation NEITHER cherub faces the veil (earlier 2026-12-13
+  wording superseded).
+- Ring/pole geometry stays on the explicit text (rings at the chest
+  corners, poles not withdrawn, 25:12–15): poles remain 4.5c × 2, the
+  0.5c west clearance remains inferred, ring inset 0.2c + ring/pole
+  radii remain inferred detail (U-21).
+- The tour pose, SHOT_PRESETS, and VR viewpoint placements are scene
+  choices (U-17); the raycast/frustum verification is engineering, not
+  a biblical claim.
+
+### Current state
+Ark orientation shipped and verified: long axis N–S, poles E–W toward
+the veil, cherubim facing along the long axis, stop 13 frames the whole
+assembly. Live on the dev server (http://localhost:5173/), self-check
+green, docs (U-7, U-21, this log, task-tracker T21) synced. Scene: 15
+direct children, 1191 draw calls, ~1.91M triangles, 25 catalog
+materials, 29 info entries.

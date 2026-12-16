@@ -17,7 +17,8 @@
 // Local frame: origin on the mercy seat's top under the figure's center, y up,
 // +z the way the figure faces (toward the other cherub), knees on the seat at
 // z = 0, shins and feet behind (-z). The builder rotates each figure into the
-// scene (west cherub faces +x, east cherub faces -x — the long axis runs E–W).
+// scene (north cherub faces +z, south cherub faces -z — the long axis runs
+// N–S; T21).
 //
 // The body is a signed-distance sculpture baked to a mesh once at load
 // (marching cubes); the wings are layered feather blades along a curved wing

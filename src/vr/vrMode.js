@@ -35,7 +35,7 @@
 
 import * as THREE from 'three';
 import { EYE_HEIGHT_M } from '../scene/collision.js';
-import { TENT_ANCHORS, ALTAR, LAVER } from '../config/layout.js';
+import { TENT_ANCHORS, ALTAR, LAVER, ARK } from '../config/layout.js';
 import { getObjectByPartId } from '../data/objectData.js';
 import {
   deviceOrientationQuaternion,
@@ -105,9 +105,9 @@ export const VR_VIEWPOINTS = Object.freeze(
     {
       id: 'mostHoly',
       label: 'Most Holy Place: the ark',
-      x: -17.9, // 0.85 m east of the ark's east face (-18.7452)
+      x: ARK.center.x + ARK.widthM / 2 + 0.85, // 0.85 m east of the ark's east face
       z: 0,
-      lookAt: { x: -19.317, z: 0 }, // the ark / mercy seat centre
+      lookAt: { x: ARK.center.x, z: 0 }, // the ark / mercy seat centre
     },
   ].map((vp) =>
     Object.freeze({

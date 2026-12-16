@@ -91,17 +91,24 @@ right. Documented in-app.
 
 ## U-7 — Ark orientation in the Most Holy Place (placement inferred;
 cherubim facing explicit)
-Ex 25–26 do not state which way the ark faces or where it stands. The scene
-places the ark against the **west wall**, poles east–west — the majority
-reconstruction (inferred). The cherubim facing is EXPLICIT (25:20: "their
-faces one to another; toward the mercy seat shall the faces of the cherubim
-be"): with the long axis east–west, the two cherubim stand at the two ends
-facing each other; only the west cherub faces east toward the veil.
-(Earlier wording here said "cherubim facing east toward the veil" as if the
-facing itself were inferred — corrected 2026-12-13.) 1 Kings 8:6–9 (Solomon's
-temple: "nothing there except the two stone tablets") is cited for the
-tablets-only default; the manna jar and Aaron's rod appear only in the
-Hebrews 9:4 overlay.
+Ex 25–26 do not state which way the ark faces, where it stands, or which way
+its long axis runs. The scene places the ark against the **west wall** — the
+majority reconstruction (inferred). **T21 scene choice (2026-12-16):** the
+LONG axis runs **north–south** while the carrying poles run **east–west** with
+their ends toward the veil (1 Kgs 8:8 "before the inner sanctuary" — the
+bounded reading in layout.js ARK_POLES); this matches the reference
+reconstruction (Fours/tabernacle ark.js) and keeps the explicit ring/pole
+geometry (25:12–15): the rings sit on the N/S faces near the E/W corners and
+the poles thread them east–west. The cherubim facing is EXPLICIT (25:20:
+"their faces one to another; toward the mercy seat shall the faces of the
+cherubim be"): with the long axis north–south, the two cherubim stand at the
+two N–S ends facing each other along the long axis (the north cherub faces
+south, the south cherub faces north); neither cherub faces the veil. (Earlier
+wording here had the long axis east–west with the west cherub facing east
+toward the veil — superseded by the T21 scene choice; the facing itself was
+and remains explicit.) 1 Kings 8:6–9 (Solomon's temple: "nothing there except
+the two stone tablets") is cited for the tablets-only default; the manna jar
+and Aaron's rod appear only in the Hebrews 9:4 overlay.
 
 ## U-8 — Silver socket distribution (explicit) and dimensions (inferred)
 The 2-per-frame distribution is EXPLICIT for every wall frame: 40 south
@@ -316,20 +323,22 @@ performance/quality choice, recorded.
 
 ## U-21 - Ark realistic-reconstruction details + ark scene effects (inferred)
 The 2026-12-16 realistic rebuild of the ark (port of the reference
-project Fours/tabernacle's ark.js, adapted to this project's E-W long
-axis): the text names the chest (25:10-11), the crown "molding of gold"
-(25:11; 37:2), the rings (25:12; 37:3), the poles (25:13-15; 37:4-5),
-the mercy seat (25:17; 37:6) and the cherubim (25:18-20) - everything
-about their SHAPING is reconstruction. Inferred detail now in
+project Fours/tabernacle's ark.js, adapted to this project; T21 turned the
+scene to a north–south long axis with east–west poles — see U-7): the text
+names the chest (25:10-11), the crown "molding of gold" (25:11; 37:2), the
+rings (25:12; 37:3), the poles (25:13-15; 37:4-5), the mercy seat (25:17;
+37:6) and the cherubim (25:18-20) - everything about their SHAPING is
+reconstruction. Inferred detail now in
 layout.js ARK.detail + ARK_POLES (all labeled INFERRED in the builder
 metadata): crown (zer) profile (projection 0.07c, 0.12c below the rim,
 0.04c lip above the seat), moulded plinth, framed relief panels with
 almond-leaf scrollwork/rosettes, corner pilasters, short leaf feet
 (0.14c high, 0.24c footprint), lobed ring plates, palmette-and-almond
 seat-border frieze; rings (radius 0.1c, tube 0.024c, centres 0.26c
-above the floor, inset 0.2c from each end) on short staples; poles
-(radius 0.065c) resting in the rings (axis 0.249c), length/count
-unchanged (4.5c, 2 - the 1 Kgs 8:8 bounds reading of U-7/KI-5). The
+above the floor, on the N/S faces inset 0.2c from each E/W edge) on short
+staples; poles (radius 0.065c) resting in the rings (axis 0.249c),
+length/count unchanged (4.5c, 2 - the 1 Kgs 8:8 bounds reading of
+U-7/KI-5), running east–west with their ends toward the veil. The
 ornament motifs are Ancient Near Eastern plant forms - scene choices,
 not biblical claims.
 

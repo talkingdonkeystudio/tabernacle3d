@@ -170,16 +170,18 @@ const ROOM = {
     TENT_ANCHORS.innerSouthZ - 0.05,
   ],
 };
+// The ark's chest box (the shafts stop there). The long axis runs N–S
+// (T21): widthM spans X, lengthM spans Z.
 const ARK_BOX = {
   min: [
-    ARK_X - ARK.lengthM / 2 - ARK.detail.crownWidthM,
+    ARK_X - ARK.widthM / 2 - ARK.detail.crownWidthM,
     0,
-    ARK_Z - ARK.widthM / 2 - ARK.detail.crownWidthM,
+    ARK_Z - ARK.lengthM / 2 - ARK.detail.crownWidthM,
   ],
   max: [
-    ARK_X + ARK.lengthM / 2 + ARK.detail.crownWidthM,
+    ARK_X + ARK.widthM / 2 + ARK.detail.crownWidthM,
     ARK.heightM + ARK.mercySeat.thicknessM + ARK.detail.crownLipM,
-    ARK_Z + ARK.widthM / 2 + ARK.detail.crownWidthM,
+    ARK_Z + ARK.lengthM / 2 + ARK.detail.crownWidthM,
   ],
 };
 const v3 = (a) => `vec3(${a.map(f).join(', ')})`;

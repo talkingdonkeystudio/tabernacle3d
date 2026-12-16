@@ -151,7 +151,7 @@ export const TOUR_STOPS = [
     ],
     refs: ['Ex 25:10–22', 'Ex 26:33–34', 'Lev 16:29–34', '1 Kgs 8:6–9'],
     entryIds: ['arkOfTheTestimony', 'mercySeat'],
-    pose: { pos: [-16.9, 1.9, 1.3], target: [-19.3, 0.7, 0] },
+    pose: { pos: [-16.9, 1.9, 1.3], target: [-19.55, 0.7, 0] },
   },
   {
     title: '13. The Ark and the Mercy Seat',
@@ -163,7 +163,11 @@ export const TOUR_STOPS = [
     ],
     refs: ['Ex 25:10–22', 'Ex 37:1–9', '1 Kgs 8:6–9', 'Heb 9:4', 'Num 17:10'],
     entryIds: ['arkOfTheTestimony', 'mercySeat', 'tabletsOfTheCovenant'],
-    pose: { pos: [-17.55, 1.55, 1.05], target: [-19.317, 0.85, 0] },
+    // T21: the ark's long axis runs N–S and its poles reach E–W toward the
+    // veil (ends x ≈ -17.945) — the viewpoint stands east of the pole ends
+    // and tilts down so the WHOLE assembly (chest, cherubim, both poles) is
+    // in frame; verified by raycast + frustum test (both 16:9 and 4:3).
+    pose: { pos: [-16.3, 1.7, 1.5], target: [-19.55, 0.55, 0] },
   },
   {
     title: '14. Biblical Access: Concluding Overview',

@@ -746,19 +746,24 @@ export const INCENSE_ALTAR = Object.freeze({
 
 // Ark of the Testimony: 2.5 × 1.5 × 1.5 cubits (25:10–11; 37:1–2). Explicit.
 // Rings on four feet; poles stay in the rings always (25:13–15). Explicit.
-// Orientation/placement: against the WEST wall of the Most Holy Place, poles
-// east–west — INFERRED, majority reconstruction (U-7 / KI-5). Distance from
-// wall inferred: 0.5 cubit. The cherubim FACING is explicit (25:20 "their
-// faces one to another; toward the mercy seat shall the faces of the
-// cherubim be"): with the long axis east–west, the two cherubim stand at
-// the two ends facing each other; only the west cherub faces east toward
-// the veil.
+// Placement: against the WEST wall of the Most Holy Place — INFERRED,
+// majority reconstruction (U-7 / KI-5); distance from wall inferred: 0.5
+// cubit. ORIENTATION: the text does not state it — a SCENE CHOICE (U-7):
+// the LONG axis runs north–south, while the carrying poles run east–west
+// with their ends toward the veil (1 Kgs 8:8 "before the inner sanctuary" —
+// the bounded reading below; matches the reference reconstruction). The
+// cherubim FACING is explicit (25:20 "their faces one to another; toward the
+// mercy seat shall the faces of the cherubim be"): with the long axis
+// north–south, the two cherubim stand at the two N–S ends facing each other
+// along the long axis (the north cherub faces south, the south cherub
+// faces north); no cherub faces the veil.
 export const ARK = Object.freeze({
-  lengthM: cubits(2.5), // 1.143 — along X (poles east–west, U-7)
-  widthM: cubits(1.5), // 0.686 — along Z
+  lengthM: cubits(2.5), // 1.143 — along Z (north–south long axis, scene choice U-7)
+  widthM: cubits(1.5), // 0.686 — along X
   heightM: cubits(1.5), // 0.686 — top rim of the chest, feet included
   center: {
-    x: TENT_ANCHORS.innerWestX + cubits(0.5) + cubits(1.25), // -19.317
+    // 0.5c inferred wall gap + the chest's half-breadth along X (0.75c):
+    x: TENT_ANCHORS.innerWestX + cubits(0.5) + cubits(0.75), // -19.5453
     z: 0,
   },
   mercySeat: {
@@ -821,26 +826,30 @@ export const ARK = Object.freeze({
 // ends must clear the west wall. The exact values below are INFERRED
 // within those bounds (U-7 / KI-5).
 //
-// Geometry (all inferred unless noted):
-//   Rings: two per long (N/S) side near the ends, inset 0.2c from each end
-//     → ring x = ARK.center.x ± (lengthM/2 − ringInsetM). Each ring hangs on
+// Geometry (all inferred unless noted; the chest's long axis runs N–S, so
+// its N/S faces are the 1.5c-wide faces and its E/W faces the 2.5c ones):
+//   Rings: two per N/S side near the E/W corners, inset 0.2c from each E/W
+//     edge → ring x = ARK.center.x ± (widthM/2 − ringInsetM), ring line at
+//     z = ARK.center.z ± (lengthM/2 + poleLineOffsetM). Each ring hangs on
 //     a short staple at the face; the ring tube embeds slightly in the face.
 //   Pole line: just outside each N/S face at ringRadius + ringTube × 0.3
-//     (poleLineOffsetM). Poles run E–W through the two collinear rings on
-//     each side, RESTING in them: pole axis height = ringHeight −
-//     (ringRadius − ringTube) + poleRadius (poleHeightM).
+//     (poleLineOffsetM). Poles run E–W (ends toward the veil, 1 Kgs 8:8)
+//     through the two collinear rings on each side, RESTING in them: pole
+//     axis height = ringHeight − (ringRadius − ringTube) + poleRadius
+//     (poleHeightM).
 //   Pole length 4.5c: west end stops 0.25c clear of the west wall's inner
-//     face, so the east end reaches x ≈ -17.945 — beyond the east ring by
-//     ~2.25c (long enough to be seen "from the Holy Place before the inner
-//     sanctuary" in the bounded sense above; clear of the veil plane at
-//     -16.002) — while the whole assembly stays inside the tent.
+//     face, so the east end reaches x ≈ -17.945 — beyond the ark's east
+//     face by ~1.26m (long enough to be seen "from the Holy Place before
+//     the inner sanctuary" in the bounded sense above; clear of the veil
+//     plane at -16.002) — while the whole assembly stays inside the tent.
 //   Pole count: not stated. Because the two rings on each side are collinear
 //     (both on the same pole line just outside that face), a pole must pass
 //     THROUGH both rings on its side. The natural reading is therefore 2
-//     poles — one per long (N/S) side — each threading that side's two rings.
-//     Mirrors the burnt-offering altar pattern (27:6–7: rings on the two
-//     sides, poles through them). 4 separate poles would be geometrically
-//     impossible (two overlapping collinear poles per side). Count INFERRED.
+//     poles — one per ring-bearing (N/S) side — each threading that side's
+//     two rings. Mirrors the burnt-offering altar pattern (27:6–7: rings on
+//     the two sides, poles through them). 4 separate poles would be
+//     geometrically impossible (two overlapping collinear poles per side).
+//     Count INFERRED.
 const ARK_RING_RADIUS_M = cubits(0.1);
 const ARK_RING_TUBE_M = cubits(0.024);
 const ARK_RING_HEIGHT_M = cubits(0.26);
@@ -852,7 +861,7 @@ export const ARK_POLES = Object.freeze({
   radiusM: ARK_POLE_RADIUS_M, // INFERRED (acacia overlaid with gold)
   ringRadiusM: ARK_RING_RADIUS_M, // INFERRED (gold rings on the feet)
   ringTubeM: ARK_RING_TUBE_M, // INFERRED
-  ringInsetM: cubits(0.2), // ring x-inset from each ark end (INFERRED)
+  ringInsetM: cubits(0.2), // ring x-inset from each E/W edge of the N/S face (INFERRED)
   ringHeightM: ARK_RING_HEIGHT_M, // ring centers above the floor (INFERRED)
   poleLineOffsetM: ARK_RING_RADIUS_M + ARK_RING_TUBE_M * 0.3, // pole line just outside the N/S faces
   poleHeightM:
@@ -937,12 +946,13 @@ export const COLLIDERS = Object.freeze([
   wallBox(LAVER.center.x - LAVER.radiusM, LAVER.center.x + LAVER.radiusM, LAVER.center.z - LAVER.radiusM, LAVER.center.z + LAVER.radiusM, LAVER.heightM),
   wallBox(SHOWBREAD_TABLE.center.x - SHOWBREAD_TABLE.lengthM / 2, SHOWBREAD_TABLE.center.x + SHOWBREAD_TABLE.lengthM / 2, SHOWBREAD_TABLE.center.z - SHOWBREAD_TABLE.depthM / 2, SHOWBREAD_TABLE.center.z + SHOWBREAD_TABLE.depthM / 2, SHOWBREAD_TABLE.heightM),
   // The ark footprint includes the crown's (zer) projection beyond the chest
-  // faces (25:11; the projection width is inferred — ARK.detail).
+  // faces (25:11; the projection width is inferred — ARK.detail). The long
+  // axis runs N–S (scene choice U-7): widthM spans X, lengthM spans Z.
   wallBox(
-    ARK.center.x - ARK.lengthM / 2 - ARK.detail.crownWidthM,
-    ARK.center.x + ARK.lengthM / 2 + ARK.detail.crownWidthM,
-    ARK.center.z - ARK.widthM / 2 - ARK.detail.crownWidthM,
-    ARK.center.z + ARK.widthM / 2 + ARK.detail.crownWidthM,
+    ARK.center.x - ARK.widthM / 2 - ARK.detail.crownWidthM,
+    ARK.center.x + ARK.widthM / 2 + ARK.detail.crownWidthM,
+    ARK.center.z - ARK.lengthM / 2 - ARK.detail.crownWidthM,
+    ARK.center.z + ARK.lengthM / 2 + ARK.detail.crownWidthM,
     ARK.heightM
   ),
   wallBox(INCENSE_ALTAR.center.x - INCENSE_ALTAR.lengthM / 2, INCENSE_ALTAR.center.x + INCENSE_ALTAR.lengthM / 2, INCENSE_ALTAR.center.z - INCENSE_ALTAR.widthM / 2, INCENSE_ALTAR.center.z + INCENSE_ALTAR.widthM / 2, INCENSE_ALTAR.heightM),
