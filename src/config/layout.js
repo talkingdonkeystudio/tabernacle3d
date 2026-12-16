@@ -674,18 +674,45 @@ export const INCENSE_ALTAR = Object.freeze({
 export const ARK = Object.freeze({
   lengthM: cubits(2.5), // 1.143 — along X (poles east–west, U-7)
   widthM: cubits(1.5), // 0.686 — along Z
-  heightM: cubits(1.5), // 0.686
+  heightM: cubits(1.5), // 0.686 — top rim of the chest, feet included
   center: {
     x: TENT_ANCHORS.innerWestX + cubits(0.5) + cubits(1.25), // -19.317
     z: 0,
   },
-  mercySeat: { lengthM: cubits(2.5), widthM: cubits(1.5) }, // 25:17 — explicit
+  mercySeat: {
+    lengthM: cubits(2.5), // 25:17 — explicit
+    widthM: cubits(1.5), // 25:17 — explicit
+    thicknessM: cubits(1 / 6), // one handbreadth — rabbinic tradition
+    // (Sukkah 5a), NOT stated in the text (inferred conversion + value).
+  },
   cherubim: 2, // facing each other and the mercy seat, wings up (25:18–20)
   contents: {
     tablets: 'default', // Ex 25:16; 1 Kgs 8:9 — nothing but the tablets
     mannaUrn: 'optional-overlay', // Heb 9:4; Ex 16:32–34 — overlay only
     aaronsRod: 'optional-overlay', // Num 17:10 — overlay only
   },
+  // Realistic reconstruction detail — NONE of these dimensions is stated in
+  // the text (all INFERRED, U-7 family; the text names the chest, the crown
+  // "molding of gold" 25:11, the rings 25:12, the poles 25:13–15, the mercy
+  // seat 25:17, and the cherubim 25:18–20 — nothing about their shaping).
+  // The cherub FIGURE form follows the rabbinic tradition of winged figures
+  // with childlike faces (Sukkah 5b; Rashi on 25:18) — kneeling, heads bowed
+  // toward the seat — a labeled tradition, not a biblical dimension.
+  detail: Object.freeze({
+    footHeightM: cubits(0.14), // short feet under the corners (the rings'
+    // corners are explicit, 25:12; 37:3 — the feet' form/height inferred)
+    footSizeM: cubits(0.24), // foot footprint (inferred)
+    crownWidthM: cubits(0.07), // the crown (zer, 25:11 "molding of gold" —
+    // explicit) projects this far from the faces (dims inferred)
+    crownBelowM: cubits(0.12), // the crown reaches this far below the rim
+    crownLipM: cubits(0.04), // and stands this far above the mercy seat
+    cherubKneesM: cubits(2.9 / 6), // knees this far in from each end of the
+    // mercy seat to the figures (inferred; tradition places the figures at
+    // the seat's ends)
+    cherubHeightM: cubits(10 / 6), // wing tips ~10 handbreadths above the
+    // mercy seat (Sukkah 5b tradition; the built geometry reports its own
+    // measured tip height in the builder diagnostics)
+  }),
 });
 
 // Ark poles + rings: "And thou shalt make rings of gold... and set them in
@@ -713,10 +740,13 @@ export const ARK = Object.freeze({
 // within those bounds (U-7 / KI-5).
 //
 // Geometry (all inferred unless noted):
-//   Rings: two per long (N/S) side near the ends, inset 0.5c from each end
-//     → ring x = ARK.center.x ± (lengthM/2 − 0.5c).
-//   Pole line: just outside each N/S face (offset = widthM/2 + ring
-//     clearance), at pole height 0.3c (feet-level, 25:12 "four feet").
+//   Rings: two per long (N/S) side near the ends, inset 0.2c from each end
+//     → ring x = ARK.center.x ± (lengthM/2 − ringInsetM). Each ring hangs on
+//     a short staple at the face; the ring tube embeds slightly in the face.
+//   Pole line: just outside each N/S face at ringRadius + ringTube × 0.3
+//     (poleLineOffsetM). Poles run E–W through the two collinear rings on
+//     each side, RESTING in them: pole axis height = ringHeight −
+//     (ringRadius − ringTube) + poleRadius (poleHeightM).
 //   Pole length 4.5c: west end stops 0.25c clear of the west wall's inner
 //     face, so the east end reaches x ≈ -17.945 — beyond the east ring by
 //     ~2.25c (long enough to be seen "from the Holy Place before the inner
@@ -729,16 +759,24 @@ export const ARK = Object.freeze({
 //     Mirrors the burnt-offering altar pattern (27:6–7: rings on the two
 //     sides, poles through them). 4 separate poles would be geometrically
 //     impossible (two overlapping collinear poles per side). Count INFERRED.
+const ARK_RING_RADIUS_M = cubits(0.1);
+const ARK_RING_TUBE_M = cubits(0.024);
+const ARK_RING_HEIGHT_M = cubits(0.26);
+const ARK_POLE_RADIUS_M = cubits(0.065);
+
 export const ARK_POLES = Object.freeze({
   count: 2, // INFERRED (one pole per long side, through both rings on it)
   lengthM: cubits(4.5), // INFERRED within the 1 Kgs 8:8 bounds above
-  radiusM: cubits(0.05), // INFERRED (no text dimension)
-  ringRadiusM: cubits(0.09), // INFERRED (cf. other gold rings)
-  ringTubeM: cubits(0.03), // INFERRED
-  ringInsetM: cubits(0.5), // ring x-inset from each ark end (INFERRED)
-  ringClearanceM: cubits(0.06), // ring/pole line offset beyond the N/S faces
-  ringHeightM: cubits(0.3), // rings at feet-level on the corners (INFERRED)
-  poleHeightM: cubits(0.3), // pole axis height above the floor (INFERRED)
+  radiusM: ARK_POLE_RADIUS_M, // INFERRED (acacia overlaid with gold)
+  ringRadiusM: ARK_RING_RADIUS_M, // INFERRED (gold rings on the feet)
+  ringTubeM: ARK_RING_TUBE_M, // INFERRED
+  ringInsetM: cubits(0.2), // ring x-inset from each ark end (INFERRED)
+  ringHeightM: ARK_RING_HEIGHT_M, // ring centers above the floor (INFERRED)
+  poleLineOffsetM: ARK_RING_RADIUS_M + ARK_RING_TUBE_M * 0.3, // pole line just outside the N/S faces
+  poleHeightM:
+    ARK_RING_HEIGHT_M -
+    (ARK_RING_RADIUS_M - ARK_RING_TUBE_M) +
+    ARK_POLE_RADIUS_M, // the pole rests in the rings
   westClearanceM: cubits(0.25), // west pole end clears the inner wall face
 });
 
@@ -762,9 +800,9 @@ export const ARK_POLES = Object.freeze({
 //
 // Added in T10 (14 boxes → 27 total): the lampstand footprint, the 4 court
 // gate-screen pillars, the 4 veil pillars, and the 5 tent-door screen
-// pillars. Ark poles (732–743, two thin 4.5c rods at 0.3c above the floor)
-// are deliberately NOT collided: at ankle height under the rings they read
-// as step-overable, same class as the pillar bases below.
+// pillars. Ark poles (ARK_POLES, two thin 4.5c rods at ~0.25c above the
+// floor) are deliberately NOT collided: at ankle height under the rings they
+// read as step-overable, same class as the pillar bases below.
 
 function wallBox(minX, maxX, minZ, maxZ, heightM) {
   return { minX, maxX, minZ, maxZ, heightM };
@@ -816,7 +854,15 @@ export const COLLIDERS = Object.freeze([
   wallBox(ALTAR.center.x - ALTAR.lengthM / 2, ALTAR.center.x + ALTAR.lengthM / 2, ALTAR.center.z - ALTAR.widthM / 2, ALTAR.center.z + ALTAR.widthM / 2, ALTAR.heightM),
   wallBox(LAVER.center.x - LAVER.radiusM, LAVER.center.x + LAVER.radiusM, LAVER.center.z - LAVER.radiusM, LAVER.center.z + LAVER.radiusM, LAVER.heightM),
   wallBox(SHOWBREAD_TABLE.center.x - SHOWBREAD_TABLE.lengthM / 2, SHOWBREAD_TABLE.center.x + SHOWBREAD_TABLE.lengthM / 2, SHOWBREAD_TABLE.center.z - SHOWBREAD_TABLE.depthM / 2, SHOWBREAD_TABLE.center.z + SHOWBREAD_TABLE.depthM / 2, SHOWBREAD_TABLE.heightM),
-  wallBox(ARK.center.x - ARK.lengthM / 2, ARK.center.x + ARK.lengthM / 2, ARK.center.z - ARK.widthM / 2, ARK.center.z + ARK.widthM / 2, ARK.heightM),
+  // The ark footprint includes the crown's (zer) projection beyond the chest
+  // faces (25:11; the projection width is inferred — ARK.detail).
+  wallBox(
+    ARK.center.x - ARK.lengthM / 2 - ARK.detail.crownWidthM,
+    ARK.center.x + ARK.lengthM / 2 + ARK.detail.crownWidthM,
+    ARK.center.z - ARK.widthM / 2 - ARK.detail.crownWidthM,
+    ARK.center.z + ARK.widthM / 2 + ARK.detail.crownWidthM,
+    ARK.heightM
+  ),
   wallBox(INCENSE_ALTAR.center.x - INCENSE_ALTAR.lengthM / 2, INCENSE_ALTAR.center.x + INCENSE_ALTAR.lengthM / 2, INCENSE_ALTAR.center.z - INCENSE_ALTAR.widthM / 2, INCENSE_ALTAR.center.z + INCENSE_ALTAR.widthM / 2, INCENSE_ALTAR.heightM),
 
   // T10 — the lampstand footprint (solid gold stand, 25:31–37; 37:17–22).

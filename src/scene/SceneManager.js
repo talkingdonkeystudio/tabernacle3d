@@ -4,7 +4,8 @@
 // frame, T05 coverings, T06 court furnishings (altar + laver), T07 Holy Place
 // furnishings (showbread table + lampstand + altar of incense), T08 Most
 // Holy Place furnishings (ark + mercy seat + cherubim + poles; contents
-// overlay hidden by default), T09 veil + tent-door screen + cutaway mode,
+// overlay hidden by default), the ark's glow over the mercy seat (scene
+// effect, src/scene/arkGlow.js), T09 veil + tent-door screen + cutaway mode,
 // T10 first-person navigation (walk the court and tent; orbit ↔ FP toggle),
 // and T15 tribal camps (Num 2 arrangement — sides/order/censuses explicit,
 // layout inferred) are built by src/structures/court.js, tent.js,
@@ -22,6 +23,7 @@ import { buildCoverings } from '../structures/coverings.js';
 import { buildCourtFurnishings } from '../structures/courtFurnishings.js';
 import { buildHolyPlaceFurnishings } from '../structures/holyPlaceFurnishings.js';
 import { buildMostHolyPlace } from '../structures/mostHolyPlace.js';
+import { createArkGlow } from './arkGlow.js';
 import { buildVeilAndScreen } from '../structures/veilAndScreen.js';
 import { buildCamps } from '../structures/camps.js';
 import { FirstPersonController } from './firstPerson.js';
@@ -100,6 +102,7 @@ export class SceneManager {
     this._addCourtFurnishings();
     this._addHolyPlaceFurnishings();
     this._addMostHolyPlace();
+    this._addArkGlow();
     this._addVeilAndScreen();
     this._addCamps();
   }
@@ -310,6 +313,20 @@ export class SceneManager {
   }
 
   // ------------------------------------------------------------------------
+  // The glow over the ark: a warm, UNSEEN light above the mercy seat —
+  // caustic bands on the gold (patched into the ark's material clones by
+  // mostHolyPlace.js) + raymarched air shafts in the room (this additive
+  // box). SCENE EFFECT — not in the text (src/scene/arkGlow.js header).
+  // Not a THREE light: the light budget is unchanged and no shader
+  // recompiles happen per frame (only uniform updates).
+  // ------------------------------------------------------------------------
+  _addArkGlow() {
+    const glow = createArkGlow();
+    this.arkGlow = glow;
+    this.scene.add(glow);
+  }
+
+  // ------------------------------------------------------------------------
   // Veil + tent-door screen (T09): the veil of blue/purple/scarlet yarns
   // and fine twined linen with Cherubim worked into it, on 4 gold-overlaid
   // pillars with gold hooks and 4 SILVER bases (Ex 26:31–33; 36:35–36;
@@ -441,6 +458,9 @@ export class SceneManager {
       // T06: altar-fire animation (shader time + flicker + coal glow),
       // driven by elapsed seconds so it stays smooth under frame hitches.
       if (this.updateAltarFire) this.updateAltarFire(clock.elapsedTime);
+      // The ark's glow: caustic time + breathing colour + source drift
+      // (uniforms only — no shader recompiles; see src/scene/arkGlow.js).
+      if (this.arkGlow) this.arkGlow.userData.update(clock.elapsedTime);
       // T14: the VR fallback installs a side-by-side render override; the
       // WebXR path renders through three's xr manager inside this same
       // renderer.render() call (xr.isPresenting) — no loop change needed.

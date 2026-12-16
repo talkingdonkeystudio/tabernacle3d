@@ -1,45 +1,54 @@
 // ============================================================================
-// Most Holy Place furnishings (T08) — Ark of the Testimony, mercy seat, two
-// cherubim, poles + rings, and the ark's contents (tablets by default; manna
-// urn + Aaron's rod as a Hebrews 9:4 overlay, hidden by default per D-6).
-// Exodus 25:10–22; 37:1–9; Numbers 4:5–6; 16:32–34; 17:8–10; 1 Kings 8:6–9;
-// Hebrews 9:3–5.
+// Most Holy Place furnishings (T08) — the ark of the covenant (realistic
+// reconstruction), mercy seat, two cherubim, poles + rings, the ark's
+// contents, the blood of the sprinkling, and the glow over the ark.
+// Exodus 25:10–22; 37:1–9; Numbers 4:5–6; 16:32–34; 17:8–10; Leviticus
+// 16:14–15; 1 Kings 8:6–9; Hebrews 9:3–5.
 // ----------------------------------------------------------------------------
-// Builds:
-//   * Ark: 2.5 × 1.5 × 1.5 cubits, acacia overlaid with pure gold inside and
-//     outside (25:10–11; 37:1–2 — explicit), gold molding/crown around it
-//     (25:11; 37:2 — explicit; dims inferred). 4 gold rings on the four feet,
-//     two per side (25:12; 37:3 — explicit; offsets inferred). 2 poles of
-//     acacia overlaid with gold, ALWAYS in the rings (25:13–15; 37:4–5 —
-//     explicit material + permanence; count/length INFERRED within the
-//     1 Kgs 8:8 bounds — see layout.js ARK_POLES comment).
-//   * Mercy seat: 2.5 × 1.5 cubits, PURE gold (25:17; 37:6 — explicit;
-//     thickness/profile inferred), lidding the ark. Stepped cover profile
-//     (recessed neck + full-width slab + inset crown) so the lid reads as a
-//     distinct piece — the profile is an INFERRED scene choice.
-//   * Cherubim: TWO, of hammered gold, at the two ENDS of the mercy seat
-//     (25:18; 37:7–8 — explicit), wings above overshadowing the mercy seat
-//     (25:20; 37:9; 1 Kgs 8:7 — explicit), faces one toward another and
-//     toward the mercy seat (25:20; 37:9; D-7 — explicit). "Of one piece
-//     with the mercy seat" (37:8) — the separate meshes are a scene
-//     REPRESENTATION of that scriptural unity. Figure form follows the
-//     human-like description of Ezek 1:5–11: straight legs with cloven
-//     calf-like feet (1:7), human hands under the wings (1:8), FOUR wings
-//     each (1:6) — two spreading upward to overshadow the seat (25:20 —
-//     explicit) and two covering the body (Ezek 1:11). Figure size/
-//     proportions are INFERRED scene choices; Ezekiel's four faces (1:10)
-//     and the bronze glow (1:7) describe the prophetic vision — the ark's
-//     cherubim are explicitly GOLD (25:18) and keep a human-like head
-//     (labeled choice).
-//   * Contents: two stone tablets by default (25:16; 1 Kgs 8:9 — explicit:
-//     "nothing... except the two tablets of stone"); manna urn + Aaron's rod
-//     ONLY as a Hebrews 9:4 overlay (Heb 9:4; Ex 16:32–34; Num 17:10),
-//     hidden by default (D-6 presents the textual tension honestly).
+// Builds (port of the reference project's realistic ark, adapted to this
+// project's orientation — the LONG axis runs east–west, the poles run E–W,
+// the rings sit on the N/S faces):
+//   * Ark: 2.5 × 1.5 × 1.5 cubits (25:10–11; 37:1–2 — explicit), acacia
+//     overlaid with pure gold inside and outside; a gold crown/cornice
+//     (zer, 25:11; 37:2 — explicit; profile inferred) round the top, a
+//     moulded plinth, framed relief panels with scrollwork, corner
+//     pilasters, leaf feet, ring plates and a seat-border frieze — all of
+//     that ORNAMENT is reconstruction, NOT in the text (arkOrnament.js,
+//     labeled INFERRED). 4 gold rings on the four corners (25:12; 37:3 —
+//     explicit; offsets inferred), 2 acacia+gold poles ALWAYS in the rings
+//     (25:13–15; 37:4–5 — explicit material + permanence; count/length
+//     INFERRED within the 1 Kgs 8:8 bounds — layout.js ARK_POLES).
+//   * Mercy seat: 2.5 × 1.5 cubits, PURE gold (25:17; 37:6 — explicit), a
+//     slab one handbreadth thick (rabbinic tradition, Sukkah 5a — inferred
+//     value) resting inside the crown.
+//   * Cherubim: TWO, hammered gold (25:18; 37:7–8 — explicit), at the two
+//     ENDS of the mercy seat, kneeling, heads bowed toward the seat, hands
+//     joined, wings raised and spread forward so the tips nearly meet above
+//     the seat's centre (25:20; 37:9; 1 Kgs 8:7 — explicit: wings above,
+//     overshadowing; faces one toward another toward the seat). FIGURE
+//     FORM follows the rabbinic tradition of winged figures with childlike
+//     faces (Sukkah 5b; Rashi on 25:18) — a labeled tradition, not a
+//     biblical dimension (arkCherubim.js: SDF-sculpted body baked with
+//     marching cubes + layered feathered wings).
+//   * Blood (scene effect, Lev 16:14–15 context): the Day of Atonement's
+//     sprinkled blood, dried on the mercy seat between the cherubim's
+//     knees — a shader stain on the seat material, not a mesh.
+//   * Glow (scene effect, NOT in the text): a warm unseen light over the
+//     mercy seat — caustic bands on the gold + raymarched air shafts
+//     (src/scene/arkGlow.js, patched into the ark's material clones here).
+//   * Contents: two stone tablets by default (25:16; 1 Kgs 8:9 — explicit);
+//     manna urn + Aaron's rod ONLY as a Hebrews 9:4 overlay (Heb 9:4;
+//     Ex 16:32–34; Num 17:10), hidden by default (D-6).
 //   * NOTE: the T04 translucent veil-plane marker was removed in T09 —
 //     the real veil is built in src/structures/veilAndScreen.js. Travel
 //     coverings (Num 4:5–6: veil of the screen + goatskin + blue cloth,
 //     poles in) are NOT depicted — this is the stationary scene (noted in
 //     META.arkBody).
+// ----------------------------------------------------------------------------
+// GEOMETRY COORDINATES: every ark part is built in ARK-LOCAL coordinates
+// (origin on the floor under the ark's centre, x east, z south) and the
+// group is positioned at ARK.center — so the blood shader's object-space
+// mask and the glow's world-space light work unchanged.
 // ----------------------------------------------------------------------------
 // Honesty rules (project standard):
 //   * Every mesh carries userData.biblical metadata (refs + certainty).
@@ -56,14 +65,22 @@ import {
   ARK_POLES,
   TENT_ANCHORS,
 } from '../config/layout.js';
+import { part, boxPart, merge } from './arkParts.js';
+import { arkCrownGeometry, arkOrnamentParts } from './arkOrnament.js';
+import {
+  cherubGeometry,
+  WING_TIPS,
+  FEATHER_BLADES_PER_CHERUB,
+} from './arkCherubim.js';
+import { patchArkGlow } from '../scene/arkGlow.js';
 
 /**
  * Build the Most Holy Place furnishings group (ark + mercy seat + cherubim
- * + poles/rings + contents).
+ * + poles/rings + contents + blood/glow patches).
  * @param {Object<string, THREE.Material>} materials — from createMaterials()
  * @returns {{ group: THREE.Group, diagnostics: Object,
  *   setContentsSeeThrough: (on: boolean) => void }} — see-through view
- *   helper (D-6): turns the ark body + mercy seat semi-transparent so the
+ *   helper (D-6): turns the ark body + seat semi-transparent so the
  *   contents become visible while the Heb 9:4 overlay is enabled.
  */
 export function buildMostHolyPlace(materials) {
@@ -73,14 +90,16 @@ export function buildMostHolyPlace(materials) {
   const diagnostics = {
     ark: {
       bodyBuilt: false,
-      moldingBuilt: false,
-      footprintM: { x: 0, z: 0 },
-      heightM: 0,
-      centerM: { x: 0, z: 0 },
+      crownBuilt: false, // explicit (25:11; 37:2)
+      ornamentBuilt: false, // inferred reconstruction (plinth/panels/pilasters/feet/frieze)
+      feetBuilt: 0, // 4 — the chest stands on feet (form inferred; the rings' corners, 25:12)
       ringsBuilt: 0, // 4 (25:12; 37:3 — explicit)
+      polesBuilt: 0, // 2 (25:13–15; count INFERRED — see layout.js)
+      footprintM: { x: 0, z: 0 },
+      heightM: 0, // chest rim height (feet included)
+      centerM: { x: 0, z: 0 },
       ringHeightM: 0, // ring/pole axis height above the floor
       ringXOffsetM: 0, // |ring x − ark center x| (inset from the ends)
-      polesBuilt: 0, // 2 (25:13–15; count INFERRED — see layout.js)
       poleLineZM: 0, // |z| of the pole/ring lines outside the N/S faces
       poleAxisYM: 0,
       poleWestEndM: 0,
@@ -91,25 +110,23 @@ export function buildMostHolyPlace(materials) {
         built: false,
         lengthM: 0,
         widthM: 0,
+        thicknessM: 0, // one handbreadth — rabbinic tradition (inferred value)
         topHeightM: 0,
-        tiersBuilt: 0, // 3 — recessed neck + full-width slab + inset crown
       },
+      bloodStainBuilt: false, // shader stain (Lev 16:14–15 context; scene effect)
+      glowSurfacePatched: 0, // 3 material clones carry the glow's surface term
     },
     cherubim: {
       count: 2, // (25:18; 37:7 — explicit)
       built: 0,
-      wingsBuilt: 0, // 8 — 2 upper + 2 covering per cherub (Ezek 1:6, 11; form inferred)
-      upperWingsBuilt: 0, // 4 — the overshadowing pair (25:20 — explicit)
-      coveringWingsBuilt: 0, // 4 — the body-covering pair (Ezek 1:11)
-      legsBuilt: 0, // 4 — STRAIGHT legs (Ezek 1:7)
-      clovenToesBuilt: 0, // 8 — cloven calf-like feet (Ezek 1:7)
-      armsBuilt: 0, // 4
-      handsBuilt: 0, // 4 — human hands under the wings (Ezek 1:8)
+      wingsBuilt: 0, // 4 — TWO per cherub (form: rabbinic tradition, Sukkah 5b)
+      featherBladesBuilt: 0, // 2 × FEATHER_BLADES_PER_CHERUB (inferred detail)
+      kneeling: false, // form label (Sukkah 5b tradition), not a dimension
       westFacing: null, // '+x' / '-x' — explicit orientation (25:20; D-7)
       eastFacing: null,
       facesEachOther: false,
-      wingsOvershadowSeat: false, // the 4 UPPER wing tips above the seat, over it
-      heightAboveSeatM: 0,
+      wingsOvershadowSeat: false, // both wing-bone tips of each cherub above the seat, over it
+      wingTipHeightAboveSeatM: 0, // measured from the built geometry (tradition: ~10 hb)
     },
     contents: {
       tabletsBuilt: 0, // 2 (25:16; 1 Kgs 8:9 — explicit)
@@ -134,18 +151,25 @@ export function buildMostHolyPlace(materials) {
       note: 'Ark of acacia wood, 2.5 cubits long, 1.5 broad, 1.5 high, overlaid with PURE GOLD inside and outside (25:10–11; 37:1–2, explicit). The rendering shows the gold surface; the acacia core is interior. When Israel traveled the ark was covered with the veil of the screen, goatskin and blue cloth, poles inserted (Num 4:5–6), NOT depicted here: this is the stationary scene (scene choice).',
     },
     arkMolding: {
-      label: 'Gold molding',
+      label: 'Gold crown (molding)',
       id: 'arkMolding',
       refs: ['Ex 25:11', 'Ex 37:2'],
       certainty: 'explicit',
-      note: '"You shall make a molding of gold round about it" (25:11; 37:2, explicit; a crown/frame of gold). Dimensions NOT stated: the band around the top edge is an inferred reconstruction.',
+      note: '"You shall make a molding of gold round about it" (25:11; 37:2, explicit — the crown/cornice, Hebrew zer). Its PROFILE and dimensions are NOT stated: the moulded crown (astragal, cove, band, roll, inner lip) is an inferred reconstruction.',
+    },
+    arkOrnament: {
+      label: 'Gold ornament (reconstruction)',
+      id: 'arkOrnament',
+      refs: ['Ex 25:12'],
+      certainty: 'inferred',
+      note: 'INFERRED RECONSTRUCTION — the text names only the crown (25:11). Everything else on the chest is reconstruction detail, NOT in the text: a moulded plinth, framed recessed panels with almond-leaf scrollwork and rosettes, corner pilasters, short leaf feet (the rings sit at the chest\'s four corners, 25:12; 37:3 — the feet\'s form/height are inferred), lobed plates behind the rings, and a palmette-and-almond frieze around the mercy seat. Ancient Near Eastern plant motifs; sizes are scene choices.',
     },
     arkRings: {
       label: 'Carrying rings',
       id: 'arkRings',
       refs: ['Ex 25:12', 'Ex 37:3'],
       certainty: 'explicit',
-      note: 'Four gold rings cast for the ark\'s FOUR FEET, two on one side and two on the other (25:12; 37:3, explicit count + relation). Exact offsets not stated, inferred: near the ends at feet-level on the pole lines.',
+      note: 'Four gold rings cast for the ark, two on one side and two on the other, at its four corners (25:12; 37:3, explicit count + relation). Exact offsets not stated, inferred: near the ends on the pole lines, on short staples.',
     },
     arkPoles: {
       label: 'Carrying poles',
@@ -159,13 +183,13 @@ export function buildMostHolyPlace(materials) {
       id: 'mercySeat',
       refs: ['Ex 25:17', 'Ex 37:6'],
       certainty: 'explicit',
-      note: 'Mercy seat of PURE GOLD, 2.5 cubits long and 1.5 broad (25:17; 37:6, explicit), lidding the ark (same footprint as the ark, 25:10 vs 25:17). The stepped cover profile, a recessed neck under a full-width slab, finished with an inset crown, keeps the lid visually distinct from the ark body; thickness and profile are NOT stated in the text (inferred).',
+      note: 'Mercy seat (kapporet) of PURE GOLD, 2.5 cubits long and 1.5 broad (25:17; 37:6, explicit), lidding the ark (same footprint as the ark, 25:10 vs 25:17). Thickness one handbreadth per rabbinic tradition (Sukkah 5a) — NOT stated in the text (inferred value). The palmette frieze around its border is inferred reconstruction (arkOrnament).',
     },
     cherubim: {
       label: 'Cherubim',
-      refs: ['Ex 25:18', 'Ex 25:19', 'Ex 25:20', 'Ex 37:7', 'Ex 37:8', 'Ex 37:9', '1 Kgs 8:7', 'Ezek 1:5–11'],
+      refs: ['Ex 25:18', 'Ex 25:19', 'Ex 25:20', 'Ex 37:7', 'Ex 37:8', 'Ex 37:9', '1 Kgs 8:7'],
       certainty: 'explicit',
-      note: 'TWO cherubim of gold, HAMMERED WORK, at the two ends of the mercy seat, one at each end (25:18; 37:7–8, explicit). "Of one piece with the mercy seat he made the cherubim" (37:8, explicit): the separate meshes are a scene REPRESENTATION of that scriptural unity (as with the lampstand, 25:36). Wings spread out ABOVE, overshadowing the mercy seat (25:20; 37:9; cf. 1 Kgs 8:7, explicit); faces ONE TOWARD ANOTHER, toward the mercy seat (25:20; 37:9, explicit). With the long axis E–W, the west cherub faces east and the east cherub faces west. The figures follow the human-like form described for God\'s living creatures in Ezek 1:5–11: human likeness, straight legs with cloven calf-like feet (1:7), human hands under the wings (1:8), and FOUR wings each (1:6): two spreading upward to overshadow the mercy seat (25:20, explicit) and two covering the body (Ezek 1:11). Ezekiel\'s four faces (human/lion/ox/eagle, 1:10) and the bronze glow (1:7) describe the prophetic vision; the ark\'s cherubim are explicitly GOLD (25:18) with a human-like head, a labeled scene choice. Figure size and proportions are INFERRED.',
+      note: 'TWO cherubim of HAMMERED GOLD at the two ENDS of the mercy seat (25:18; 37:7–8, explicit). "Of one piece with the mercy seat he made the cherubim" (37:8, explicit): the separate meshes are a scene REPRESENTATION of that scriptural unity (as with the lampstand, 25:36). Wings spread out ABOVE, overshadowing the mercy seat (25:20; 37:9; cf. 1 Kgs 8:7, explicit); faces ONE TOWARD ANOTHER, toward the mercy seat (25:20; 37:9, explicit): with the long axis E–W, the west cherub faces east and the east cherub faces west. FIGURE FORM follows the RABBINIC TRADITION of winged figures with childlike faces (Sukkah 5b; Rashi on 25:18): kneeling, heads bowed toward the seat, hands joined, wings raised and spread forward so the tips nearly meet above the seat\'s centre; wing tips ~10 handbreadths above the seat (tradition, not a biblical dimension). The text gives NO figure details — the shaping (kneeling SDF-sculpted body, layered feather wings) is INFERRED. NOTE: an earlier build in this project followed Ezek 1:5–11 (four wings, straight legs, cloven feet); that prophetic vision describes a different context — the tradition followed here is a labeled choice.',
     },
     tablets: {
       label: 'Tablets of the covenant',
@@ -187,6 +211,13 @@ export function buildMostHolyPlace(materials) {
       refs: ['Num 17:10', 'Num 17:8', 'Heb 9:4'],
       certainty: 'explicit',
       note: '"Put back the staff of Aaron before the testimony, to be kept as a sign" (Num 17:10, explicit; the staff that budded, 17:8). Listed among the ark\'s contents in Heb 9:4, explicit. Presented as an OPTIONAL overlay labeled "per Hebrews 9:4", hidden by default; enabling it turns the ark see-through so the contents are visible; the budding is historical narrative, not depicted. Size inferred.',
+    },
+    mercySeatBlood: {
+      label: 'Blood on the mercy seat',
+      id: 'mercySeatBlood',
+      refs: ['Lev 16:14', 'Lev 16:15'],
+      certainty: 'inferred',
+      note: 'SCENE EFFECT (not in the ark\'s description): the Day of Atonement\'s sprinkled blood — "and thou shalt sprinkle of the blood with thy finger toward the mercy seat... toward the mercy seat shalt thou sprinkle" (Lev 16:14–15, explicit action) — rendered as a dried stain on the seat between the cherubim\'s knees. Placement, amount and appearance are NOT stated (inferred scene choice); it is a shader stain on the seat material, not a mesh.',
     },
   };
 
@@ -216,463 +247,243 @@ export function buildMostHolyPlace(materials) {
   contentsGroup.add(tabletsGroup, overlayGroup);
 
   // ==================================================================
-  // ARK — 2.5 × 1.5 × 1.5c acacia + gold overlay (25:10–11; 37:1–2).
+  // Dimensions — ark-local metres (group sits at ARK.center on the floor).
   // ==================================================================
   const A = ARK;
   const P = ARK_POLES;
+  const D = A.detail;
   const cx = A.center.x; // -19.317 (against the west wall — U-7, inferred)
   const cz = A.center.z; // 0
+  group.position.set(cx, 0, cz);
   const eps = 1e-9;
   const near = (a, b) => Math.abs(a - b) <= eps;
 
-  // Body: the visible surface is the gold overlay (25:11 "inside and out");
-  // the acacia core is interior (rendering convention, cf. the showbread
-  // table). Dimensions explicit (25:10).
-  //
-  // D-6 SEE-THROUGH VIEW: bodyMat/seatMat are PRIVATE CLONES of the shared
-  // catalog materials (goldOverlay/goldSolid are also used by the poles,
-  // molding, rings, cherubim, lampstand...), so the semi-transparent state
-  // used while the contents overlay is shown cannot leak onto other gold
-  // objects. With the overlay off they are visually identical to the
-  // catalog materials.
+  const L = A.lengthM; // along X (poles E–W)
+  const W = A.widthM; // along Z
+  const H = A.heightM; // chest rim, feet included
+  const KT = A.mercySeat.thicknessM; // mercy seat slab (1 handbreadth)
+  const FH = D.footHeightM;
+  const FS = D.footSizeM;
+  const CW = D.crownWidthM; // crown projection beyond the faces
+  const C_BELOW = D.crownBelowM; // crown reaches this far below the rim
+  const C_LIP = D.crownLipM; // and stands this far above the mercy seat
+  const SEAT_TOP = H + KT;
+  const RING_R = P.ringRadiusM;
+  const RING_T = P.ringTubeM;
+  const ringX = L / 2 - P.ringInsetM; // ring x-offset from the centre
+  const ringZ = W / 2 + P.poleLineOffsetM; // pole/ring line, just outside the N/S faces
+
+  // D-6 SEE-THROUGH VIEW: bodyMat/seatMat/cherubMat are PRIVATE CLONES of
+  // the shared catalog materials (goldOverlay/goldSolid are also used by the
+  // lampstand, table, veil pillars...), so the semi-transparent state used
+  // while the contents overlay is shown cannot leak onto other gold objects.
+  // With the overlay off they are visually identical to the catalog
+  // materials. The cherubim are NOT see-through (they sit ON the seat).
   const bodyMat = materials.goldOverlay.clone();
+  bodyMat.name = 'ark.goldOverlay';
   const seatMat = materials.goldSolid.clone();
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(A.lengthM, A.heightM, A.widthM),
+  seatMat.name = 'ark.goldSolid';
+  const cherubMat = materials.goldSolid.clone();
+  cherubMat.name = 'ark.cherubGold';
+
+  // ------------------------------------------------------------------
+  // ARK BODY — the chest box (gold-overlaid acacia; the visible surface is
+  // the gold overlay, 25:11 "inside and out"; the acacia core is interior —
+  // rendering convention, cf. the showbread table).
+  // ------------------------------------------------------------------
+  const chest = new THREE.Mesh(
+    boxPart(L, H - FH, W, [0, (H + FH) / 2, 0]),
     bodyMat,
   );
-  body.position.set(cx, A.heightM / 2, cz);
-  body.castShadow = true;
-  body.receiveShadow = true;
-  arkGroup.add(tag(body, 'arkBody'));
+  chest.castShadow = true;
+  chest.receiveShadow = true;
+  arkGroup.add(tag(chest, 'arkBody'));
   diagnostics.ark.bodyBuilt = true;
-  diagnostics.ark.footprintM = { x: A.lengthM, z: A.widthM };
-  diagnostics.ark.heightM = A.heightM;
+  diagnostics.ark.footprintM = { x: L, z: W };
+  diagnostics.ark.heightM = H;
   diagnostics.ark.centerM = { x: cx, z: cz };
 
-  // Gold molding/crown around the top edge (25:11; 37:2 — explicit; dims
-  // INFERRED: thin band with a small overhang).
-  const moldOverhang = cubits(0.03);
-  const moldHeight = cubits(0.12);
-  const molding = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      A.lengthM + 2 * moldOverhang,
-      moldHeight,
-      A.widthM + 2 * moldOverhang,
-    ),
-    materials.goldSolid,
+  // ------------------------------------------------------------------
+  // CROWN (zer) — "a molding of gold round about it" (25:11; 37:2 —
+  // explicit; profile/dims inferred). Its own mesh so the EXPLICIT element
+  // keeps its own metadata.
+  // ------------------------------------------------------------------
+  const crown = new THREE.Mesh(
+    arkCrownGeometry({ lengthM: L, widthM: W, H, SEAT_TOP, CW, C_BELOW, C_LIP }),
+    seatMat,
   );
-  molding.position.set(cx, A.heightM - moldHeight / 2, cz);
-  arkGroup.add(tag(molding, 'arkMolding'));
-  diagnostics.ark.moldingBuilt = true;
+  crown.castShadow = true;
+  crown.receiveShadow = true;
+  arkGroup.add(tag(crown, 'arkMolding'));
+  diagnostics.ark.crownBuilt = true;
 
   // ------------------------------------------------------------------
-  // RINGS + POLES — 4 gold rings on the four feet, 2 per side (25:12;
-  // 37:3 — explicit); 2 acacia+gold poles ALWAYS in the rings (25:13–15 —
-  // explicit permanence; count/length INFERRED — layout.js ARK_POLES).
+  // ORNAMENT — plinth, panels, pilasters, feet, ring plates, seat-border
+  // frieze (arkOrnament.js). INFERRED reconstruction — the text names only
+  // the crown (25:11). One merged mesh, one INFERRED tag.
   // ------------------------------------------------------------------
-  const ringXOff = A.lengthM / 2 - P.ringInsetM; // inset 0.5c from each end
-  const poleLineZ = A.widthM / 2 + P.ringClearanceM; // just outside N/S faces
+  const ornament = new THREE.Mesh(
+    merge(
+      arkOrnamentParts({
+        lengthM: L,
+        widthM: W,
+        H,
+        FH,
+        FS,
+        SEAT_TOP,
+        CW,
+        C_BELOW,
+        C_LIP,
+        ringX,
+        ringY: P.ringHeightM,
+      }),
+    ),
+    seatMat,
+  );
+  ornament.castShadow = true;
+  ornament.receiveShadow = true;
+  arkGroup.add(tag(ornament, 'arkOrnament'));
+  diagnostics.ark.ornamentBuilt = true;
+  diagnostics.ark.feetBuilt = 4; // the ornament builder's four corner feet
+
+  // ------------------------------------------------------------------
+  // RINGS + STAPLES — 4 gold rings at the chest's corners (25:12; 37:3 —
+  // explicit; offsets/dims inferred), each on a short staple at the face;
+  // the ring tube embeds slightly in the face.
+  // ------------------------------------------------------------------
+  const ringParts = [];
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(P.ringRadiusM, P.ringTubeM, 10, 24),
-        materials.goldSolid,
+      ringParts.push(
+        part(
+          new THREE.TorusGeometry(RING_R, RING_T, 8, 22).rotateY(Math.PI / 2),
+          { pos: [sx * ringX, P.ringHeightM, sz * ringZ] },
+        ),
       );
-      ring.rotation.y = Math.PI / 2; // hole axis E–W, for the pole
-      ring.position.set(
-        cx + sx * ringXOff,
-        P.ringHeightM,
-        cz + sz * poleLineZ,
+      ringParts.push(
+        boxPart(
+          RING_T * 2.2,
+          RING_T * 3,
+          RING_T * 2.4,
+          [sx * ringX, P.ringHeightM + RING_R * 0.55, sz * (W / 2 + RING_T)],
+        ),
       );
-      arkGroup.add(tag(ring, 'arkRings'));
-      diagnostics.ark.ringsBuilt += 1;
     }
   }
+  const rings = new THREE.Mesh(merge(ringParts), seatMat);
+  rings.castShadow = true;
+  arkGroup.add(tag(rings, 'arkRings'));
+  diagnostics.ark.ringsBuilt = 4;
   diagnostics.ark.ringHeightM = P.ringHeightM;
-  diagnostics.ark.ringXOffsetM = ringXOff;
-  diagnostics.ark.poleLineZM = poleLineZ;
+  diagnostics.ark.ringXOffsetM = ringX;
+  diagnostics.ark.poleLineZM = ringZ;
 
-  // Poles: one per long (N/S) side, each threading that side's two
-  // collinear rings (INFERRED count — geometrically necessary reading;
-  // mirrors the burnt-offering altar pattern, 27:6–7). West end stops
-  // P.westClearanceM clear of the inner west wall face; length inferred
-  // within the 1 Kgs 8:8 bounds (see layout.js).
-  const poleWestEnd = TENT_ANCHORS.innerWestX + P.westClearanceM;
-  const poleCenterX = poleWestEnd + P.lengthM / 2;
+  // ------------------------------------------------------------------
+  // POLES — 2 acacia+gold poles, one per long (N/S) side, each threading
+  // that side's two collinear rings (INFERRED count — geometrically
+  // necessary reading; mirrors the burnt-offering altar pattern, 27:6–7).
+  // ALWAYS in the rings (25:15 — explicit). West end stops P.westClearanceM
+  // clear of the inner west wall face; length inferred within the
+  // 1 Kgs 8:8 bounds (layout.js). Poles REST in the rings: axis height =
+  // ringHeight − (ringRadius − ringTube) + poleRadius (P.poleHeightM).
+  // ------------------------------------------------------------------
+  const poleWestEnd = TENT_ANCHORS.innerWestX + P.westClearanceM; // world x
+  const poleCenterX = poleWestEnd + P.lengthM / 2; // world x
+  const poleCenterLocal = poleCenterX - cx;
+  const poleEastEnd = poleWestEnd + P.lengthM; // world x
+  const poleParts = [];
   for (const sz of [-1, 1]) {
-    const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(P.radiusM, P.radiusM, P.lengthM, 10),
-      materials.goldOverlay, // acacia overlaid with gold — gold is the
-      // visible surface (37:4; rendering convention, cf. table/incense poles)
+    poleParts.push(
+      part(
+        new THREE.CylinderGeometry(P.radiusM, P.radiusM, P.lengthM, 12).rotateZ(Math.PI / 2),
+        { pos: [poleCenterLocal, P.poleHeightM, sz * ringZ] },
+      ),
     );
-    pole.rotation.z = Math.PI / 2; // axis E–W
-    pole.position.set(poleCenterX, P.poleHeightM, cz + sz * poleLineZ);
-    pole.castShadow = true;
-    arkGroup.add(tag(pole, 'arkPoles'));
-    diagnostics.ark.polesBuilt += 1;
+    for (const x of [poleEastEnd - cx, poleWestEnd - cx]) {
+      // End caps, slightly fatter than the pole, set in from each end.
+      poleParts.push(
+        part(
+          new THREE.CylinderGeometry(P.radiusM * 1.15, P.radiusM * 1.15, cubits(0.08), 12).rotateZ(Math.PI / 2),
+          { pos: [x - Math.sign(x) * cubits(0.04), P.poleHeightM, sz * ringZ] },
+        ),
+      );
+    }
   }
+  const poles = new THREE.Mesh(merge(poleParts), bodyMat);
+  poles.castShadow = true;
+  arkGroup.add(tag(poles, 'arkPoles'));
+  diagnostics.ark.polesBuilt = 2;
   diagnostics.ark.poleAxisYM = P.poleHeightM;
   diagnostics.ark.poleWestEndM = poleWestEnd;
-  diagnostics.ark.poleEastEndM = poleWestEnd + P.lengthM;
+  diagnostics.ark.poleEastEndM = poleEastEnd;
   // 1 Kgs 8:8 bounds as checkable facts: ends stay inside the tent (never
   // "without"), and the west ends clear the west wall.
   diagnostics.ark.clearsWestWall = poleWestEnd > TENT_ANCHORS.innerWestX;
-  diagnostics.ark.clearsVeil = poleWestEnd + P.lengthM < TENT_ANCHORS.veilX;
+  diagnostics.ark.clearsVeil = poleEastEnd < TENT_ANCHORS.veilX;
 
-  // ==================================================================
-  // MERCY SEAT — pure gold, 2.5 × 1.5c (25:17; 37:6 — explicit), lidding
-  // the ark. Thickness/profile NOT stated — INFERRED. Stepped cover
-  // profile so the lid reads as a DISTINCT piece over the ark body +
-  // molding: a recessed neck (shadow seam), a full-width main slab (the
-  // explicit 25:17 footprint), and an inset crown tier the cherubim
-  // figures stand on.
-  // ==================================================================
-  const seatNeckH = cubits(0.045);
-  const seatNeckInset = cubits(0.06);
-  const seatSlabH = cubits(0.075);
-  const seatCrownH = cubits(0.05);
-  const seatCrownInset = cubits(0.09);
-  const seatTotalH = seatNeckH + seatSlabH + seatCrownH; // 0.17c
-  const seatTopY = A.heightM + seatTotalH;
-
-  // Tier 1 — recessed neck: the visible seam between lid and body.
-  const seatNeck = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      A.mercySeat.lengthM - 2 * seatNeckInset,
-      seatNeckH,
-      A.mercySeat.widthM - 2 * seatNeckInset,
-    ),
-    seatMat, // private clone — see the see-through view note at the body
-  );
-  seatNeck.position.set(cx, A.heightM + seatNeckH / 2, cz);
-  seatNeck.castShadow = true;
-  arkGroup.add(tag(seatNeck, 'mercySeat'));
-
-  // Tier 2 — main slab: the full explicit footprint (25:17).
-  const seatSlab = new THREE.Mesh(
-    new THREE.BoxGeometry(A.mercySeat.lengthM, seatSlabH, A.mercySeat.widthM),
+  // ------------------------------------------------------------------
+  // MERCY SEAT — pure gold slab, 2.5 × 1.5c (25:17; 37:6 — explicit), one
+  // handbreadth thick (Sukkah 5a tradition — inferred value), resting
+  // inside the crown and lidding the ark.
+  // ------------------------------------------------------------------
+  const seat = new THREE.Mesh(
+    boxPart(A.mercySeat.lengthM, KT, A.mercySeat.widthM, [0, H + KT / 2, 0]),
     seatMat,
   );
-  seatSlab.position.set(cx, A.heightM + seatNeckH + seatSlabH / 2, cz);
-  seatSlab.castShadow = true;
-  arkGroup.add(tag(seatSlab, 'mercySeat'));
-
-  // Tier 3 — inset crown: stepped finish; the cherubim figures stand on it.
-  const seatCrown = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      A.mercySeat.lengthM - 2 * seatCrownInset,
-      seatCrownH,
-      A.mercySeat.widthM - 2 * seatCrownInset,
-    ),
-    seatMat,
-  );
-  seatCrown.position.set(
-    cx,
-    A.heightM + seatNeckH + seatSlabH + seatCrownH / 2,
-    cz,
-  );
-  seatCrown.castShadow = true;
-  arkGroup.add(tag(seatCrown, 'mercySeat'));
-
+  seat.castShadow = true;
+  seat.receiveShadow = true;
+  arkGroup.add(tag(seat, 'mercySeat'));
   diagnostics.ark.mercySeat.built = true;
   diagnostics.ark.mercySeat.lengthM = A.mercySeat.lengthM;
   diagnostics.ark.mercySeat.widthM = A.mercySeat.widthM;
-  diagnostics.ark.mercySeat.topHeightM = seatTopY;
-  diagnostics.ark.mercySeat.tiersBuilt = 3;
+  diagnostics.ark.mercySeat.thicknessM = KT;
+  diagnostics.ark.mercySeat.topHeightM = SEAT_TOP;
 
-  // ==================================================================
-  // CHERUBIM — two hammered-gold FIGURES at the two ENDS of the mercy
-  // seat (25:18; 37:7–8), wings above overshadowing the seat (25:20;
-  // 37:9), faces one toward another toward the seat (25:20; D-7).
-  // "Of one piece with the mercy seat" (37:8): the meshes below are a
-  // REPRESENTATION of that unity.
-  //
-  // Figure form follows Ezek 1:5–11 (the human-like description of the
-  // living creatures): human likeness, STRAIGHT legs with cloven
-  // calf-like feet (1:7), human hands under the wings (1:8), and FOUR
-  // wings each (1:6) — two spreading upward to overshadow the seat
-  // (25:20 — explicit) and two COVERING THE BODY (Ezek 1:11). Figure
-  // size/proportions are INFERRED scene choices; the heads stay
-  // human-like (Ezekiel's four faces, 1:10, and the bronze glow, 1:7,
-  // describe the vision — the ark cherubim are gold, 25:18).
-  // ==================================================================
+  // ------------------------------------------------------------------
+  // CHERUBIM — two hammered-gold kneeling figures at the two ENDS of the
+  // mercy seat (25:18; 37:7–8), wings above overshadowing the seat
+  // (25:20; 37:9; 1 Kgs 8:7), faces one toward another toward the seat
+  // (25:20; D-7). "Of one piece with the mercy seat" (37:8): the meshes
+  // are a REPRESENTATION of that unity. Form: rabbinic tradition
+  // (Sukkah 5b; Rashi on 25:18) — see arkCherubim.js.
+  // ------------------------------------------------------------------
   const FACING = { west: '+x', east: '-x' }; // explicit (25:20; D-7)
+  const cherub = cherubGeometry(); // local frame: +z faces, knees at z = 0
+  const zc = L / 2 - D.cherubKneesM; // knees this far in from each end
+  // West cherub: faces +x (east, toward the veil) → rotate +π/2 about Y.
+  // East cherub: faces -x (west) → rotate -π/2 about Y. The transform is
+  // BAKED into the geometry (ark-local coordinates); the wing-tip check
+  // below re-applies the same matrices.
+  const westXform = new THREE.Matrix4()
+    .makeRotationY(Math.PI / 2)
+    .setPosition(-zc, SEAT_TOP, 0);
+  const eastXform = new THREE.Matrix4()
+    .makeRotationY(-Math.PI / 2)
+    .setPosition(zc, SEAT_TOP, 0);
+  const westGeo = cherub.clone().applyMatrix4(westXform);
+  const eastGeo = cherub.clone().applyMatrix4(eastXform);
+  cherub.dispose();
 
-  // ---- figure dimensions (all INFERRED — no biblical dimensions) ----
-  const bodyInset = cubits(0.32); // body stands near each END of the seat
-  const legH = cubits(0.42); // STRAIGHT legs (Ezek 1:7)
-  const legR = cubits(0.045);
-  const legZOff = cubits(0.075);
-  const toeL = cubits(0.075); // cloven foot: TWO toes per foot (Ezek 1:7)
-  const toeW = cubits(0.032);
-  const toeH = cubits(0.04);
-  const toeGap = cubits(0.016);
-  const hipY = seatTopY + legH;
-  const pelvisH = cubits(0.09);
-  const pelvisX = cubits(0.12);
-  const pelvisZ = cubits(0.2);
-  const torsoH = cubits(0.28);
-  const torsoBotR = cubits(0.07);
-  const torsoTopR = cubits(0.095);
-  const shoulderY = hipY + pelvisH + torsoH; // ≈ seatTop + 0.79c
-  const neckH = cubits(0.05);
-  const neckR = cubits(0.035);
-  const headR = cubits(0.085);
-  const headY = shoulderY + neckH + headR;
-  const headTilt = THREE.MathUtils.degToRad(14); // downward gaze "toward the
-  // mercy seat" (25:20 — scene choice)
-  const armR = cubits(0.032);
-  const armLen = cubits(0.3);
-  const armFwdOff = cubits(0.055); // hands hang slightly FORWARD of the body
-  const armZOff = cubits(0.105);
-  const handR = cubits(0.038);
-
-  // ---- wings (Ezek 1:6, 11) ----
-  const wingThick = cubits(0.028);
-  const upperWingSpan = cubits(0.95); // tips reach near the seat's middle
-  const coveringWingSpan = cubits(0.46); // hang down along the body sides
-  const upperWingTilt = THREE.MathUtils.degToRad(42); // from horizontal:
-  // up + inward over the seat (25:20)
-  const upperWingSweep = THREE.MathUtils.degToRad(18); // outward about Y
-  const coveringWingTilt = THREE.MathUtils.degToRad(104.5); // hang down + back
-  const coveringWingSweep = THREE.MathUtils.degToRad(20);
-  const wingAttachBack = cubits(0.055); // wings attach at the BACK
-  const upperAttachY = shoulderY - torsoH * 0.2; // upper back
-  const coveringAttachY = shoulderY - torsoH * 0.6; // mid back
-
-  // Feathered-blade wing outline: a smooth leading edge plus a SCALLOPED
-  // trailing edge (feather tips separated by notches). Built spanwise
-  // along +X with the chord along Y. The EAST cherub's wings use a
-  // MIRRORED outline so both figures read symmetrically — a rigid
-  // rotation cannot mirror a 2D outline.
-  const makeWingGeometry = (span, feathers, mirror) => {
-    const c = span * 0.42; // chord
-    const v2 = (x, y) => new THREE.Vector2(mirror * x, y);
-    const s = new THREE.Shape();
-    s.moveTo(0, 0.22 * c);
-    // Leading edge: root → tip, curving upward.
-    s.splineThru([
-      v2(0.3 * span, 0.55 * c),
-      v2(0.6 * span, 0.68 * c),
-      v2(0.85 * span, 0.62 * c),
-      v2(0.97 * span, 0.34 * c),
-    ]);
-    s.lineTo(mirror * span, 0.08 * c); // tip
-    // Trailing edge: feather tips with notches between them, back to the
-    // root. Feather depth peaks mid-wing.
-    const pts = [];
-    for (let i = 0; i < feathers; i += 1) {
-      const f = 0.87 - (i * 0.7) / Math.max(feathers - 1, 1);
-      const depth = 0.3 + 0.2 * Math.sin((Math.PI * (i + 0.5)) / feathers);
-      pts.push(v2(f * span, -depth * c));
-      if (i < feathers - 1) {
-        const fn = 0.87 - ((i + 1) * 0.7) / Math.max(feathers - 1, 1);
-        pts.push(v2(((f + fn) / 2) * span, -0.04 * c)); // notch
-      }
-    }
-    pts.push(v2(0.02 * span, -0.05 * c)); // root bottom
-    s.splineThru(pts);
-    s.closePath();
-    const geo = new THREE.ExtrudeGeometry(s, {
-      depth: wingThick,
-      bevelEnabled: true,
-      bevelThickness: wingThick * 0.3,
-      bevelSize: wingThick * 0.25,
-      bevelSegments: 2,
-      curveSegments: 10,
-    });
-    geo.translate(0, 0, -wingThick / 2); // center the thickness on the plane
-    return geo;
-  };
-
-  const upperWingTips = []; // { mesh, tipLocal } — overshadow check below
-
-  const buildCherub = (parent, bodyX, facing, facingKey) => {
-    const mirror = facing; // +1 west (span +X), −1 east (mirrored, span −X)
-
-    // Legs — STRAIGHT (Ezek 1:7), with cloven calf-like feet (two toes
-    // each, Ezek 1:7 "the soles of their feet were as the sole of a calf's
-    // foot"). Toes point toward the facing direction.
-    for (const sz of [-1, 1]) {
-      const leg = new THREE.Mesh(
-        new THREE.CylinderGeometry(legR, legR * 1.1, legH, 10),
-        materials.goldSolid,
-      );
-      leg.position.set(bodyX, seatTopY + legH / 2, cz + sz * legZOff);
-      leg.castShadow = true;
-      parent.add(tag(leg, 'cherubim'));
-      diagnostics.cherubim.legsBuilt += 1;
-      for (const t of [-1, 1]) {
-        const toe = new THREE.Mesh(
-          new THREE.BoxGeometry(toeL, toeH, toeW),
-          materials.goldSolid,
-        );
-        toe.position.set(
-          bodyX + facing * (legR + toeL / 2 - cubits(0.01)),
-          seatTopY + toeH / 2,
-          cz + sz * legZOff + t * ((toeGap + toeW) / 2),
-        );
-        toe.castShadow = true;
-        parent.add(tag(toe, 'cherubim'));
-        diagnostics.cherubim.clovenToesBuilt += 1;
-      }
-    }
-
-    // Pelvis + torso (tapered toward the shoulders) + neck.
-    const pelvis = new THREE.Mesh(
-      new THREE.BoxGeometry(pelvisX, pelvisH, pelvisZ),
-      materials.goldSolid,
-    );
-    pelvis.position.set(bodyX, hipY + pelvisH / 2 - cubits(0.02), cz);
-    pelvis.castShadow = true;
-    parent.add(tag(pelvis, 'cherubim'));
-
-    const torso = new THREE.Mesh(
-      new THREE.CylinderGeometry(torsoTopR, torsoBotR, torsoH, 14),
-      materials.goldSolid,
-    );
-    torso.position.set(bodyX, hipY + pelvisH + torsoH / 2 - cubits(0.02), cz);
-    torso.castShadow = true;
-    parent.add(tag(torso, 'cherubim'));
-
-    const neck = new THREE.Mesh(
-      new THREE.CylinderGeometry(neckR, neckR * 1.2, neckH, 10),
-      materials.goldSolid,
-    );
-    neck.position.set(bodyX, shoulderY + neckH / 2 - cubits(0.02), cz);
-    neck.castShadow = true;
-    parent.add(tag(neck, 'cherubim'));
-
-    // Head — human-like (Ezek 1:5), tilted slightly DOWN toward the mercy
-    // seat (25:20 — scene choice); a small nose keeps the face readable.
-    const headGroup = new THREE.Group();
-    headGroup.position.set(bodyX + facing * cubits(0.015), headY, cz);
-    headGroup.rotation.z = -facing * headTilt;
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(headR, 16, 12),
-      materials.goldSolid,
-    );
-    head.castShadow = true;
-    headGroup.add(tag(head, 'cherubim'));
-    const nose = new THREE.Mesh(
-      new THREE.ConeGeometry(cubits(0.02), cubits(0.045), 8),
-      materials.goldSolid,
-    );
-    nose.position.set(facing * headR * 0.92, -cubits(0.01), 0);
-    nose.rotation.z = (-facing * Math.PI) / 2; // point along the facing
-    nose.castShadow = true;
-    headGroup.add(tag(nose, 'cherubim'));
-    parent.add(headGroup);
-
-    // Arms + human hands (Ezek 1:8 "under their wings... the hands of
-    // men") — hanging slightly forward, beneath the covering wings.
-    for (const sz of [-1, 1]) {
-      const arm = new THREE.Mesh(
-        new THREE.CylinderGeometry(armR, armR * 0.85, armLen, 8),
-        materials.goldSolid,
-      );
-      arm.position.set(
-        bodyX + (facing * armFwdOff) / 2,
-        shoulderY - cubits(0.02) - (armLen / 2) * Math.cos(THREE.MathUtils.degToRad(11)),
-        cz + sz * armZOff,
-      );
-      // +facing tilt leans the hanging arm's LOWER end slightly forward.
-      arm.rotation.set(-sz * THREE.MathUtils.degToRad(4), 0, facing * THREE.MathUtils.degToRad(11));
-      arm.castShadow = true;
-      parent.add(tag(arm, 'cherubim'));
-      diagnostics.cherubim.armsBuilt += 1;
-
-      const hand = new THREE.Mesh(
-        new THREE.SphereGeometry(handR, 10, 8),
-        materials.goldSolid,
-      );
-      hand.position.set(
-        bodyX + facing * armFwdOff,
-        shoulderY - cubits(0.02) - armLen * Math.cos(THREE.MathUtils.degToRad(11)),
-        cz + sz * (armZOff + cubits(0.015)),
-      );
-      hand.castShadow = true;
-      parent.add(tag(hand, 'cherubim'));
-      diagnostics.cherubim.handsBuilt += 1;
-    }
-
-    // FOUR wings each (Ezek 1:6): two UPPER wings spreading up and
-    // inward to overshadow the mercy seat (25:20; 37:9 — explicit; tips
-    // nearly meet over the seat's middle, cf. Ezek 1:9), and two
-    // COVERING wings hanging down along the body sides (Ezek 1:11).
-    for (const sz of [-1, 1]) {
-      // Upper wing.
-      const upperGeo = makeWingGeometry(upperWingSpan, 4, mirror);
-      const upper = new THREE.Mesh(upperGeo, materials.goldSolid);
-      upper.position.set(
-        bodyX - facing * wingAttachBack,
-        upperAttachY,
-        cz + sz * cubits(0.055),
-      );
-      // Euler 'XYZ' applies Rz first, then Ry: the tilt points the span
-      // up-and-inward (mirrored outline handles the facing). The sweep
-      // swings the wing OUTWARD about the vertical — its sign flips with
-      // the facing because the mirrored east span points the other way.
-      upper.rotation.set(
-        0,
-        -sz * facing * upperWingSweep,
-        facing * upperWingTilt,
-      );
-      upper.castShadow = true;
-      parent.add(tag(upper, 'cherubim'));
-      diagnostics.cherubim.wingsBuilt += 1;
-      diagnostics.cherubim.upperWingsBuilt += 1;
-      upperWingTips.push({
-        mesh: upper,
-        tipLocal: new THREE.Vector3(
-          mirror * upperWingSpan,
-          0.08 * upperWingSpan * 0.42,
-          0,
-        ),
-      });
-
-      // Covering wing (Ezek 1:11) — hangs down the body side.
-      const coveringGeo = makeWingGeometry(coveringWingSpan, 3, mirror);
-      const covering = new THREE.Mesh(coveringGeo, materials.goldSolid);
-      covering.position.set(
-        bodyX - facing * cubits(0.05),
-        coveringAttachY,
-        cz + sz * cubits(0.115),
-      );
-      // Hangs down + back (Rz), swung outward about the vertical (Ry —
-      // sign flips with the facing, as for the upper wings).
-      covering.rotation.set(
-        sz * THREE.MathUtils.degToRad(6),
-        sz * facing * coveringWingSweep,
-        -facing * coveringWingTilt,
-      );
-      covering.castShadow = true;
-      parent.add(tag(covering, 'cherubim'));
-      diagnostics.cherubim.wingsBuilt += 1;
-      diagnostics.cherubim.coveringWingsBuilt += 1;
-    }
-
-    diagnostics.cherubim.built += 1;
-    diagnostics.cherubim[`${facingKey}Facing`] = FACING[facingKey];
-  };
-
-  const westEndX = cx - A.lengthM / 2;
-  const eastEndX = cx + A.lengthM / 2;
-  buildCherub(cherubWest, westEndX + bodyInset, +1, 'west'); // faces east
-  buildCherub(cherubEast, eastEndX - bodyInset, -1, 'east'); // faces west
-
+  const westMesh = new THREE.Mesh(westGeo, cherubMat);
+  westMesh.castShadow = true;
+  cherubWest.add(tag(westMesh, 'cherubim'));
+  const eastMesh = new THREE.Mesh(eastGeo, cherubMat);
+  eastMesh.castShadow = true;
+  cherubEast.add(tag(eastMesh, 'cherubim'));
+  diagnostics.cherubim.built = 2;
+  diagnostics.cherubim.wingsBuilt = 4; // two per cherub (form: tradition)
+  diagnostics.cherubim.featherBladesBuilt = 2 * FEATHER_BLADES_PER_CHERUB;
+  diagnostics.cherubim.kneeling = true; // form label (Sukkah 5b tradition)
+  diagnostics.cherubim.westFacing = FACING.west;
+  diagnostics.cherubim.eastFacing = FACING.east;
   diagnostics.cherubim.facesEachOther =
     diagnostics.cherubim.westFacing === '+x' &&
     diagnostics.cherubim.eastFacing === '-x';
-  diagnostics.cherubim.heightAboveSeatM = headY + headR - seatTopY;
 
   // ==================================================================
   // CONTENTS — tablets by default (25:16; 1 Kgs 8:9); manna urn + Aaron's
   // rod as a Hebrews 9:4 overlay, HIDDEN by default (D-6). All sizes
-  // INFERRED. The contents sit inside the sealed ark — hidden behind the
-  // opaque gold shell; enabling the overlay turns the body + mercy seat
-  // semi-transparent (the see-through view) so they become visible.
+  // INFERRED. Ark-local coordinates (the group sits at ARK.center).
   // ==================================================================
   // Two stone tablets, upright slabs side by side (25:16; 31:18; 1 Kgs
   // 8:9 — explicit existence; size/shape inferred). Builder-local stone
@@ -691,7 +502,7 @@ export function buildMostHolyPlace(materials) {
       new THREE.BoxGeometry(tabT, tabH, tabW),
       stoneMat,
     );
-    tablet.position.set(cx, tabH / 2, cz + sz * cubits(0.24));
+    tablet.position.set(0, tabH / 2, sz * cubits(0.24));
     tabletsGroup.add(tag(tablet, 'tablets'));
     diagnostics.contents.tabletsBuilt += 1;
   }
@@ -703,7 +514,7 @@ export function buildMostHolyPlace(materials) {
     new THREE.CylinderGeometry(cubits(0.14), cubits(0.18), cubits(0.3), 12),
     materials.goldSolid,
   );
-  urn.position.set(cx - cubits(0.6), cubits(0.15), cz);
+  urn.position.set(-cubits(0.6), cubits(0.15), 0);
   overlayGroup.add(tag(urn, 'mannaUrn'));
   diagnostics.contents.mannaUrnBuilt += 1;
 
@@ -715,7 +526,7 @@ export function buildMostHolyPlace(materials) {
     materials.acaciaWood,
   );
   rod.rotation.z = Math.PI / 2; // lying E–W
-  rod.position.set(cx + cubits(0.3), cubits(0.05), cz + cubits(0.55));
+  rod.position.set(cubits(0.3), cubits(0.05), cubits(0.55));
   overlayGroup.add(tag(rod, 'aaronsRod'));
   diagnostics.contents.aaronsRodBuilt += 1;
 
@@ -725,11 +536,143 @@ export function buildMostHolyPlace(materials) {
   diagnostics.contents.overlayDefaultVisible = overlayGroup.visible;
   diagnostics.contents.overlayVisible = overlayGroup.visible;
 
+  // ==================================================================
+  // BLOOD ON THE MERCY SEAT — the Day of Atonement's sprinkled blood
+  // (Lev 16:14–15 context), dried on the lid between the cherubim's
+  // knees: a main splotch in the centre and drops/radial flecks round
+  // it, more to the east (the side it was sprinkled from). A shader
+  // stain on the seat material (object space = ark-local, seeded, no
+  // texture, no draw), limited to up-facing fragments at the lid's
+  // height inside its plain field, so the cherubim, frieze and crown
+  // stay clean. SCENE EFFECT — placement/amount not in the text.
+  // ==================================================================
+  const BLOOD_FIELD = [0.24, 0.27]; // half-extent (m) of the plain lid the stain may touch (x, z)
+
+  /** Seeded drops: [x, z, radius, elongation] in m; elongated ones point away from the centre. */
+  const bloodDrops = () => {
+    let s = 0x5eed1614;
+    const rnd = () => {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const out = [];
+    const place = (n, dMin, dMax, rMin, rMax, eMin, eMax) => {
+      for (let i = 0; i < n;) {
+        // Two thirds aimed east (+x) within +-70 degrees, the rest anywhere.
+        const a = rnd() < 0.67 ? (rnd() - 0.5) * 2.4 : rnd() * Math.PI * 2;
+        const d = dMin + (dMax - dMin) * Math.pow(rnd(), 0.8);
+        const x = Math.cos(a) * d;
+        const z = Math.sin(a) * d;
+        const r = rMin + (rMax - rMin) * rnd() * rnd();
+        const e = eMin + (eMax - eMin) * rnd();
+        if (Math.abs(x) + r * e > BLOOD_FIELD[0] - 0.01 || Math.abs(z) + r * e > BLOOD_FIELD[1] - 0.01) continue;
+        out.push([x, z, r, e]);
+        i++;
+      }
+    };
+    place(22, 0.105, 0.23, 0.0015, 0.009, 1, 1.35); // round drops, 3 mm to ~2 cm across
+    place(6, 0.11, 0.18, 0.0025, 0.005, 3, 5.5); // flecks flung outward
+    return out;
+  };
+
+  const addMercySeatBlood = (mat) => {
+    const f = (v) => v.toFixed(5);
+    const drops = bloodDrops();
+    const list = drops.map((d) => `vec4(${d.map(f).join(', ')})`).join(',\n    ');
+    const body = `
+{
+  vec3 bq = vMsLocal;
+  float bUp = inverseTransformDirection(normal, viewMatrix).y;
+  if (bUp > 0.8 && abs(bq.y - ${f(SEAT_TOP)}) < 0.0015 && abs(bq.x) < ${f(BLOOD_FIELD[0])} && abs(bq.z) < ${f(BLOOD_FIELD[1])}) {
+    vec2 p = bq.xz;
+    // Main splotch: lobed outline warped by noise, ~22 cm across.
+    vec2 w = p + (vec2(msNoise(vec3(p * 22.0, 1.3)), msNoise(vec3(p * 22.0, 7.9))) - 0.5) * 0.035
+               + (vec2(msNoise(vec3(p * 70.0, 3.1)), msNoise(vec3(p * 70.0, 5.4))) - 0.5) * 0.008;
+    float a = atan(w.y, w.x);
+    float rad = 0.1 + 0.014 * sin(3.0 * a + 1.3) + 0.009 * sin(5.0 * a + 0.4) + 0.006 * sin(7.0 * a + 2.2)
+              + 0.012 * smoothstep(0.6, 1.0, cos(a - 0.35)); // a run toward the east
+    float dMain = length(w) - rad;
+    float d = dMain;
+    const vec4 drops[${drops.length}] = vec4[](
+    ${list});
+    for (int i = 0; i < ${drops.length}; i++) {
+      vec4 dr = drops[i];
+      vec2 dir = normalize(dr.xy);
+      vec2 o = p - dr.xy;
+      vec2 uv = vec2(dot(o, dir), dot(o, vec2(-dir.y, dir.x)));
+      uv.x /= dr.w * (1.0 + 0.35 * sign(uv.x)); // flecks: blunt head inward, tail outward
+      d = min(d, (length(uv) - dr.z));
+    }
+    float aa = max(fwidth(d), 2e-4);
+    float cov = 1.0 - smoothstep(-aa, aa, d);
+    if (cov > 0.0) {
+      // Thickness: deep in the splotch, broken by pooling noise; the drops are thin.
+      float pool = msNoise(vec3(p * 45.0, 9.2)) * 0.6 + msNoise(vec3(p * 140.0, 2.7)) * 0.4;
+      float thick = clamp(-dMain / 0.035, 0.0, 1.0) * (0.55 + 0.6 * pool);
+      float rim = 1.0 - smoothstep(0.0, max(0.0025, aa * 1.5), -d); // dried, darker edge
+      vec3 col = mix(vec3(0.36, 0.07, 0.034), vec3(0.2, 0.034, 0.018), clamp(thick, 0.0, 1.0));
+      col = mix(col, vec3(0.09, 0.015, 0.008), rim * 0.7);
+      diffuseColor.rgb = mix(diffuseColor.rgb, col, cov);
+      // Under a dielectric's 4% reflection the stain would read as a black
+      // hole in the dim room; a modest metalness gives it a dark red-brown
+      // sheen instead (still well below the gold's 1.0).
+      metalnessFactor = mix(metalnessFactor, mix(0.4, 0.48, clamp(thick, 0.0, 1.0)), cov);
+      roughnessFactor = mix(roughnessFactor, mix(0.62, 0.32, clamp(thick, 0.0, 1.0)), cov);
+    }
+  }
+}`;
+    const prev = mat.onBeforeCompile;
+    mat.onBeforeCompile = (shader, renderer) => {
+      if (prev) prev(shader, renderer);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vMsLocal;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMsLocal = transformed;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>
+varying vec3 vMsLocal;
+float msHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float msNoise(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  vec3 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(msHash(i), msHash(i + vec3(1, 0, 0)), u.x), mix(msHash(i + vec3(0, 1, 0)), msHash(i + vec3(1, 1, 0)), u.x), u.y),
+             mix(mix(msHash(i + vec3(0, 0, 1)), msHash(i + vec3(1, 0, 1)), u.x), mix(msHash(i + vec3(0, 1, 1)), msHash(i + vec3(1, 1, 1)), u.x), u.y), u.z);
+}`)
+        // Before the lighting accumulation (lights_fragment_begin).
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${body}`);
+    };
+    const key = Object.prototype.hasOwnProperty.call(mat, 'customProgramCacheKey') ? mat.customProgramCacheKey() : '';
+    mat.customProgramCacheKey = () => `${key}|mercy-blood`;
+    mat.needsUpdate = true;
+  };
+
+  // ==================================================================
+  // GLOW over the ark — a warm unseen light above the mercy seat: caustic
+  // bands on the gold + air shafts (src/scene/arkGlow.js). SCENE EFFECT —
+  // NOT in the text (the glory, Ex 40:34–35, is not depicted as a lamp).
+  // The surface term is patched into the ark's three material clones (the
+  // air shafts are a separate scene object added by the SceneManager).
+  // ==================================================================
+  addMercySeatBlood(seatMat); // chains first...
+  patchArkGlow(bodyMat); // ...then the glow chains on top (seatMat included)
+  patchArkGlow(seatMat);
+  patchArkGlow(cherubMat);
+  diagnostics.ark.bloodStainBuilt = true;
+  diagnostics.ark.glowSurfacePatched = 3;
+  // The stain's metadata rides on the seat mesh (the stain covers ONLY the
+  // seat's plain field, between the cherubim's knees).
+  seat.userData.biblical = {
+    ...META.mercySeat,
+    note: `${META.mercySeat.note} ${META.mercySeatBlood.note}`,
+  };
+
   // D-6 SEE-THROUGH VIEW: while the overlay is enabled, SceneManager calls
-  // this to turn the ark body + mercy seat semi-transparent so the contents
+  // this to turn the ark body + seat semi-transparent so the contents
   // inside (tablets, urn, rod) are actually visible. SCENE CHOICE: the
   // transparency is a visualization aid — the sealed ark is opaque by
-  // default; no biblical claim changes.
+  // default; no biblical claim changes. The cherubim stay opaque (they sit
+  // ON the seat, not in it).
   const setContentsSeeThrough = (on) => {
     for (const mat of [bodyMat, seatMat]) {
       mat.transparent = on;
@@ -739,24 +682,35 @@ export function buildMostHolyPlace(materials) {
   };
 
   // ------------------------------------------------------------------
-  // Wing overshadow check (25:20; 37:9 — explicit): every UPPER wing tip
-  // (the overshadowing pair per cherub) must be ABOVE the mercy seat and
-  // over its footprint. Computed from the built matrices (localToWorld),
-  // no thresholds. The covering wings (Ezek 1:11) hang beside the bodies
-  // by design and are not part of this check.
+  // Wing overshadow check (25:20; 37:9 — explicit): both wing-bone tips
+  // of each cherub must be ABOVE the mercy seat and over its footprint
+  // (the feather blades extend slightly beyond the bone tips; the tips
+  // nearly meet above the seat's centre). The cherub transforms are
+  // baked into the geometry, so the tips are placed with the same
+  // matrices + the group's world position. No thresholds.
   // ------------------------------------------------------------------
-  group.updateMatrixWorld(true);
+  const westEndX = cx - L / 2;
+  const eastEndX = cx + L / 2;
   const tip = new THREE.Vector3();
-  diagnostics.cherubim.wingsOvershadowSeat = upperWingTips.every(({ mesh, tipLocal }) => {
-    tip.copy(tipLocal);
-    mesh.localToWorld(tip);
-    return (
-      tip.y > seatTopY &&
-      tip.x >= westEndX &&
-      tip.x <= eastEndX &&
-      Math.abs(tip.z - cz) <= A.mercySeat.widthM / 2
-    );
-  });
+  const tipWorld = (xform, [tx, ty, tz]) =>
+    tip.set(tx, ty, tz).applyMatrix4(xform).add(group.position);
+  const tipOverSeat = (xform) =>
+    WING_TIPS.every((t) => {
+      tipWorld(xform, t);
+      return (
+        tip.y > SEAT_TOP &&
+        tip.x >= westEndX &&
+        tip.x <= eastEndX &&
+        Math.abs(tip.z - cz) <= W / 2
+      );
+    });
+  diagnostics.cherubim.wingsOvershadowSeat =
+    tipOverSeat(westXform) && tipOverSeat(eastXform);
+  // Measured fact: the wing-bone tip's height above the seat (the
+  // Sukkah 5b tradition says ~10 handbreadths — a tradition, not a
+  // biblical dimension; the built sculpture reports its own height).
+  tipWorld(westXform, WING_TIPS[0]);
+  diagnostics.cherubim.wingTipHeightAboveSeatM = tip.y - SEAT_TOP;
 
   // ------------------------------------------------------------------
   // Layout verification: built counts/dims vs layout.js constants. Honest
@@ -769,7 +723,9 @@ export function buildMostHolyPlace(materials) {
   diagnostics.matchesLayout =
     // Ark (25:10–11; 37:1–2):
     ak.bodyBuilt === true &&
-    ak.moldingBuilt === true && // explicit (25:11)
+    ak.crownBuilt === true && // explicit (25:11)
+    ak.ornamentBuilt === true && // inferred reconstruction
+    ak.feetBuilt === 4 &&
     near(ak.footprintM.x, A.lengthM) &&
     near(ak.footprintM.z, A.widthM) &&
     near(ak.heightM, A.heightM) &&
@@ -779,8 +735,8 @@ export function buildMostHolyPlace(materials) {
     ak.ringsBuilt === 4 && // explicit (25:12; 37:3)
     ak.polesBuilt === P.count && // INFERRED count (2)
     near(ak.ringHeightM, P.ringHeightM) &&
-    near(ak.ringXOffsetM, A.lengthM / 2 - P.ringInsetM) &&
-    near(ak.poleLineZM, A.widthM / 2 + P.ringClearanceM) &&
+    near(ak.ringXOffsetM, L / 2 - P.ringInsetM) &&
+    near(ak.poleLineZM, W / 2 + P.poleLineOffsetM) &&
     near(ak.poleAxisYM, P.poleHeightM) &&
     near(ak.poleWestEndM, TENT_ANCHORS.innerWestX + P.westClearanceM) &&
     near(
@@ -789,22 +745,22 @@ export function buildMostHolyPlace(materials) {
     ) &&
     ak.clearsWestWall === true && // 1 Kgs 8:8 bound (c)
     ak.clearsVeil === true && // 1 Kgs 8:8 bound (b)
-    // Mercy seat (25:17; 37:6):
+    // Mercy seat (25:17; 37:6; thickness: Sukkah 5a tradition):
     ak.mercySeat.built === true &&
     near(ak.mercySeat.lengthM, A.mercySeat.lengthM) &&
     near(ak.mercySeat.widthM, A.mercySeat.widthM) &&
-    // Cherubim (25:18–20; 37:7–9; Ezek 1:5–11 form; D-7):
+    near(ak.mercySeat.thicknessM, A.mercySeat.thicknessM) &&
+    near(ak.mercySeat.topHeightM, H + KT) &&
+    // Cherubim (25:18–20; 37:7–9; form: rabbinic tradition; D-7):
     ch.count === A.cherubim && // 2 — explicit (25:18)
     ch.built === A.cherubim &&
-    ch.wingsBuilt === 8 && // 4 per cherub — Ezek 1:6 (form reference)
-    ch.upperWingsBuilt === 4 && // the overshadowing pair (25:20)
-    ch.coveringWingsBuilt === 4 && // the body-covering pair (Ezek 1:11)
-    ch.legsBuilt === 4 && // straight legs (Ezek 1:7)
-    ch.clovenToesBuilt === 8 && // cloven feet: 2 toes × 2 feet × 2 (Ezek 1:7)
-    ch.armsBuilt === 4 &&
-    ch.handsBuilt === 4 && // human hands (Ezek 1:8)
+    ch.wingsBuilt === 4 && // two per cherub — the form's wings (Sukkah 5b tradition)
+    ch.kneeling === true && // form label (tradition), not a dimension
     ch.facesEachOther === true && // explicit orientation (25:20)
     ch.wingsOvershadowSeat === true && // explicit (25:20; 37:9)
+    // Scene effects (labeled; no layout constants to compare):
+    ak.bloodStainBuilt === true &&
+    ak.glowSurfacePatched === 3 &&
     // Contents (25:16; 1 Kgs 8:9; Heb 9:4; Num 17:10; D-6):
     ct.tabletsBuilt === 2 && // explicit (1 Kgs 8:9)
     ct.mannaUrnBuilt === 1 && // overlay per Heb 9:4

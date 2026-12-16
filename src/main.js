@@ -1311,7 +1311,9 @@ async function runSelfCheck() {
   // documented rule max(6, round(census/4000)) — U-20). The builder's
   // geometry audits (radial facing per Num 2:2, cluster sides, court
   // clearance) plus the toggle hook (off → on, restored) are exercised; the
-  // scene-children baseline is now 13 (the camp ring is the 13th child).
+  // scene-children baseline is now 14 (the camp ring is the 13th child, the
+  // ark's glow air box the 14th — see the ark rebuild note in
+  // docs/implementation-log.md).
   {
     const d = sceneManager.campsDiagnostics;
     const results = { available: !!d };
@@ -1391,7 +1393,7 @@ async function runSelfCheck() {
         childrenUnchanged:
           sceneManager.scene.children.length === childrenBefore,
       };
-      results.baselineSceneChildren = childrenBefore === 13;
+      results.baselineSceneChildren = childrenBefore === 14;
       // --- info entries (28 total; the t13 block asserts the count) ---
       results.entries = {
         overview: getObjectById('campsOfIsrael') !== null,
@@ -1628,8 +1630,11 @@ async function runSelfCheck() {
         tourOut.toggles?.allDefaultsRestored === true &&
         // T15: 12 → 13 — the camp ring is the 13th direct scene child
         // (added last in the SceneManager constructor; the tour highlight
-        // is now the 14th transient child while a stop is open).
-        tourOut.finalSceneChildren === 13,
+        // is a transient child while a stop is open). Ark rebuild: 13 → 14
+        // — the ark's glow air box (src/scene/arkGlow.js) is the 14th
+        // direct scene child (KI-13 precedent: assertions follow
+        // intentional change).
+        tourOut.finalSceneChildren === 14,
     };
     t13.priorBlocksAll = Object.values(t13.priorBlocks).every(Boolean);
     out.t13 = t13;

@@ -152,10 +152,10 @@ export const TOUR_STOPS = [
     body: [
       'The ark of the testimony: 2.5 cubits long, 1.5 broad, 1.5 high, shittim wood overlaid with PURE GOLD inside and out (Ex 25:10–11, explicit), carried on poles of acacia overlaid with gold that "shall not be taken from it" (25:13–15, explicit: always in the rings).',
       'On its lid, the mercy seat, the two Cherubim of hammered gold spread their wings "over the mercy seat," faces toward one another and toward the seat (25:17–20, explicit). God promised to meet with Israel "from above the mercy seat, from between the two cherubim" (25:22, explicit).',
-      'The figures follow the human-like form described in Ezekiel\'s vision of God\'s living creatures: straight legs with cloven calf-like feet, human hands, and four wings each: two spreading upward to overshadow the mercy seat and two covering the body (Ezek 1:5–11; the ark\'s cherubim are GOLD, 25:18, the figure form is a labeled reference, the size inferred).',
+      'The figures follow the rabbinic tradition of winged figures with childlike faces (Sukkah 5b; Rashi on 25:18): kneeling, heads bowed toward the mercy seat, hands joined, and two wings each raised and spread forward so the tips nearly meet above the seat\'s centre (the text gives no figure details; the shaping and size are a labeled reconstruction — an earlier version of this model followed Ezekiel 1:5–11, a prophetic vision describing a different context).',
       'Contents: at the dedication "nothing was found in the ark except the two tablets of stone" (1 Kgs 8:9, explicit; the scene\'s default). Hebrews 9:4 ALSO lists the golden urn of manna and Aaron\'s rod that budded (Heb 9:4, explicit); this model presents the tension without resolving it; toggle the optional overlay in Scene controls.',
     ],
-    refs: ['Ex 25:10–22', 'Ex 37:1–9', '1 Kgs 8:6–9', 'Heb 9:4', 'Num 17:10', 'Ezek 1:5–11'],
+    refs: ['Ex 25:10–22', 'Ex 37:1–9', '1 Kgs 8:6–9', 'Heb 9:4', 'Num 17:10'],
     entryIds: ['arkOfTheTestimony', 'mercySeat', 'tabletsOfTheCovenant'],
     pose: { pos: [-17.55, 1.55, 1.05], target: [-19.317, 0.85, 0] },
   },

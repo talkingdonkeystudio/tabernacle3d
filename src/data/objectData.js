@@ -13,8 +13,8 @@
 //     label in its `note` inside `detail`;
 //   - every reconstructed detail carries its INFERRED flag in the text.
 //
-// Aggregate → part mapping: 92 unique part ids APPLIED across the structure
-// modules (72 from T02–T13 + 20 camp ids from T15: <tribe>Camp ×12,
+// Aggregate → part mapping: 93 unique part ids APPLIED across the structure
+// modules (73 from T02–T13 + 20 camp ids from T15: <tribe>Camp ×12,
 // standardJudah/Reuben/Ephraim/Dan ×4, gershonCamp/kohathCamp/merariCamp/
 // priestCamp ×4; every defined id is applied; the middle-bar mesh carries its
 // own `tentMiddleBar` entry rather than the generic `tentBar`, so part-level
@@ -517,15 +517,15 @@ export const OBJECTS = [
   {
     id: 'arkOfTheTestimony',
     name: 'The Ark of the Testimony',
-    partIds: ['arkOfTheTestimony', 'arkMolding', 'arkRings', 'arkPoles'],
-    dims: `${cubits(2.5)} long × ${cubits(1.5)} broad × ${cubits(1.5)} high (Ex 25:10–11; 37:1–2, explicit). Four rings on the four feet (25:12, explicit); poles of acacia overlaid with gold, ALWAYS in the rings (25:13–15, explicit); pole count (2) and length inferred within the 1 Kgs 8:8 bounds. Against the west wall of the Most Holy, poles E–W, inferred.`,
+    partIds: ['arkOfTheTestimony', 'arkMolding', 'arkOrnament', 'arkRings', 'arkPoles'],
+    dims: `${cubits(2.5)} long × ${cubits(1.5)} broad × ${cubits(1.5)} high (Ex 25:10–11; 37:1–2, explicit). Four rings at its four corners (25:12; 37:3, explicit); poles of acacia overlaid with gold, ALWAYS in the rings (25:13–15, explicit); pole count (2) and length inferred within the 1 Kgs 8:8 bounds. Against the west wall of the Most Holy, poles E–W, inferred. The gold crown's projection, the chest's ornament (plinth/panels/pilasters/feet) and the rings' offsets are inferred reconstruction.`,
     materials: 'Shittim (acacia) wood overlaid with PURE GOLD inside and outside (Ex 25:11; 37:2, explicit); molding of gold round about (25:11, explicit); rings GOLD (25:12, explicit); poles acacia overlaid with gold (25:13, explicit).',
     function: 'The ark of the testimony, the sacred chest of the covenant, carried on poles that remain in its rings always (Ex 25:10–15, explicit). It stands in the Most Holy Place behind the veil.',
     refs: [
       'Ex 25:10', 'Ex 25:11', 'Ex 25:12', 'Ex 25:13', 'Ex 25:14', 'Ex 25:15',
       'Ex 37:1', 'Ex 37:2', 'Ex 37:3', 'Ex 37:4', 'Ex 37:5', '1 Kgs 8:8',
     ],
-    certainty: 'explicit; pole count/length + placement inferred',
+    certainty: 'explicit; pole count/length, placement + chest ornament inferred',
     detail: [
       {
         key: 'arkContents',
@@ -541,8 +541,9 @@ export const OBJECTS = [
         title: 'Per-part notes',
         body: [
           'Ark body [explicit] · refs: Ex 25:10; Ex 25:11; Ex 37:1; Ex 37:2. Ark of acacia wood, 2.5 cubits long, 1.5 broad, 1.5 high, overlaid with PURE GOLD inside and outside (25:10–11; 37:1–2, explicit). The rendering shows the gold surface; the acacia core is interior. When Israel traveled the ark was covered with the veil of the screen, goatskin and blue cloth, poles inserted (Num 4:5–6), NOT depicted here: this is the stationary scene (scene choice).',
-          'Gold molding [explicit] · refs: Ex 25:11; Ex 37:2. "You shall make a molding of gold round about it" (25:11; 37:2, explicit; a crown/frame of gold). Dimensions NOT stated: the band around the top edge is an inferred reconstruction.',
-          'Carrying rings [explicit] · refs: Ex 25:12; Ex 37:3. Four gold rings cast for the ark\'s FOUR FEET, two on one side and two on the other (25:12; 37:3, explicit count + relation). Exact offsets not stated, inferred: near the ends at feet-level on the pole lines.',
+          'Gold crown (molding) [explicit] · refs: Ex 25:11; Ex 37:2. "You shall make a molding of gold round about it" (25:11; 37:2, explicit — the crown/cornice, Hebrew zer). Its PROFILE and dimensions are NOT stated: the moulded crown (astragal, cove, band, roll, inner lip) is an inferred reconstruction.',
+          'Gold ornament (reconstruction) [inferred] · refs: Ex 25:12. INFERRED RECONSTRUCTION — the text names only the crown (25:11). Everything else on the chest is reconstruction detail, NOT in the text: a moulded plinth, framed recessed panels with almond-leaf scrollwork and rosettes, corner pilasters, short leaf feet (the rings sit at the chest\'s four corners, 25:12; 37:3 — the feet\'s form/height are inferred), lobed plates behind the rings, and a palmette-and-almond frieze around the mercy seat. Ancient Near Eastern plant motifs; sizes are scene choices.',
+          'Carrying rings [explicit] · refs: Ex 25:12; Ex 37:3. Four gold rings cast for the ark, two on one side and two on the other, at its four corners (25:12; 37:3, explicit count + relation). Exact offsets not stated, inferred: near the ends on the pole lines, on short staples.',
           'Carrying poles [explicit] · refs: Ex 25:13; Ex 25:14; Ex 25:15; Ex 37:4; Ex 37:5; 1 Kgs 8:8. Poles of acacia wood overlaid with gold, put into the rings to carry the ark (25:13–14; 37:4–5, explicit material). "The poles shall be in the rings of the ark; they shall not be taken from it" (25:15, explicit: ALWAYS in the rings; the scene never shows bare rings). COUNT (2: one per long side, through both collinear rings on it; mirrors 27:6–7) and LENGTH are INFERRED within the 1 Kgs 8:8 bounds (ends noticeable beyond the ark toward the veil, yet inside the tent; west ends clear the wall).',
         ],
       },
@@ -552,29 +553,37 @@ export const OBJECTS = [
     id: 'mercySeat',
     name: 'The Mercy Seat and the Cherubim',
     partIds: ['mercySeat', 'cherubim'],
-    dims: `Mercy seat ${cubits(2.5)} × ${cubits(1.5)} (Ex 25:17, explicit), same footprint as the ark; thickness and stepped cover profile not stated, inferred. TWO cherubim of hammered gold at the two ends (25:18, explicit): human-like figures with straight legs, cloven calf-like feet, human hands, and FOUR wings each: two overshadowing the seat, two covering the body (figure form per Ezek 1:5–11); size/proportions inferred.`,
+    dims: `Mercy seat ${cubits(2.5)} × ${cubits(1.5)} (Ex 25:17, explicit), same footprint as the ark; thickness one handbreadth per rabbinic tradition (Sukkah 5a), not stated in the text (inferred value). TWO cherubim of hammered gold at the two ends (25:18, explicit): kneeling figures with childlike faces, heads bowed toward the seat, hands joined, TWO wings each raised and spread forward so the tips nearly meet above the seat's centre (figure form per the rabbinic tradition, Sukkah 5b; Rashi on 25:18); wing tips ~10 handbreadths above the seat (tradition); shaping inferred.`,
     materials: 'PURE GOLD (Ex 25:17, explicit); cherubim of gold, HAMMERED WORK, "of one piece with the mercy seat" (25:18; 37:8, explicit).',
-    function: 'The mercy seat (kapporet), the pure-gold lid of the ark, between the two cherubim. God meets with Moses "from above the mercy seat, from between the two cherubim" (Ex 25:22, explicit). The Yom Kippur blood is sprinkled before/on it (Lev 16:14–15, explicit).',
+    function: 'The mercy seat (kapporet), the pure-gold lid of the ark, between the two cherubim. God meets with Moses "from above the mercy seat, from between the two cherubim" (Ex 25:22, explicit). The Yom Kippur blood is sprinkled toward/on it (Lev 16:14–15, explicit).',
     refs: [
       'Ex 25:17', 'Ex 25:18', 'Ex 25:19', 'Ex 25:20', 'Ex 37:6', 'Ex 37:7',
-      'Ex 37:8', 'Ex 37:9', '1 Kgs 8:7', 'Ezek 1:5–11',
+      'Ex 37:8', 'Ex 37:9', '1 Kgs 8:7', 'Lev 16:14', 'Lev 16:15',
     ],
-    certainty: 'explicit; cherub figure form per Ezek 1:5–11; size/proportions inferred',
+    certainty: 'explicit; cherub figure form per rabbinic tradition (Sukkah 5b); shaping/sizes inferred',
     detail: [
       {
         key: 'cherubimOrientation',
         title: 'Cherubim: orientation and figure form',
         body: [
           'Two cherubim at the mercy seat\'s two ends, wings spread upward and overshadowing the mercy seat, faces toward one another and toward the mercy seat (Ex 25:18–20; 37:7–9, explicit; cf. 1 Kgs 8:7). With the long axis E–W, the west cherub faces east and the east cherub faces west.',
-          'The figures follow the human-like form described for God\'s living creatures in Ezek 1:5–11: straight legs with cloven calf-like feet (1:7), human hands under the wings (1:8), and FOUR wings each (1:6): two spreading upward to overshadow the seat (Ex 25:20, explicit) and two covering the body (Ezek 1:11). Ezekiel\'s four faces (human/lion/ox/eagle, 1:10) and the bronze glow (1:7) describe the prophetic vision; the ark\'s cherubim are explicitly GOLD (25:18) with human-like heads, a labeled scene choice. The separate meshes represent "of one piece with the mercy seat" (37:8); size/proportions inferred.',
+          'The figures follow the RABBINIC TRADITION of winged figures with childlike faces (Sukkah 5b; Rashi on Ex 25:18): kneeling, heads bowed toward the mercy seat, hands joined, wings raised and spread forward so the tips nearly meet above the seat\'s centre; wing tips ~10 handbreadths above the seat (tradition, not a biblical dimension). The text gives NO figure details — the shaping (a signed-distance-sculpted body baked with marching cubes, layered feather wings) is INFERRED. NOTE: an earlier build in this project followed Ezek 1:5–11 (four wings, straight legs, cloven feet); that prophetic vision describes a different context — the tradition followed here is a labeled choice. The separate meshes represent "of one piece with the mercy seat" (37:8).',
+        ],
+      },
+      {
+        key: 'sceneEffects',
+        title: 'Scene effects over the ark (not in the text)',
+        body: [
+          'Blood on the mercy seat · refs: Lev 16:14; Lev 16:15. SCENE EFFECT (not in the ark\'s description): the Day of Atonement\'s sprinkled blood — "and thou shalt sprinkle of the blood with thy finger toward the mercy seat... toward the mercy seat shalt thou sprinkle" (Lev 16:14–15, explicit action) — rendered as a dried stain on the seat between the cherubim\'s knees. Placement, amount and appearance are NOT stated (inferred scene choice); it is a shader stain on the seat material, not a mesh.',
+          'Glow over the ark [inferred scene effect] · no refs. A warm, unseen light hanging above the mercy seat, falling in slow wavering caustic bands on the gold and as shafts in the air (like sunlight through water). NOT in the text: the God-given glory (Ex 40:34–35) is not depicted as a lamp; the effect is scene engineering (a raymarched air volume + a per-fragment light term on the ark\'s materials), labeled as such.',
         ],
       },
       {
         key: 'parts',
         title: 'Per-part notes',
         body: [
-          'Mercy seat [explicit] · refs: Ex 25:17; Ex 37:6. Mercy seat of PURE GOLD, 2.5 cubits long and 1.5 broad (25:17; 37:6, explicit), lidding the ark (same footprint as the ark, 25:10 vs 25:17). The stepped cover profile, a recessed neck under a full-width slab, finished with an inset crown, keeps the lid visually distinct from the ark body; thickness and profile are NOT stated in the text (inferred).',
-          'Cherubim [explicit] · refs: Ex 25:18; Ex 25:19; Ex 25:20; Ex 37:7; Ex 37:8; Ex 37:9; 1 Kgs 8:7; Ezek 1:5–11. TWO cherubim of gold, HAMMERED WORK, at the two ends of the mercy seat, one at each end (25:18; 37:7–8, explicit). "Of one piece with the mercy seat he made the cherubim" (37:8, explicit): the separate meshes are a scene REPRESENTATION of that scriptural unity (as with the lampstand, 25:36). Wings spread out ABOVE, overshadowing the mercy seat (25:20; 37:9; cf. 1 Kgs 8:7, explicit); faces ONE TOWARD ANOTHER, toward the mercy seat (25:20; 37:9, explicit). With the long axis E–W, the west cherub faces east and the east cherub faces west. The figures follow the human-like form described for God\'s living creatures in Ezek 1:5–11: human likeness, straight legs with cloven calf-like feet (1:7), human hands under the wings (1:8), and FOUR wings each (1:6): two spreading upward to overshadow the mercy seat (25:20, explicit) and two covering the body (Ezek 1:11). Ezekiel\'s four faces (human/lion/ox/eagle, 1:10) and the bronze glow (1:7) describe the prophetic vision; the ark\'s cherubim are explicitly GOLD (25:18) with a human-like head, a labeled scene choice. Figure size and proportions are INFERRED.',
+          'Mercy seat [explicit] · refs: Ex 25:17; Ex 37:6. Mercy seat (kapporet) of PURE GOLD, 2.5 cubits long and 1.5 broad (25:17; 37:6, explicit), lidding the ark (same footprint as the ark, 25:10 vs 25:17). Thickness one handbreadth per rabbinic tradition (Sukkah 5a) — NOT stated in the text (inferred value). The palmette frieze around its border is inferred reconstruction (arkOrnament).',
+          'Cherubim [explicit] · refs: Ex 25:18; Ex 25:19; Ex 25:20; Ex 37:7; Ex 37:8; Ex 37:9; 1 Kgs 8:7. TWO cherubim of HAMMERED GOLD at the two ENDS of the mercy seat (25:18; 37:7–8, explicit). "Of one piece with the mercy seat he made the cherubim" (37:8, explicit): the separate meshes are a scene REPRESENTATION of that scriptural unity (as with the lampstand, 25:36). Wings spread out ABOVE, overshadowing the mercy seat (25:20; 37:9; cf. 1 Kgs 8:7, explicit); faces ONE TOWARD ANOTHER, toward the mercy seat (25:20; 37:9, explicit): with the long axis E–W, the west cherub faces east and the east cherub faces west. FIGURE FORM follows the RABBINIC TRADITION of winged figures with childlike faces (Sukkah 5b; Rashi on 25:18): kneeling, heads bowed toward the seat, hands joined, wings raised and spread forward so the tips nearly meet above the seat\'s centre; wing tips ~10 handbreadths above the seat (tradition, not a biblical dimension). The text gives NO figure details — the shaping (kneeling SDF-sculpted body, layered feather wings) is INFERRED. NOTE: an earlier build in this project followed Ezek 1:5–11 (four wings, straight legs, cloven feet); that prophetic vision describes a different context — the tradition followed here is a labeled choice.',
         ],
       },
     ],

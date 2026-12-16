@@ -220,31 +220,41 @@ on Exit/Escape). All labeled in src/ui/tour.js + src/data/tourContent.js
 headers and in the tour card text where it affects interpretation (e.g.
 the veil stop's D-14 note).
 
-## U-18 - Cherubim figure geometry (form referenced from Ezek 1:5-11; inferred)
-The ark cherubim rebuild (2026-12-14): the text states position,
-material, and orientation ONLY - two hammered-GOLD figures at the two
-ends of the mercy seat, wings spread upward overshadowing the seat,
-faces toward one another and toward the seat (Ex 25:18-20; 37:7-9;
-1 Kgs 8:7). Figure size, proportions, and anatomy are NOT stated -
-INFERRED. The scene figure (~0.95c tall: straight legs 0.42c; cloven
-feet with two toes each; pelvis/tapered torso/neck/head with a nose
-tilted ~14 degrees down; arms + hands; FOUR feathered wing blades per
-cherub - upper pair spanning 0.95c at ~42 degrees up-and-inward with
-the tips nearly meeting above the seat middle ~1.4c above the seat,
-covering pair spanning 0.46c hanging down the body sides) references
-its form from Ezek 1:5-11: human likeness (1:5), four wings (1:6),
-straight legs with calf-like feet (1:7), human hands under the wings
-(1:8), two wings spread above + two covering the bodies (1:11). The
-four faces (1:10) and the bronze glow (1:7) are NOT applied - they
-describe the prophetic vision; the ark cherubim are explicitly gold
-with humanlike heads (scene choice, D-15). All inferred values are
-labeled in the META notes of src/structures/mostHolyPlace.js and the
-mercy-seat card (src/data/objectData.js); the form reference is cited
-in the UI as "Ezek 1:5-11" (no internal IDs in user-facing text). The
-three-tier mercy-seat cover profile is inferred as well (recessed neck
-0.045c + full-width slab 0.075c + inset crown 0.05c = 0.17c total);
-the footprint 2.5c x 1.5c is explicit (25:17). Full ESV chapter text:
+## U-18 - Cherubim figure geometry (form per rabbinic tradition; inferred)
+The text states position, material, and orientation ONLY - two
+hammered-GOLD figures at the two ends of the mercy seat, wings spread
+upward overshadowing the seat, faces toward one another and toward the
+seat (Ex 25:18-20; 37:7-9; 1 Kgs 8:7). Figure size, proportions, and
+anatomy are NOT stated - INFERRED. The current build (2026-12-16,
+realistic rebuild) follows the RABBINIC TRADITION of winged figures
+with childlike faces (Sukkah 5b; Rashi on Ex 25:18): kneeling, heads
+bowed toward the mercy seat, hands joined, TWO wings each raised and
+spread forward so the tips nearly meet above the seat's centre. The
+body is a signed-distance sculpture baked once with marching cubes
+(src/structures/arkCherubim.js); the wings are layered feather blades
+(194 blades per cherub) along a curved wing bone. Wing-bone tips sit
+0.722 m above the seat (measured in the builder diagnostics; the
+Sukkah 5b tradition says ~10 handbreadths - a tradition, not a
+biblical dimension). Knees stand 2.9/6 handbreadths in from each end
+(ARK.detail.cherubKneesM, inferred).
+
+SUPERSEDED (2026-12-14 build): the previous figures followed the
+human-like form described in Ezek 1:5-11 (straight legs with cloven
+calf-like feet, four wings each - two overshadowing + two covering the
+body, human hands). That prophetic vision describes a different
+context; the tradition followed now is a labeled choice, and the
+change is recorded here and in the META notes of
+src/structures/mostHolyPlace.js, the mercy-seat card
+(src/data/objectData.js), and tour stop 13 (src/data/tourContent.js).
+Full ESV chapter text of the superseded reference:
 docs/source-verses/ezekiel-1.md.
+
+The mercy-seat slab is one handbreadth thick per rabbinic tradition
+(Sukkah 5a) - the footprint 2.5c x 1.5c is explicit (25:17), the
+thickness is NOT stated in the text (inferred value;
+ARK.mercySeat.thicknessM). The earlier three-tier cover profile
+(recessed neck + full-width slab + inset crown) is superseded by the
+slab-in-crown form.
 
 ## U-19 - VR mode parameters and viewpoints (inferred; spec silent)
 T14 (2026-12-15) VR exploration mode: the SPEC fixes the honesty rules
@@ -291,3 +301,31 @@ not stated — the model picks one order and labels it here. Shadows: the
 sun's shadow frustum still covers court + tent (±40 m); the Levite ring
 casts shadows, the outer tribal clusters mostly fall outside it — a
 performance/quality choice, recorded.
+
+## U-21 - Ark realistic-reconstruction details + ark scene effects (inferred)
+The 2026-12-16 realistic rebuild of the ark (port of the reference
+project Fours/tabernacle's ark.js, adapted to this project's E-W long
+axis): the text names the chest (25:10-11), the crown "molding of gold"
+(25:11; 37:2), the rings (25:12; 37:3), the poles (25:13-15; 37:4-5),
+the mercy seat (25:17; 37:6) and the cherubim (25:18-20) - everything
+about their SHAPING is reconstruction. Inferred detail now in
+layout.js ARK.detail + ARK_POLES (all labeled INFERRED in the builder
+metadata): crown (zer) profile (projection 0.07c, 0.12c below the rim,
+0.04c lip above the seat), moulded plinth, framed relief panels with
+almond-leaf scrollwork/rosettes, corner pilasters, short leaf feet
+(0.14c high, 0.24c footprint), lobed ring plates, palmette-and-almond
+seat-border frieze; rings (radius 0.1c, tube 0.024c, centres 0.26c
+above the floor, inset 0.2c from each end) on short staples; poles
+(radius 0.065c) resting in the rings (axis 0.249c), length/count
+unchanged (4.5c, 2 - the 1 Kgs 8:8 bounds reading of U-7/KI-5). The
+ornament motifs are Ancient Near Eastern plant forms - scene choices,
+not biblical claims.
+
+SCENE EFFECTS over the ark (neither in the text, both labeled in the
+UI): (1) BLOOD on the mercy seat - the Yom Kippur sprinkling
+(Lev 16:14-15, explicit action) rendered as a dried shader stain
+between the cherubim's knees (placement/amount not stated); (2) GLOW -
+a warm unseen light above the mercy seat (caustic bands on the gold +
+raymarched air shafts; src/scene/arkGlow.js), NOT a biblical claim:
+the glory (Ex 40:34-35) is not depicted as a lamp. Neither adds a
+THREE light or a draw beyond the one additive raymarch box.

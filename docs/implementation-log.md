@@ -1564,3 +1564,162 @@ never crash when VR is unavailable.
 - Full headless selfcheck (?selfcheck=1, Edge headless, SwiftShader):
   IN PROGRESS at time of writing — this entry will be completed with
   the run's results (camps block + prior blocks + baselines).
+- COMPLETED 2026-12-16 (ark-rebuild session): the full self-check run
+  recorded in the 2026-12-16 entry below covers the camps block — ALL
+  true (division sides, march order, every census figure, geometry
+  audits, per-clan tent counts, toggle hook, part-id lookups) with the
+  scene-children baseline updated 13 → 14 for the ark's glow air box
+  (KI-13 precedent). T15 → VERIFIED.
+
+## 2026-12-16 — Ark rebuild: realistic gold-overlaid chest, SDF cherubim, mercy-seat glow (VERIFIED)
+
+### Scope (as executed)
+Rebuild the ark of the covenant in the realistic style of the reference
+project (github.com/Fours/tabernacle, src/scene/ark.js + arkGlow.js),
+adapted to THIS project's conventions: E–W long axis (2.5c along X,
+against the west wall at cx = −19.3167), 0.4572 m/cubit fidelity, the
+existing layout constants, and the honesty rules (every mesh carries
+userData.biblical; inferred detail labeled INFERRED; matchesLayout
+compares built values vs layout.js). The ark stays in the Most Holy
+Place (biblically correct: Ex 25:22 — behind the veil; the request's
+"inside the Holy Place" wording was NOT followed).
+
+### New files
+- `src/structures/arkParts.js` — part/boxPart/merge helpers, flat UVs.
+- `src/structures/arkOrnament.js` — crown (zer) profile geometry + the
+  merged chest ornament: moulded plinth, framed recessed relief panels
+  with almond-leaf scrollwork and rosettes, corner pilasters, short
+  leaf feet, lobed ring plates, palmette-and-almond seat-border
+  frieze. Axis mapping: long-side treatment on the N/S faces (ring
+  sides), big-panel treatment on the E/W faces, lid-frieze keep-out at
+  the cherub feet zones. Ancient Near Eastern plant motifs — scene
+  choices, not biblical claims (U-21).
+- `src/structures/arkCherubim.js` — kneeling cherubim SDF sculpture
+  baked once with MarchingCubes (resolution 112) + layered feather
+  wings (194 blades per cherub along a curved wing bone). Figure form
+  per the RABBINIC TRADITION (Sukkah 5b; Rashi on Ex 25:18): kneeling,
+  heads bowed toward the seat, hands joined, two wings each raised and
+  spread forward so the tips nearly meet above the seat's centre.
+  SUPERSEDES the 2026-12-14 Ezekiel-style build (U-18 rewritten).
+- `src/scene/arkGlow.js` — SCENE EFFECT (not in the text): a warm
+  unseen light above the mercy seat — caustic bands patched into the
+  ark's three material clones + raymarched air shafts in the room
+  (20 steps, additive, fog-aware, camera-inside depth-test toggle).
+  NOT a THREE light (light budget unchanged); per-frame drive is
+  uniform-only. The glory (Ex 40:34–35) is not depicted as a lamp.
+
+### Rewritten
+- `src/structures/mostHolyPlace.js` — 12 meshes (chest / crown /
+  ornament / rings+staples / poles+caps / seat / west+east cherub / 2
+  tablets / urn / rod); group at (cx, 0, cz); ALL geometry built in
+  ark-local coordinates so the blood shader's object-space mask works
+  unchanged. Material split: bodyMat = goldOverlay clone (chest +
+  poles), seatMat = goldSolid clone (crown, ornament, rings, seat),
+  cherubMat = goldSolid clone (cherubim — NOT see-through);
+  setContentsSeeThrough toggles body + seat only. Blood stain
+  (addMercySeatBlood, Lev 16:14–15 scene effect) patched onto seatMat
+  FIRST, then patchArkGlow chains the glow on top of all three clones
+  (each patch chains the previous onBeforeCompile + a cache-key
+  suffix). New diagnostics: ark.bloodStainBuilt,
+  ark.glowSurfacePatched = 3, ark.feetBuilt = 4; cherubim.kneeling,
+  wingsBuilt = 4, featherBladesBuilt = 388,
+  wingTipHeightAboveSeatM = 0.722 measured (matchesLayout does NOT
+  compare it against the tradition's ~10 handbreadths — a tradition,
+  not a biblical dimension). contents/overlay/setContentsSeeThrough
+  and the group/subgroup names preserved (main.js self-check
+  constraints).
+
+### Layout (src/config/layout.js)
+- ARK extended: mercySeat.thicknessM (one handbreadth per Sukkah 5a
+  tradition — inferred VALUE, footprint explicit 25:17) + detail block
+  (footHeightM/footSizeM/crownWidthM/crownBelowM/crownLipM/
+  cherubKneesM/cherubHeightM); ARK_POLES rewritten with the reference
+  dims (poleLineOffsetM, poleHeightM, ring/pole radii); collider
+  widened by crownWidthM. Pole LENGTH kept at 4.5c (the reference's
+  3.4c-per-side poles would breach the west wall at this project's
+  anchors). Comment fixed: 25:12 names four CORNERS (the rings), not
+  "four feet" — the feet' form is inferred.
+
+### Wiring + docs
+- SceneManager: createArkGlow() added after _addMostHolyPlace() (the
+  14th direct scene child); the animation loop drives
+  arkGlow.userData.update(clock.elapsedTime) next to updateAltarFire.
+- main.js self-check baselines: sceneChildren 13 → 14 (both
+  baselineSceneChildren and tourOut.finalSceneChildren — KI-13
+  precedent: assertions follow intentional change).
+- objectData.js: arkOfTheTestimony card rewritten (arkOrnament part id
+  added; 92 → 93 applied ids; per-part notes updated: crown profile
+  inferred, ornament reconstruction, rings at the corners — no feet
+  claim); mercySeat card rewritten (rabbinic-tradition cherub form +
+  new sceneEffects section: blood + glow, builder META notes carried
+  VERBATIM). Tour stop 13 (tourContent.js) synced.
+- docs/uncertainties-and-inferences.md: U-18 rewritten (tradition
+  form; the superseded Ezekiel-style build recorded); U-21 added
+  (reconstruction details + the two scene effects).
+- r169 compatibility verified against three's source before writing:
+  RE_Direct macro + signature (lights_physical_pars_fragment),
+  IncidentLight + inverseTransformDirection (common chunk),
+  MarchingCubes API (field/isolation/count/positionArray/
+  normalArray/update), meshphysical_frag chunk order (emissivemap →
+  lights_begin → lights_maps), geometryClearcoatNormal always in
+  scope at the injection point.
+
+### Verification (all run 2026-12-16)
+- Headless geometry test (temporary script, deleted before commit):
+  builds in ~730 ms; 12 meshes; 201,372 triangles; NO NaN vertices;
+  world bbox (−20.003, 0, −0.449)..(−17.945, 1.495, 0.449);
+  matchesLayout true; wingsOvershadowSeat true;
+  wingTipHeightAboveSeatM 0.722.
+- META-verbatim check (temporary script, deleted): all 11 META notes
+  in mostHolyPlace.js appear verbatim in objectData.js (T13
+  convention; the blood note is carried into the mercySeat card's
+  sceneEffects section).
+- npm run build: green on the final source.
+- Full headless self-check: Edge 159.0.4402.55 headless + SwiftShader
+  against vite preview, `?selfcheck=1 --dump-dom` via
+  Start-Process -Wait -RedirectStandardOutput (10.6 s, 32,247-byte
+  dump). Results: ready true, contextLost false, consoleClean true
+  (0 console errors — the blood/glow/shaft shaders compile clean);
+  drawCalls 1246 (T13 baseline 1230), triangles 336946 (T13 baseline
+  135762 — the SDF cherubim dominate the increase), sceneChildren 14;
+  mostHoly.matchesLayout true with ark footprint 1.143×0.6858, height
+  0.6858, center (−19.3167, 0), feetBuilt 4, ringsBuilt 4,
+  poleWestEnd −20.0025 clears the wall / poleEastEnd −17.9451 clears
+  the veil (1 Kgs 8:8 bounds pass), bloodStainBuilt true,
+  glowSurfacePatched 3; cherubim built 2 / wingsBuilt 4 /
+  featherBladesBuilt 388 / facesEachOther / wingsOvershadowSeat true /
+  tip height 0.722 m; perf 9.28 ms/frame avg (SwiftShader sanity
+  gauge, T13 was 7.9); pixelSample 19 unique colors; tour
+  finalSceneChildren 14; camps baselineSceneChildren 14;
+  t13.allDiagnosticsMatch true, priorBlocksAll true, navigation
+  routeCompleted true, VR block ALL true. Recursive falsy-leaf scan:
+  only the five INTENDED falses (contextLost,
+  mostHoly.contents.overlayDefaultVisible/overlayVisible — D-6
+  overlay hidden by default, infoPanel textOnly/closed
+  highlightPresent — no highlight in those states).
+
+### Headless recipe note (recorded for future runs)
+- `cmd /c msedge.exe ... > file` HUNG with a 0-byte dump for 25+
+  minutes (killed); `Start-Process -Wait -RedirectStandardOutput`
+  with the same flags completes in seconds (plain page 6.4 s,
+  selfcheck 10.6 s). The documented retry-loop recipe still applies
+  (≤4 attempts, unique user-data-dir, keep the first dump containing
+  the SELFCHECK marker, no --virtual-time-budget); Edge is now
+  159.0.4402.55.
+
+### Honesty notes
+- Cherub figure form: the text gives NO figure details — the
+  kneeling tradition form (Sukkah 5b) is a labeled choice; the
+  change from the earlier Ezekiel-style build is recorded in U-18,
+  the META notes, the mercy-seat card and tour stop 13.
+- Blood + glow are SCENE EFFECTS, labeled as such in the UI and docs
+  (U-21); neither adds a light or a biblical claim.
+- The reference project's subsystems not present here were skipped
+  deliberately (ao.js, colliders.js, dustMotes, IL_GLINT,
+  quality.js): fixed 20 raymarch steps; the project's linear
+  THREE.Fog is handled inline (smoothstep(fogNear, fogFar, depth)).
+
+### Current state
+- Build green; full headless self-check green on the final build.
+- T15 → VERIFIED (its in-progress run completed by this session's
+  green run). New work committed per the repo's established pattern.
