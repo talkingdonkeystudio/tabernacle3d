@@ -30,12 +30,16 @@
 //     inferred).
 //   * Altar of incense: 1 × 1 × 2 cubits, solid acacia (30:1 — explicit;
 //     no "boards" wording), horns of one piece (30:2; 37:25 — explicit;
-//     count inferred by analogy 27:2), gold overlay + molding (30:3;
-//     37:26 — explicit), 2 gold rings (30:4; 37:27 — explicit), acacia+gold
-//     poles (30:5; 37:28 — explicit material; count inferred). Positioned
-//     before the veil (30:6; 40:26 — explicit relation; distance inferred).
-//     Incense burned morning/twilight (30:7–8; 40:27 — explicit); smoke
-//     column is a scene representation (inferred), toggleable.
+//     count inferred by analogy 27:2), gold overlay + crown/molding (30:3;
+//     37:26 — explicit), 2 gold rings — ONE centered on each of the two
+//     opposite sides (30:4; 37:27 — explicit), acacia+gold poles (30:5;
+//     37:28 — explicit material; count inferred). Positioned before the
+//     veil (30:6; 40:26 — explicit relation; distance inferred). T19
+//     REBUILD on the reference project's geometry (incenseOrnament.js:
+//     crown/plinth/almond-tree panels/friezes/corner rolls/horn calyces;
+//     gold firepan + coals + smoke ribbon for the incense, 30:7–8; 40:27 —
+//     explicit act; the pan/coals/smoke are a scene representation,
+//     inferred, toggleable).
 // ----------------------------------------------------------------------------
 // Honesty rules (project standard):
 //   * Every mesh carries userData.biblical metadata (refs + certainty).
@@ -54,11 +58,18 @@ import {
   TENT_ANCHORS,
 } from '../config/layout.js';
 import { buildLampstandGeometries } from './lampstandOrnament.js';
+import { incenseOrnamentParts, incenseGroundBoxes } from './incenseOrnament.js';
+import { part, boxPart, merge } from './arkParts.js';
+import { createIncenseSmoke } from '../scene/fireSmoke.js';
+import { addGoldPatina, addGoldWear } from '../materials/metalWear.js';
 
 /**
  * Build the Holy Place furnishings group (table + lampstand + incense altar).
  * @param {Object<string, THREE.Material>} materials — from createMaterials()
- * @returns {{ group: THREE.Group, diagnostics: Object }}
+ * @returns {{ group: THREE.Group, diagnostics: Object,
+ *   updateFx: (elapsedSeconds: number) => void }} — updateFx drives the
+ *   incense altar's smoke ribbon + coal glow; call it every frame (the
+ *   SceneManager loop does).
  */
 export function buildHolyPlaceFurnishings(materials) {
   const group = new THREE.Group();
@@ -103,12 +114,15 @@ export function buildHolyPlaceFurnishings(materials) {
     incenseAltar: {
       bodyBuilt: false, // solid block (30:1 — plain reading, no boards)
       hornsBuilt: 0, // 4 (count INFERRED by analogy 27:2; plural explicit)
-      moldingBuilt: false,
+      moldingBuilt: false, // crown (zer) around the top (30:3 — explicit)
+      ornamentBuilt: false, // reconstruction: panels/friezes/corner rolls/calyces
       ringsBuilt: 0, // 2 (30:4 — explicit)
       polesBuilt: 0, // 2 (30:5; count inferred)
-      footprintM: { x: 0, z: 0 },
+      firePanBuilt: false, // gold firepan on top (scene representation, inferred)
+      coalsBuilt: 0, // coals in the pan (scene representation, inferred)
+      footprintM: { x: 0, z: 0 }, // MEASURED from the built body geometry
       bodyHeightM: 0,
-      hornTopM: 0,
+      hornTopM: 0, // MEASURED from the merged horn geometry (float32)
       centerM: { x: 0, z: 0 },
       smokeVisible: true,
     },
@@ -244,35 +258,49 @@ export function buildHolyPlaceFurnishings(materials) {
       id: 'incenseHorn',
       refs: ['Ex 30:2', 'Ex 37:25'],
       certainty: 'explicit',
-      note: 'Horns "of one piece with it" (30:2; 37:25, explicit). Horn COUNT not stated: 4 at the corners inferred by analogy with the burnt-offering altar (27:2). Size inferred (smaller than the 0.5c burnt-altar horns; the altar is only 1c square).',
+      note: 'Horns "of one piece with it" (30:2; 37:25, explicit). Horn COUNT not stated: 4 at the corners inferred by analogy with the burnt-offering altar (27:2). Height and shape are NOT stated: 0.45-cubit horns per rabbinic TRADITION (smaller than the bronze altar\'s 1c horns), tapered and leaning outward along the corner diagonal, with a calyx of almond leaves at each foot (dims inferred; U-10).',
     },
     incenseMolding: {
-      label: 'Incense altar molding',
+      label: 'Crown (zer)',
       id: 'incenseMolding',
       refs: ['Ex 30:3', 'Ex 37:26'],
       certainty: 'explicit',
-      note: 'Gold molding (crown) around the altar (30:3; 37:26, explicit). Dimensions not stated, inferred band under the top.',
+      note: 'Gold molding (crown, zer) "round about" the altar (30:3; 37:26, explicit). Its profile and dimensions are NOT stated: a profiled moulding (astragal, cove, beaded band with hanging leaf tips, roll, inner lip) is a traditional reconstruction (dims inferred).',
+    },
+    incenseOrnament: {
+      label: 'Altar ornament',
+      id: 'incenseOrnament',
+      refs: ['Ex 30:3'],
+      certainty: 'inferred',
+      note: 'The text describes ONLY the crown (30:3) — no panels, plinth or other ornament. The reconstruction (plant motifs only, per Ex 25:31–36\'s almond language and the ancient Near Eastern vocabulary): framed almond-tree panels, friezes with almond scrolls, a moulded plinth, bead-and-reel corner rolls, and leaf calyces at the horn feet. All sizes and placement inferred; the plinth footing is NOT in the text.',
     },
     incenseRing: {
       label: 'Incense altar ring',
       id: 'incenseRing',
       refs: ['Ex 30:4', 'Ex 37:27'],
       certainty: 'explicit',
-      note: 'Two gold rings "under the crown ... on the two opposite sides" (30:4; 37:27, explicit count + relation). Exact offsets not stated, inferred; poles run E–W (mirrors the burnt-offering altar pattern, 27:7).',
+      note: 'Two gold rings "under the crown ... on the two opposite sides" (30:4; 37:27, explicit count + relation): ONE centered ring per side (the ESV reading — "two rings of gold ... on two sides of wherein thou shalt put the poles"; 37:27 confirms the pair). Exact offsets not stated, inferred; poles run E–W (mirrors the burnt-offering altar pattern, 27:7).',
     },
     incensePole: {
       label: 'Incense altar pole',
       id: 'incensePole',
       refs: ['Ex 30:5', 'Ex 37:28'],
       certainty: 'explicit',
-      note: 'Poles of acacia wood overlaid with gold (30:5; 37:28, explicit material), through the rings (30:5, explicit). Pole COUNT (2) and LENGTH inferred (pair, like 27:6–7).',
+      note: 'Poles of acacia wood overlaid with gold (30:5; 37:28, explicit material), through the rings (30:5, explicit). Pole COUNT (2) and LENGTH (overhang for carrying) inferred (pair, like 27:6–7).',
+    },
+    incenseFire: {
+      label: 'Firepan and coals',
+      id: 'incenseFire',
+      refs: ['Ex 30:7–8', 'Ex 40:27'],
+      certainty: 'inferred',
+      note: 'Aaron burns fragrant incense ON the altar morning and twilight (30:7–8; 40:27 — the burning is explicit), but the text does NOT describe a firepan, coals, or how the incense was kindled on this altar. The gold firepan and its coals are therefore a scene REPRESENTATION (inferred) of the explicit burning; the smoke is toggleable in the scene controls.',
     },
     incenseSmoke: {
       label: 'Incense smoke',
       id: 'incenseSmoke',
       refs: ['Ex 30:7–8', 'Ex 40:27'],
       certainty: 'explicit',
-      note: 'Aaron burns fragrant incense on it morning and twilight (30:7–8; 40:27, explicit). The visible smoke column is a scene REPRESENTATION (inferred), toggleable in the scene controls.',
+      note: 'Aaron burns fragrant incense on it morning and twilight (30:7–8; 40:27, explicit). The visible smoke — a thin thread rising from the coals, swaying and splitting into wisps — is a scene REPRESENTATION (inferred), toggleable in the scene controls.',
     },
   };
 
@@ -664,106 +692,267 @@ export function buildHolyPlaceFurnishings(materials) {
   // plain reading; the gold overlay is the visible surface. "In front of
   // the veil" (30:6; 40:26 — explicit relation); distance INFERRED (2
   // cubits east of the veil plane, on the axis — layout.js).
+  // T19 REBUILD on the reference project's geometry: crown/plinth/
+  // almond-tree panels/friezes/corner rolls/horn calyces (the ornament is
+  // a reconstruction — the text describes ONLY the crown, 30:3), tapered
+  // outward-leaning horns, and a gold firepan + coals + smoke ribbon for
+  // the explicit incense (30:7–8; 40:27 — the act is explicit; the
+  // pan/coals/smoke are a scene representation, inferred). ONE patched
+  // gold material on a builder-local clone (the reference patches its
+  // shared GOLD; this project patches only the altar's own copy — ark
+  // precedent), merged meshes per part kind (mostHolyPlace precedent).
+  // The ESV ring reading is kept: ONE centered ring per side (30:4;
+  // 37:27), not the reference's two per side.
   // ==================================================================
   const Ia = INCENSE_ALTAR;
   const ix = Ia.center.x; // -15.088 (2c east of the veil — inferred)
   const iz = Ia.center.z; // 0 (on the axis)
+  const S = Ia.lengthM; // 0.4572 (1c square)
+  const H = Ia.heightM; // 0.9144 (2c)
+  const CW = Ia.crown.widthM, CH = Ia.crown.heightM, LIP = Ia.crown.lipM;
+  const RING_R = Ia.ring.radiusM, RING_T = Ia.ring.tubeM, POLE_R = Ia.poles.radiusM;
+  const iaRingY = H - Ia.ring.dropM; // rings under the crown (30:4)
+  const iaRingZ = S / 2 + RING_R + RING_T * 0.3; // ring/pole axis, just outside the side
+  const iaHornX = S / 2 - Ia.hornBaseRadiusM * 0.9; // horn axes from the center
+  // Ornament dims (meters, altar-local frame — incenseOrnament.js).
+  // ringX = 0: ONE ring centered per side (ESV reading) — the ornament's
+  // frieze/plate adaptation (see incenseOrnament.js header).
+  const ORN = { S, H, CW, CH, LIP, ringX: 0, ringY: iaRingY, hornX: iaHornX, hornR: Ia.hornBaseRadiusM };
 
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(Ia.lengthM, Ia.heightM, Ia.widthM),
-    materials.goldOverlay,
-  );
-  body.position.set(ix, Ia.heightM / 2, iz);
-  body.castShadow = true;
-  body.receiveShadow = true;
-  incenseGroup.add(tag(body, 'incenseBody'));
-  diagnostics.incenseAltar.bodyBuilt = true;
-  diagnostics.incenseAltar.footprintM = { x: Ia.lengthM, z: Ia.widthM };
-  diagnostics.incenseAltar.bodyHeightM = Ia.heightM;
-  diagnostics.incenseAltar.centerM = { x: ix, z: iz };
-
-  // Horns at the four corners, "of one piece" (30:2; 37:25 — explicit;
-  // count INFERRED by analogy with 27:2). T06 frustum pattern: square
-  // side → cylinder radius (÷ √2), rotation.y = π/4, corner inset.
-  const hornBaseR = Ia.hornBaseM / Math.SQRT2;
-  const hornTipR = Ia.hornTipM / Math.SQRT2;
+  // Tapered, outward-leaning horn (same shape language as the bronze
+  // altar's; reference port): a round tube along a curve, radius lerped
+  // base→tip, blunt tip sphere; sunk 5 mm into the top so its open foot
+  // is hidden. Horns "of one piece" (30:2; 37:25 — explicit).
+  const incenseHorn = (outDir) => {
+    const hh = Ia.hornHeightM, out = Ia.hornOutwardM;
+    const pts = [[0, 0], [0.05, 0.4], [0.35, 0.75], [1, 1]].map(
+      ([o, h]) => new THREE.Vector3(outDir.x * o * out, h * hh, outDir.z * o * out),
+    );
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const ts = 12, rs = 8;
+    const tube = new THREE.TubeGeometry(curve, ts, 1, rs, false);
+    const p = tube.attributes.position;
+    const rBase = Ia.hornBaseRadiusM, rTip = Ia.hornTipRadiusM;
+    const c = new THREE.Vector3(), v = new THREE.Vector3();
+    for (let i = 0; i <= ts; i++) {
+      curve.getPointAt(i / ts, c);
+      const r = THREE.MathUtils.lerp(rBase, rTip, Math.pow(i / ts, 1.4));
+      for (let j = 0; j <= rs; j++) {
+        const k = i * (rs + 1) + j;
+        v.fromBufferAttribute(p, k).sub(c).multiplyScalar(r).add(c);
+        p.setXYZ(k, v.x, v.y, v.z);
+      }
+    }
+    return [tube, new THREE.SphereGeometry(rTip, 8, 6).translate(pts[3].x, pts[3].y, pts[3].z)];
+  };
+  const hornParts = [];
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      const horn = new THREE.Mesh(
-        new THREE.CylinderGeometry(hornTipR, hornBaseR, Ia.hornHeightM, 4),
-        materials.goldOverlay,
-      );
-      horn.rotation.y = Math.PI / 4;
-      horn.position.set(
-        ix + sx * (Ia.lengthM / 2 - Ia.hornBaseM / 2),
-        Ia.heightM + Ia.hornHeightM / 2,
-        iz + sz * (Ia.widthM / 2 - Ia.hornBaseM / 2),
-      );
-      horn.castShadow = true;
-      incenseGroup.add(tag(horn, 'incenseHorn'));
-      diagnostics.incenseAltar.hornsBuilt += 1;
+      const dir = new THREE.Vector3(sx, 0, sz).normalize();
+      for (const geo of incenseHorn(dir)) {
+        hornParts.push(part(geo, { pos: [sx * iaHornX, H - 0.005, sz * iaHornX] }));
+      }
     }
   }
-  diagnostics.incenseAltar.hornTopM = Ia.heightM + Ia.hornHeightM;
+  const hornGeo = merge(hornParts);
+  hornGeo.computeBoundingBox();
+  diagnostics.incenseAltar.hornsBuilt = 4;
+  diagnostics.incenseAltar.hornTopM = hornGeo.boundingBox.max.y; // MEASURED (float32)
 
-  // Gold molding/crown around the top (30:3; 37:26 — explicit; dims NOT
-  // stated — inferred band under the top edge).
-  const iaMold = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      Ia.lengthM + 2 * Ia.molding.overhangM,
-      Ia.molding.heightM,
-      Ia.widthM + 2 * Ia.molding.overhangM,
-    ),
-    materials.goldSolid,
-  );
-  iaMold.position.set(ix, Ia.heightM - Ia.molding.heightM / 2, iz);
-  incenseGroup.add(tag(iaMold, 'incenseMolding'));
-  diagnostics.incenseAltar.moldingBuilt = true;
-
-  // Two gold rings under the molding on the two OPPOSITE (N/S) faces
-  // (30:4; 37:27 — explicit count + relation), two poles E–W through them
-  // (30:5; 37:28 — explicit material; count INFERRED, mirrors 27:6–7).
-  const iaRingY = Ia.heightM - Ia.molding.heightM - Ia.ring.radiusM - Ia.ring.tubeM - 0.02;
-  const iaPoleZOff = Ia.widthM / 2 + Ia.ring.faceOffsetM;
-  for (const sz of [-1, 1]) {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(Ia.ring.radiusM, Ia.ring.tubeM, 10, 24),
-      materials.goldSolid,
-    );
-    ring.rotation.y = Math.PI / 2; // hole axis E–W, for the pole
-    ring.position.set(ix, iaRingY, iz + sz * iaPoleZOff);
-    incenseGroup.add(tag(ring, 'incenseRing'));
-    diagnostics.incenseAltar.ringsBuilt += 1;
-  }
-  for (const sz of [-1, 1]) {
-    const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(Ia.poles.radiusM, Ia.poles.radiusM, Ia.poles.lengthM, 10),
-      materials.goldOverlay,
-    );
-    pole.rotation.z = Math.PI / 2; // axis E–W
-    pole.position.set(ix, iaRingY, iz + sz * iaPoleZOff);
-    pole.castShadow = true;
-    incenseGroup.add(tag(pole, 'incensePole'));
-    diagnostics.incenseAltar.polesBuilt += 1;
-  }
-
-  // Incense smoke — scene REPRESENTATION (inferred), toggleable via
-  // SceneManager (target name 'holyPlace.incenseSmoke'). Builder-local
-  // material (the library has no smoke key); taper/placement are scene
-  // choices.
-  const smokeMat = new THREE.MeshBasicMaterial({
-    color: 0xd9d2c7,
-    transparent: true,
-    opacity: 0.22,
-    depthWrite: false,
+  // The altar's own gold: a BUILDER-LOCAL clone of materials.goldOverlay.
+  // An altar burned on twice a day (30:7–8): soot and resin blacken the
+  // top round the firepan and run down the sides in streaks; grime sits
+  // on the ground of the relief; the pole ends and the crown's edge are
+  // dull and smudged where it is carried and steadied; a little grey ash
+  // lies on the top. Masks are in the altar's LOCAL frame — every merged
+  // mesh carries its geometry in altar-local coordinates (meshes at the
+  // altar's center), so one patched material serves them all.
+  const goldMat = materials.goldOverlay.clone();
+  goldMat.name = 'incense-altar-gold';
+  addGoldPatina(goldMat, { scale: 2.0, tarnish: 0.2, grime: 0.4 }); // reference values
+  const gb = incenseGroundBoxes(ORN);
+  const yc = H + LIP - 0.008; // the crown's top edge
+  const poleEnd = S / 2 + Ia.poles.overhangM;
+  const hc = S / 2 + CW; // the crown's outer face
+  const inner = hc - CW - 0.004; // inside the crown (the top's clear area)
+  addGoldWear(goldMat, {
+    boxes: [
+      { ...gb.body, ground: 0.3, contact: 0.35, reach: 0.02 },
+      { ...gb.crownBand, ground: 0.28 },
+      { ...gb.plinthBand, ground: 0.28 },
+    ],
+    crevice: 0.7,
+    handling: [
+      ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => (
+        { a: [sx * (S / 2 + 0.12), iaRingY, sz * iaRingZ], b: [sx * poleEnd, iaRingY, sz * iaRingZ], r: 0.05 }))),
+      ...[-1, 1].flatMap((s) => [
+        { a: [s * hc, yc, -0.08], b: [s * hc, yc, 0.08], r: 0.04, strength: 0.7 },
+        { a: [-0.08, yc, s * hc], b: [0.08, yc, s * hc], r: 0.04, strength: 0.7 },
+      ]),
+    ],
+    soot: {
+      center: [0, H, 0], radius: [0.16, 0.4], height: [H - 0.14, H + 0.01], strength: 0.62,
+      streak: 0.12, inner: 0.7,
+    },
+    dust: {
+      y: H - 0.003, height: 0.02, min: [-inner, -inner], max: [inner, inner],
+      amount: 0.3, color: [0.36, 0.34, 0.31],
+      spots: [{ min: [-0.13, -0.13], max: [0.13, 0.13], flour: 0.4, crumbs: 0 }],
+    },
+    low: { height: 0.1, strength: 0.25 },
   });
-  const smoke = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.06, 0.16, 1.4, 8),
-    smokeMat,
+
+  // Merged meshes per part kind, all on the altar's gold (project
+  // convention: merged geometry + per-part tagging; mostHolyPlace
+  // precedent).
+  const addGold = (geo, name, tagKey, cast) => {
+    const mesh = new THREE.Mesh(geo, goldMat);
+    mesh.name = name;
+    mesh.position.set(ix, 0, iz);
+    mesh.castShadow = cast;
+    mesh.receiveShadow = true;
+    incenseGroup.add(tag(mesh, tagKey));
+    return mesh;
+  };
+  // Body: the solid block (30:1 — plain reading, no boards). MEASURED
+  // from the built geometry for the diagnostics.
+  const bodyGeo = merge([boxPart(S, H, S, [0, H / 2, 0])]);
+  bodyGeo.computeBoundingBox();
+  diagnostics.incenseAltar.bodyBuilt = true;
+  diagnostics.incenseAltar.footprintM = {
+    x: bodyGeo.boundingBox.max.x - bodyGeo.boundingBox.min.x,
+    z: bodyGeo.boundingBox.max.z - bodyGeo.boundingBox.min.z,
+  };
+  diagnostics.incenseAltar.bodyHeightM = bodyGeo.boundingBox.max.y - bodyGeo.boundingBox.min.y;
+  diagnostics.incenseAltar.centerM = { x: ix, z: iz };
+  addGold(bodyGeo, 'incense-body', 'incenseBody', true);
+  // Crown (zer, 30:3; 37:26 — explicit; profile inferred) + the
+  // reconstruction ornament (panels/friezes/plinth/corner rolls/horn
+  // calyces — incenseOrnament.js; the text describes ONLY the crown).
+  const orn = incenseOrnamentParts(ORN);
+  addGold(merge(orn.crown), 'incense-crown', 'incenseMolding', false);
+  addGold(merge([...orn.panels, ...orn.plinth, ...orn.corners, ...orn.calyx]), 'incense-ornament', 'incenseOrnament', false);
+  diagnostics.incenseAltar.moldingBuilt = true;
+  diagnostics.incenseAltar.ornamentBuilt = true;
+  // Horns of one piece with the top, at the four corners (30:2; 37:25 —
+  // explicit; count INFERRED by analogy with 27:2).
+  addGold(hornGeo, 'incense-horns', 'incenseHorn', true);
+  // Two gold rings under the crown on the two OPPOSITE (N/S) sides, ONE
+  // centered per side (30:4; 37:27 — explicit count + relation; ESV
+  // reading), and two poles E–W through them (30:5; 37:28 — explicit
+  // material; count INFERRED, mirrors 27:6–7).
+  const ringParts = [];
+  for (const sz of [-1, 1]) {
+    ringParts.push(
+      part(new THREE.TorusGeometry(RING_R, RING_T, 8, 20).rotateY(Math.PI / 2), {
+        pos: [0, iaRingY, sz * iaRingZ],
+      }),
+    );
+  }
+  addGold(merge(ringParts), 'incense-rings', 'incenseRing', false);
+  diagnostics.incenseAltar.ringsBuilt = ringParts.length;
+  const poleParts = [];
+  for (const sz of [-1, 1]) {
+    poleParts.push(
+      part(new THREE.CylinderGeometry(POLE_R, POLE_R, 2 * poleEnd, 10).rotateZ(Math.PI / 2), {
+        pos: [0, iaRingY, sz * iaRingZ],
+      }),
+    );
+  }
+  addGold(merge(poleParts), 'incense-poles', 'incensePole', true);
+  diagnostics.incenseAltar.polesBuilt = poleParts.length;
+  // The gold firepan on top (a shallow dish) holding the coals — NOT in
+  // the text: a scene representation (inferred) of the explicit incense
+  // (30:7–8; 40:27). Profile ported from the reference (traditional form,
+  // inferred); the pan is effect-scale (meters), not cubit-converted.
+  const panR = Ia.panRadiusM;
+  const panProfile = [[0, 0], [0.7, 0], [0.92, 0.35], [1, 1], [0.94, 1], [0.84, 0.45], [0.65, 0.3], [0, 0.3]];
+  const panGeo = new THREE.LatheGeometry(
+    panProfile.map(([f, y]) => new THREE.Vector2(f * panR, y * 0.07)),
+    28,
   );
-  smoke.position.set(ix, Ia.heightM + Ia.hornHeightM + 0.7, iz);
-  smokeGroup.add(tag(smoke, 'incenseSmoke'));
+  const panMesh = addGold(panGeo, 'incense-firepan', 'incenseFire', true);
+  panMesh.position.y = H; // the pan sits ON the top
+  diagnostics.incenseAltar.firePanBuilt = true;
+
+  // Coals in the pan — scene representation (inferred; the text does not
+  // describe them — Lev 16:12's censer coals come from the BRONZE altar).
+  // The vertex colour doubles as a per-vertex glow factor, so each coal
+  // is hot in patches (cracks) and dark ash in others. The reference's
+  // base emissive intensity 10.0 assumes a bloom pass; this project
+  // renders without bloom/tone mapping, so the glow is scaled down (the
+  // altar fire's light-scaling precedent) — hot cracks clip to orange-
+  // white while each coal's body stays coal-dark.
+  const coalMat = new THREE.MeshStandardMaterial({
+    name: 'incense-coals',
+    color: 0x1c110c,
+    roughness: 0.95,
+    metalness: 0,
+    vertexColors: true,
+    emissive: 0xff5a14,
+    emissiveIntensity: 2.2,
+  });
+  coalMat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= vColor.rgb;',
+    );
+  };
+  coalMat.customProgramCacheKey = () => 'incense-coals-v1';
+  let coalSeed = 23;
+  const coalRnd = () => ((coalSeed = (coalSeed * 16807) % 2147483647) - 1) / 2147483646;
+  const coalParts = [];
+  const coalSpots = [
+    [0, 0, 0.045, 1.0], [0.1, 0.04, 0.038, 0.9], [-0.09, 0.07, 0.04, 0.8], [0.03, -0.11, 0.04, 1.0],
+    [-0.12, -0.05, 0.035, 0.6], [0.14, -0.07, 0.03, 0.5], [-0.02, 0.14, 0.03, 0.7], [0.06, 0.1, 0.03, 0.9],
+  ];
+  for (const [x, z, rad, heat] of coalSpots) {
+    const g = new THREE.IcosahedronGeometry(rad, 1);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const f = 0.82 + coalRnd() * 0.36;
+      p.setXYZ(i, p.getX(i) * f * 1.15, p.getY(i) * f * 0.8, p.getZ(i) * f * 1.15);
+    }
+    g.computeVertexNormals();
+    const col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      // Hot patches (the glowing cracks) between darker ash.
+      const h = heat * Math.pow(coalRnd(), 2.2) * (p.getY(i) > 0 ? 1.5 : 0.5);
+      col.set([h, h * h * 0.8, h * h * h * 0.5], i * 3);
+    }
+    // The color attribute goes on AFTER part() (part normalizes to
+    // position/normal/uv only) — reference order.
+    const pg = part(g, { pos: [x, 0.03 + rad * 0.7 + (x === 0 && z === 0 ? 0.02 : 0), z] });
+    pg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    coalParts.push(pg);
+  }
+  const coalGeo = merge(coalParts);
+  const coalMesh = new THREE.Mesh(coalGeo, coalMat);
+  coalMesh.name = 'incense-coals';
+  coalMesh.position.set(ix, H, iz);
+  tag(coalMesh, 'incenseFire');
+  incenseGroup.add(coalMesh);
+  diagnostics.incenseAltar.coalsBuilt = coalParts.length;
+
+  // Incense smoke — the reference's ribbon thread rising from the coals
+  // (scene REPRESENTATION, inferred), toggleable via SceneManager (target
+  // name 'holyPlace.incenseSmoke'). The ribbon is a see-through effect —
+  // it must not intercept selection rays.
+  const smoke = createIncenseSmoke();
+  smoke.mesh.position.set(ix, H + 0.14, iz);
+  smoke.mesh.raycast = () => {};
+  smokeGroup.add(tag(smoke.mesh, 'incenseSmoke'));
   diagnostics.incenseAltar.smokeVisible = true;
+
+  // Per-frame driver (SceneManager render loop): the smoke thread's time
+  // uniform + the coals' slow breathing pulse (gentle, never a flicker —
+  // reference update, scaled to this project's clipped emissive). Skips
+  // the smoke while it is toggled off.
+  function updateFx(elapsed) {
+    if (smokeGroup.visible) smoke.update(elapsed);
+    coalMat.emissiveIntensity =
+      2.2 + 0.3 * Math.sin(elapsed * 1.3) * Math.sin(elapsed * 0.37 + 1.1) + 0.08 * Math.sin(elapsed * 3.1);
+  }
 
   // ------------------------------------------------------------------
   // Layout verification: built counts/dims vs layout.js constants. Honest
@@ -814,16 +1003,22 @@ export function buildHolyPlaceFurnishings(materials) {
     // Altar of incense (30:1–10; 37:25–28):
     ib.bodyBuilt === true && // solid block (30:1 — plain reading)
     ib.hornsBuilt === Ia.hornCount && // 4 — inferred by analogy (27:2)
-    ib.moldingBuilt === true && // explicit (30:3)
-    ib.ringsBuilt === 2 && // explicit (30:4)
+    ib.moldingBuilt === true && // crown explicit (30:3; profile inferred)
+    ib.ornamentBuilt === true && // reconstruction (inferred — text: only the crown)
+    ib.ringsBuilt === 2 && // explicit (30:4; one centered per side — ESV)
     ib.polesBuilt === 2 && // inferred pair (30:5)
-    near(ib.footprintM.x, Ia.lengthM) &&
-    near(ib.footprintM.z, Ia.widthM) &&
-    near(ib.bodyHeightM, Ia.heightM) &&
-    near(ib.hornTopM, Ia.heightM + Ia.hornHeightM) &&
+    ib.firePanBuilt === true && // scene representation (inferred)
+    ib.coalsBuilt === 8 && // scene representation (inferred)
+    // MEASURED body vs the declared constants (float32 geometry slack):
+    nearBuilt(ib.footprintM.x, Ia.lengthM) &&
+    nearBuilt(ib.footprintM.z, Ia.widthM) &&
+    nearBuilt(ib.bodyHeightM, Ia.heightM) &&
+    // MEASURED horn top vs the built geometry's own dimensions (0.45c
+    // tradition horns, sunk 5 mm into the top, blunt tip sphere — U-10):
+    nearBuilt(ib.hornTopM, H - 0.005 + Ia.hornHeightM + Ia.hornTipRadiusM) &&
     near(ib.centerM.x, Ia.center.x) &&
     near(ib.centerM.z, Ia.center.z) &&
     ib.smokeVisible === true;
 
-  return { group, diagnostics };
+  return { group, diagnostics, updateFx };
 }

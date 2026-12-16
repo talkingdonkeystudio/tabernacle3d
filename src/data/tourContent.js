@@ -50,7 +50,7 @@ export const TOUR_STOPS = [
     title: '3. The Bronze Altar of Burnt Offering',
     body: [
       'On the court axis stands the altar of burnt offering: 5 cubits square and 3 high, shittim wood overlaid with bronze (Ex 27:1–2; 38:1–2, explicit), with four horns "of one piece with it" (27:2, explicit). Fire was kindled on it and kept burning continuously (Lev 6:12–13, explicit).',
-      'It was carried on acacia-wood poles overlaid with bronze, through four bronze rings, when Israel traveled (Ex 27:6–7; Num 4:8, explicit).',
+      'It was carried on acacia-wood poles overlaid with bronze, through four bronze rings, when Israel traveled (Ex 27:6–7; Num 4:8, explicit). The scene shows the traditional reconstruction: 1-cubit horns per rabbinic tradition (the text is silent), a ledge and diagonal bronze net with the net halfway down (27:4–5 — the position explicit), and a hearth under a cast grate for the fire (inferred structure).',
     ],
     refs: ['Ex 27:1–8', 'Ex 38:1–7', 'Lev 6:12–13', 'Num 4:8'],
     entryIds: ['brazenAltar'],
@@ -120,7 +120,7 @@ export const TOUR_STOPS = [
     title: '10. The Altar of Incense',
     body: [
       'Before the veil stands the altar of incense: 1 cubit long, 1 broad, 2 high, shittim wood overlaid with PURE GOLD, horns "of one piece with it" (Ex 30:1–3, explicit). Aaron burns fragrant incense on it morning and twilight (30:7–8; 40:27, explicit).',
-      'Unlike the burnt-offering altar, the text does NOT say "with boards": a solid block is the plain reading. On the Day of Atonement its coals filled the censer carried inside the veil (Lev 16:12–13, explicit).',
+      'Unlike the burnt-offering altar, the text does NOT say "with boards": a solid block is the plain reading. The crown is explicit (30:3); the scene\'s profiled moulding and almond-tree panels are a traditional reconstruction — the text describes no other ornament. On the Day of Atonement a censer of coals "from off the altar before the LORD" is carried within the veil (Lev 16:12–13, explicit); the text does not name that altar, and the scene claims no coals on this one.',
     ],
     refs: ['Ex 30:1–10', 'Ex 37:25–28', 'Ex 40:26–27', 'Lev 16:12–13'],
     entryIds: ['incenseAltar'],

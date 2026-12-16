@@ -439,49 +439,77 @@ export const TENT_CORD = Object.freeze({
 // Bronze altar of burnt offering: 5×5×3 cubits, square (27:1; 38:1).
 // Explicit size. Placement: centered on the court axis, near face 5 cubits
 // east of the tent door — inferred (U-5).
+// T19 REBUILD: the sub-structure dimensions follow the reference project's
+// traditional reconstruction (square-foot horns, ledge below the rim,
+// diagonal net to halfway, hearth + grate); every value the text does not
+// state stays labeled INFERRED/TRADITION. The collider is the declared body
+// footprint only — the ledge, net and poles are non-colliding decorative
+// extensions (project convention; the walk route is unchanged).
 export const ALTAR = Object.freeze({
-  lengthM: cubits(5), // 2.286 (E–W)
-  widthM: cubits(5), // 2.286 (N–S)
-  heightM: cubits(3), // 1.3716
+  lengthM: cubits(5), // 2.286 (E–W) — explicit (27:1; 38:1)
+  widthM: cubits(5), // 2.286 (N–S) — explicit
+  heightM: cubits(3), // 1.3716 — explicit
   // Hollow "with boards" (27:8; 38:7 — explicit): 4 side boards; open top
-  // and joinery not described. Board thickness INFERRED.
-  boardThicknessM: cubits(0.25),
-  // Ledge: named explicitly as the landmark the net is set under (27:5);
-  // its dimensions/shape are NOT stated — INFERRED band around the top.
-  ledge: Object.freeze({
-    heightM: cubits(0.3),
-    overhangM: cubits(0.1),
-  }),
+  // and joinery not described. Board thickness INFERRED (acacia boards +
+  // bronze overlay, 0.35c — reconstruction value).
+  boardThicknessM: cubits(0.35),
   // Horns: 4 at the four corners, "of one piece with it" (27:2; 38:2 —
-  // explicit). Height/shape not stated — INFERRED (U-10).
-  hornHeightM: cubits(0.5), // INFERRED ~0.5 cubit (U-10) — text silent
-  hornBaseM: cubits(0.75), // INFERRED square base side
-  hornTipM: cubits(0.2), // INFERRED square tip side
-  // Grating: bronze network with 4 rings at its corners (27:4; 38:4 —
-  // explicit), set under the ledge so the net reaches halfway down
-  // (27:5 — position explicit). Bar count/thickness INFERRED.
-  lattice: Object.freeze({
-    barRadiusM: cubits(0.035),
-    barsPerSide: 10,
-    bandHeightM: cubits(0.15),
+  // explicit). Height/shape NOT stated: 1-cubit horns per rabbinic
+  // TRADITION (as adopted for the lampstand's height, U-10), a square foot
+  // flush with the corner rounding into a round tapered horn that leans
+  // outward along the corner diagonal (all dims INFERRED).
+  hornHeightM: cubits(1), // TRADITION (rabbinic) — text silent (U-10)
+  hornBaseRadiusM: cubits(0.3), // INFERRED — stout base ("read as horns, not spikes")
+  hornTipRadiusM: cubits(0.09), // INFERRED — blunt, rounded tip
+  hornFootFrac: 0.22, // INFERRED — fraction of the horn over which the square foot rounds into the horn
+  hornOutwardM: cubits(0.22), // INFERRED — tip lean along the corner diagonal
+  // Ledge (karkov): named explicitly as the landmark the net is set under
+  // (27:5); its dimensions/shape are NOT stated — TRADITIONAL frame below
+  // the rim, top face 2.25c up (tradition: below the rim).
+  ledge: Object.freeze({
+    topM: cubits(2.25), // TRADITION — top face height (text silent)
+    projectionM: cubits(0.6), // INFERRED — how far it projects from the walls
+    thicknessM: cubits(0.12), // INFERRED
   }),
-  // Rings: 4 bronze, at the net's four corners (27:4 — explicit). Exact
-  // placement not stated — modeled at the net's top edge, under the ledge
-  // (INFERRED; spec §2). Ring radius INFERRED.
+  // Grating/net: bronze network with 4 rings at its corners (27:4; 38:4 —
+  // explicit), hung from the ledge's outer edge down to HALFWAY up the
+  // altar (27:5 — position explicit). Diagonal lattice; bar size/pitch
+  // INFERRED.
+  grating: Object.freeze({
+    bottomM: cubits(1.5), // explicit: halfway down (27:5)
+    barSizeM: cubits(0.04), // INFERRED — lattice bar thickness
+    spacingM: cubits(0.3), // INFERRED — diagonal pitch
+  }),
+  // Rings: 4 bronze, at the net's four corners (27:4 — explicit), at the
+  // net's mid-height on the pole lines so the poles pass through (27:7;
+  // exact placement INFERRED). Ring radius INFERRED.
   ring: Object.freeze({
-    radiusM: cubits(0.14),
-    tubeM: cubits(0.035),
+    radiusM: cubits(0.25), // INFERRED — centerline radius
+    tubeM: cubits(0.05), // INFERRED
   }),
   // Poles: acacia wood overlaid with bronze (27:6 — explicit), through the
   // rings "on the two sides" when carried (27:7 — explicit; modeled on the
-  // north/south faces running east–west). Length/offset INFERRED.
+  // north/south sides running east–west; the acacia core shows at the ends).
+  // Count 2 inferred; radius + overhang past the outer ring centers
+  // INFERRED (length follows from the ring positions).
   poles: Object.freeze({
-    lengthM: cubits(10),
-    radiusM: cubits(0.08),
-    faceOffsetM: cubits(0.3),
+    radiusM: cubits(0.09), // INFERRED
+    overhangM: cubits(1.5), // INFERRED — each end past the outer ring centers
+  }),
+  // Hearth + top grate: NOT in the text — inferred scene structure for the
+  // explicit perpetual fire (Lev 6:12–13): an ember bed (earth fill, 0.9c
+  // below the rim — tradition: filled with earth) under a cast bronze grate
+  // whose top stands 0.18c below the rim. Bar dims INFERRED.
+  hearth: Object.freeze({
+    dropM: cubits(0.9), // ember bed below the rim — TRADITION (earth fill)
+    grateDropM: cubits(0.18), // grate top below the rim — INFERRED
+    grateBarM: cubits(0.2), // INFERRED — bar width
+    grateDepthM: cubits(0.24), // INFERRED — bar depth
+    gratePitchM: cubits(0.62), // INFERRED — bar spacing (center to center)
   }),
   // Utensils: pots, shovels, basins, forks, fire pans — ALL BRONZE
-  // (27:3; 38:3 — explicit). No counts given — scene counts INFERRED.
+  // (27:3; 38:3 — explicit). No counts given — scene counts INFERRED
+  // (2 of each, on the ground at the altar's EAST side — scene choice).
   utensils: Object.freeze({
     pots: 2,
     shovels: 2,
@@ -648,12 +676,17 @@ export const LAMPSTAND = Object.freeze({
 // Horns "of one piece with it" (30:2; 37:25 — explicit); horn COUNT not
 // stated — 4 at the corners inferred by analogy with the burnt-offering
 // altar (27:2). Gold overlay: top, sides around, horns (30:3; 37:26 —
-// explicit); gold molding around it (30:3 — explicit; dims not stated).
+// explicit); gold molding (crown) around it (30:3 — explicit; dims not
+// stated).
 // Two gold rings under the molding on two opposite sides (30:4; 37:27 —
 // explicit); poles of acacia overlaid with gold (30:5; 37:28 — explicit;
 // count inferred: a pair, like 27:6–7).
 // Placement: "in front of the veil" (30:6; 40:26) — explicit relation;
 // distance inferred: 2 cubits east of the veil plane, on the axis.
+// T19 REBUILD: the crown/plinth/ornament dims follow the reference
+// project's traditional reconstruction; the ESV ring reading is kept — ONE
+// ring centered on each of the two opposite sides (30:4; 37:27 "two rings
+// ... on two opposite sides"), not the reference's two per side.
 export const INCENSE_ALTAR = Object.freeze({
   lengthM: cubits(1),
   widthM: cubits(1),
@@ -663,31 +696,45 @@ export const INCENSE_ALTAR = Object.freeze({
   // (27:8) — a solid block is the plain reading; the gold overlay is the
   // visible surface (goldOverlay material = gold on acacia).
   // Horns: plural + "of one piece" explicit (30:2; 37:25); count/shape
-  // INFERRED by analogy with 27:2 (4 corner horns).
+  // INFERRED by analogy with 27:2 (4 corner horns). Tapered,
+  // outward-leaning (same language as the bronze altar's); smaller than
+  // its horns — the altar is only 1c square (dims INFERRED, U-10).
   hornCount: 4, // INFERRED (plural explicit; count by analogy, 27:2)
-  hornHeightM: cubits(0.35), // INFERRED (smaller than the burnt-offering
-  hornBaseM: cubits(0.5), // altar's 0.5c horns — the incense altar is only
-  hornTipM: cubits(0.12), // 1c square, so proportionally smaller)
-  // Molding (crown) around the altar (30:3; 37:26 — explicit; dims not
-  // stated — INFERRED band under the top).
-  molding: Object.freeze({
-    heightM: cubits(0.15),
-    overhangM: cubits(0.06),
+  hornHeightM: cubits(0.45), // TRADITION — text silent (smaller than the
+  // bronze altar's 1c horns, per rabbinic tradition)
+  hornBaseRadiusM: cubits(0.075), // INFERRED
+  hornTipRadiusM: cubits(0.025), // INFERRED — blunt, rounded tip
+  hornOutwardM: cubits(0.05), // INFERRED — tip lean along the corner diagonal
+  // Crown (zer) around the top (30:3; 37:26 — explicit; dims NOT stated —
+  // INFERRED profiled moulding: astragal, cove, band, roll, inner lip).
+  crown: Object.freeze({
+    widthM: cubits(0.07), // INFERRED — projection from the faces
+    heightM: cubits(0.1), // INFERRED
+    lipM: cubits(0.035), // INFERRED — raised lip above the top
   }),
-  // Rings: 2 gold under the molding on two opposite sides (30:4; 37:27 —
-  // explicit count + position). Exact offsets INFERRED; poles run E–W
-  // (mirrors the burnt-offering altar pattern, 27:7).
+  // Plinth footing at the base: NOT in the text — INFERRED moulded base
+  // (its reach from the sides).
+  plinthM: cubits(0.04),
+  // Rings: 2 gold under the crown on two OPPOSITE sides (30:4; 37:27 —
+  // explicit count + relation): ONE centered ring per side (ESV reading —
+  // "two rings of gold ... on two sides of wherein thou shalt put the
+  // poles"; 37:27 confirms the pair). Exact dims/offsets INFERRED; poles
+  // run E–W through them (mirrors the burnt-offering altar, 27:7).
   ring: Object.freeze({
-    radiusM: cubits(0.09),
-    tubeM: cubits(0.03),
-    faceOffsetM: cubits(0.12), // pole line outside the N/S faces
+    radiusM: cubits(0.07), // INFERRED — centerline radius
+    tubeM: cubits(0.018), // INFERRED
+    dropM: cubits(0.2), // INFERRED — ring center below the top
   }),
   // Poles: acacia overlaid with gold (30:5; 37:28 — explicit); count 2 and
-  // length INFERRED (extends past each end for carrying).
+  // length INFERRED (overhang past each end for carrying).
   poles: Object.freeze({
-    lengthM: cubits(3),
-    radiusM: cubits(0.05),
+    radiusM: cubits(0.042), // INFERRED
+    overhangM: cubits(0.55), // INFERRED — each end past the body
   }),
+  // Gold firepan on top holding the coals: NOT in the text — INFERRED
+  // scene representation of the incense burned on it (30:7–8 — explicit
+  // act; the pan/coals/smoke are the representation).
+  panRadiusM: cubits(0.27),
   // Incense: Aaron burns fragrant incense on it morning and twilight
   // (30:7–8; 40:27 — explicit). The visible incense smoke is a scene
   // representation (inferred).

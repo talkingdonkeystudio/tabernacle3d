@@ -248,9 +248,13 @@ export class SceneManager {
   // src/structures/holyPlaceFurnishings.js; diagnostics feed ?selfcheck=1.
   // ------------------------------------------------------------------------
   _addHolyPlaceFurnishings() {
-    const { group, diagnostics } = buildHolyPlaceFurnishings(this.materials);
+    const { group, diagnostics, updateFx } = buildHolyPlaceFurnishings(this.materials);
     this.holyPlaceGroup = group;
     this.holyPlaceDiagnostics = diagnostics;
+    // T19: per-frame incense-altar fx (smoke ribbon time uniform + coal
+    // glow pulse). Driven from start()'s loop like the altar fire; the
+    // builder skips the smoke while it is toggled off.
+    this.updateHolyPlaceFx = updateFx;
     this.scene.add(group);
   }
 
@@ -458,6 +462,8 @@ export class SceneManager {
       // T06: altar-fire animation (shader time + flicker + coal glow),
       // driven by elapsed seconds so it stays smooth under frame hitches.
       if (this.updateAltarFire) this.updateAltarFire(clock.elapsedTime);
+      // T19: incense-altar fx (smoke ribbon + coal glow), same driver.
+      if (this.updateHolyPlaceFx) this.updateHolyPlaceFx(clock.elapsedTime);
       // The ark's glow: caustic time + breathing colour + source drift
       // (uniforms only — no shader recompiles; see src/scene/arkGlow.js).
       if (this.arkGlow) this.arkGlow.userData.update(clock.elapsedTime);

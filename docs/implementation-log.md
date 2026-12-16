@@ -1936,3 +1936,179 @@ deliberate divergences are recorded (below) and labeled in-app.
 ### Current state
 - Build green; full headless self-check green. New work committed
   per the repo's established pattern.
+
+## 2026-12-16 — Both altars: realistic rebuild (bronze altar fire + incense altar ornament) (VERIFIED)
+
+### Scope (as executed)
+Rebuild BOTH altars the way the reference project does
+(github.com/Fours/tabernacle, src/scene/altar.js + incenseAltar.js +
+incenseOrnament.js + its full fire chain): the bronze altar of burnt
+offering gains the traditional sub-structure (ledge below the rim,
+diagonal bronze lattice net to halfway, square-foot horns, hearth with
+ember bed under a cast top grate, acacia-cored carrying poles) and the
+reference's raymarched perpetual fire; the altar of incense gains the
+crown (zer) profiled moulding, the almond-tree ornament vocabulary
+(panels / friezes / plinth / corner rolls / horn calyces), the gold
+firepan + coals, and the smoke ribbon. Kept THIS project's honesty
+rules (userData.biblical on every mesh, INFERRED/TRADITION labels,
+diagnostics + matchesLayout vs layout.js) and the ESV COUNTS. Five
+deliberate divergences from the reference are recorded (below) and
+labeled in-app.
+
+### New files
+- `src/scene/fireCommon.js` — shared fire-chain helpers (noise, palette,
+  uniforms).
+- `src/scene/fireVolume.js` — the raymarched flame volume (the reference
+  fire.js core).
+- `src/scene/fireParticles.js` — sparks / embers / ash particle system.
+- `src/scene/fireSmoke.js` — `createIncenseSmoke` (thin swaying thread
+  splitting into wisps; {mesh, update(time), dispose()}) reused for the
+  altar fire's smoke column.
+- `src/scene/fire.js` — `createFire` ({group, light, uniforms, level,
+  update(dt, time), dispose()}); re-exports createIncenseSmoke.
+- `src/scene/firewood.js` — the kindling/wood geometry under the grate.
+- `src/scene/altarFire.js` — `createAltarFire` assembles hearth + ember
+  bed + top grate + fire volume + particles + smoke + light rig; returns
+  a THREE.Group with userData.fire (shared uniforms),
+  userData.update(elapsed), userData.colliders.
+- `src/materials/metalWear.js` — shader patches: addBronzeWear,
+  addAltarBlood, addGoldWear (local-frame masks), addGoldPatina,
+  addFireBounce (fire-lit bounce term fed from the fire level uniform).
+- `src/structures/incenseOrnament.js` — `incenseOrnamentParts(d)`
+  (crown / plinth / panels / corners / calyx groups) +
+  `incenseGroundBoxes(d)`; 2-ring adaptation at ringX = 0 (the
+  reference's central frieze rosette dropped; single lobed plates N/S,
+  single beaded rosettes E/W).
+
+### Changed
+- `src/config/layout.js` — ALTAR + INCENSE_ALTAR rewritten to the
+  reference-traditional dims with TRADITION/INFERRED labels on every
+  value the text does not state. Bronze: boardThicknessM 0.35c,
+  hornHeightM 1c (TRADITION), horn base/tip radii + foot fraction +
+  outward lean, ledge {topM 2.25c TRADITION, projectionM, thicknessM},
+  grating {bottomM 1.5c explicit-halfway, barSizeM, spacingM}, ring
+  {radiusM, tubeM}, poles {radiusM, overhangM}, hearth {dropM 0.9c
+  TRADITION earth-fill, grateDropM 0.18c, grate bar dims}, utensils 2 of
+  each. Incense: hornHeightM 0.45c (TRADITION), horn inset/lean, crown
+  profile constants, ornament dims, ring Y/Z per the reference contract
+  (ringY = H - ringDrop; ringZ = S/2 + RING_R + RING_T*0.3), pan scale.
+  COLLIDERS unchanged — declared body footprints still govern the walk
+  route; ledge/net/poles/crown/plinth/firepan are non-colliding
+  decorative extensions (documented). Horn comments in layout.js carry
+  the "rabbinic tradition" labels (the reference's own dimensions.js
+  labels).
+- `src/structures/courtFurnishings.js` — full rewrite of the altar
+  section: merged board mesh (4 boards, wear+blood patched bronze
+  clone 'altar-bronze', DoubleSide shadowSide), merged ledge + lattice
+  (168 bars / 20 rails) + 4 horns (square-foot tube sweep, separate
+  mesh, receiveShadow only) + 4 rings + 2 E-W poles (bronze shell +
+  acacia core ends), hearth ember bed + cast top grate, utensils
+  lathe-built 2-of-each on the east side (10 meshes), and the fire:
+  createAltarFire group named 'furnishings.altarFire' (raycast disabled
+  on the particle/flame meshes by name), updateFire(elapsed) driver,
+  setAltarFireVisible hook unchanged. Diagnostics: boardsBuilt,
+  hornsBuilt, ledgeBuilt, latticeBars, latticeRails, ringsBuilt,
+  polesBuilt, footprintM, bodyHeightM, hornTopM (measured), hearth
+  {grateTopM, bedM, innerM}; utensilsBuilt 2-of-each; fireVisible;
+  matchesLayout checks measured footprints/heights/hearth against
+  layout.js.
+- `src/structures/holyPlaceFurnishings.js` — incense section rewritten:
+  seven merged tagged meshes per part kind (body / crown / ornament /
+  horns / rings / poles / firepan) sharing ONE builder-local gold clone
+  'incense-altar-gold' (addGoldPatina {scale 2.0, tarnish 0.2, grime
+  0.4} + addGoldWear local-frame masks); horns = reference TubeGeometry
+  taper + tip sphere, sunk H - 5mm, hornTopM measured from the merged
+  geometry; firepan lathe + 8 coals (icosahedron spots; vertex-color
+  glow via totalEmissiveRadiance patch, emissive base 2.2 for this
+  no-bloom rig, color attribute set AFTER part()); smoke ribbon mesh
+  'incense-smoke' raycast disabled; updateFx(elapsed) returned and
+  driven by SceneManager after updateAltarFire. META: incenseHorn /
+  incenseMolding relabeled (crown zer), NEW incenseOrnament +
+  incenseFire + incenseSmoke entries; incenseRing/incensePole notes
+  updated. Diagnostics: bodyBuilt, hornsBuilt, moldingBuilt,
+  ornamentBuilt, ringsBuilt, polesBuilt, firePanBuilt, coalsBuilt,
+  footprintM (measured), bodyHeightM, hornTopM (measured), centerM,
+  smokeVisible.
+- `src/scene/SceneManager.js` — _addHolyPlaceFurnishings stores
+  this.updateHolyPlaceFx; render loop calls it after updateAltarFire
+  (line ~460). Toggle hooks untouched: setAltarFireVisible
+  ('furnishings.altarFire'), setLampstandFlamesVisible
+  ('holyPlace.lampstandFlames'), setIncenseSmokeVisible
+  ('holyPlace.incenseSmoke').
+
+### The five reference divergences (labeled)
+1. **ESV counts, not the reference's figures.** The incense altar keeps
+   the ESV's TWO rings (30:4; 37:27) — ONE centered ring per N/S side
+   (ringX = 0) — NOT the reference's four (2 per side at +/-0.3c). The
+   bronze utensils keep 2-of-each (10 pieces) on the east side; the
+   reference's lathe shapes were ported around that count.
+2. **Horn heights are TRADITION** per the reference's own labels: 1c
+   (bronze, "rabbinic tradition") and 0.45c (incense, "smaller than the
+   bronze altar's"). The text is silent on both; U-10 updated.
+3. **Fire light scales to this project's daytime rig.** The reference
+   runs a night scene with bloom; this scene is daytime with
+   NoToneMapping and no bloom. Intensity 105 -> 20, fill 14 -> 5
+   (decay 1.5 + distance cutoff kept); coal emissive 10 -> base 2.2
+   with pulse. Ramp documented in altarFire.js.
+4. **Incense firepan + coals are an INFERRED scene representation** of
+   the explicit burning (30:7-8; 40:27): the text describes no firepan,
+   coals, or kindling for THIS altar. The Yom Kippur censer coals
+   (Lev 16:12) are NOT claimed to come from this altar — the text does
+   not name the source altar. (The card's earlier "its coals filled the
+   censer" claim was corrected in objectData + tour stop 10.)
+5. **fireFlames.js NOT ported** — the lampstand's cone flames shipped
+   at ceba8a2 and stay.
+
+### Verification
+- Headless geometry test (stubbed materials, altar-geo-test.mjs — temp,
+  not committed): ALL PASS. Court census 26 meshes (1 board + 1 ledge +
+  1 horn + 1 grating + 1 ring + 2 poles + 5 fire + 10 utensils + 4
+  laver), holyPlace 152 meshes; no NaN geometry, no missing biblical
+  metadata; matchesLayout true both sides. Measured: bronze hornTopM
+  1.8649 (H - 5mm + 1c + tip), grateTop 1.2893 / bed 0.9601 / inner
+  1.966; incense hornTopM 1.1266, footprint 0.4572 square, center
+  (-15.0876, 0). One real bug found + fixed by the test: the horn
+  sweep's index loop ran j <= rs, wrapping the last ring's quads out of
+  range (NaN vertices) — now j < rs (the seam column duplicates column
+  0, so the strip tiles exactly).
+- npm run build green (44 modules).
+- FULL headless self-check (Edge headless + SwiftShader, first attempt):
+  consoleClean 0 errors (fire/volume/particle shaders compile);
+  materials 25 catalogValid true; furnishings.matchesLayout true
+  (boards 4 / horns 4 / ledge / latticeBars 168 / rails 20 / rings 4 /
+  poles 2 / hornTopM 1.8649 / hearth 1.2893+0.9601+1.966 / utensils
+  2-of-each); fireHook all true default-on; holyPlace.matchesLayout
+  true (horns 4 / crown / ornament / rings 2 / poles 2 / firepan + 8
+  coals / hornTopM 1.1266 / smokeVisible true); holyPlaceHooks flames +
+  smoke all true; drawCalls 1171 (-81 — the merged meshes outweigh the
+  new fire chain), triangles 569,520 (+104,612 — fire chain +
+  ornament), sceneChildren 14; perf 10.9 ms/frame SwiftShader sanity;
+  t13.allDiagnosticsMatch + priorBlocksAll true; navigation
+  routeCompleted true; tour + camps + VR blocks ALL true (tour toggles
+  include fire/flames/smoke/overlay all green); pixelSample 22 colors;
+  only the five intended falses (contextLost, mostHoly
+  overlayDefaultVisible/overlayVisible, infoPanel textOnly/closed
+  highlightPresent).
+- META-verbatim: the 11 court + 8 incense META notes appear verbatim
+  in objectData.js (meta-verbatim-altars.mjs, 0 failures).
+
+### Honesty notes
+- The explicit facts are unchanged: bronze 5x5x3c boards/horns/grating/
+  rings/poles/utensils/perpetual fire (27:1-8; 38:1-7; Lev 6:12-13;
+  Num 4:8); incense 1x1x2c solid block / crown / 2 rings / 2 poles /
+  morning-twilight burning (30:1-8; 37:25-28; 40:26-27).
+- EVERY new sub-structure value the text does not state is labeled
+  TRADITION or INFERRED in layout.js comments, META, objectData, tour
+  and U-24: board thickness, ledge frame (2.25c top), lattice bar
+  size/pitch, horn dims (heights per rabbinic tradition), hearth +
+  grate, pole radius/overhang, crown profile, panels/plinth/friezes/
+  rolls/calyces, firepan + coals + smoke, fire rendering.
+- The incense firepan/coals claim is deliberately weak: the burning is
+  explicit, the apparatus is not (U-24). The Lev 16:12 censer provenance
+  is NOT asserted anywhere in the scene.
+- Colliders are the declared body footprints only; the walk route is
+  unchanged and re-verified (routeCompleted true).
+
+### Current state
+- Build green; full headless self-check green. New work committed per
+  the repo's established pattern.

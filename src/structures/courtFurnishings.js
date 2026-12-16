@@ -1,28 +1,39 @@
 // ============================================================================
-// Court furnishings (T06) — the bronze altar of burnt offering and the bronze
-// basin (laver). Exodus 27:1–8; 30:17–21; 38:1–8; 40:6, 30; Leviticus 6.
+// Court furnishings (T06; T19 altar rebuild) — the bronze altar of burnt
+// offering and the bronze basin (laver). Exodus 27:1–8; 30:17–21; 38:1–8;
+// 40:6, 30; Leviticus 6.
 // ----------------------------------------------------------------------------
 // Builds:
 //   * Altar: 5 × 5 × 3 cubits, square (27:1; 38:1 — explicit), hollow "with
 //     boards" (27:8; 38:7 — explicit), bronze-overlay (27:2; 38:2 — explicit).
 //   * 4 horns at the four corners, "of one piece with it" (27:2; 38:2 —
-//     explicit). Height/shape NOT stated — inferred (U-10).
-//   * Ledge ("set under the ledge of the altar", 27:5): the landmark is
-//     explicit; its dimensions/shape are NOT stated — inferred band.
-//   * Bronze grating/net with 4 bronze rings at its four corners (27:4;
-//     38:4 — explicit), set under the ledge so the net extends halfway down
-//     the altar (27:5 — position explicit; bar count/thickness inferred).
+//     explicit). Height/shape NOT stated: 1-cubit horns per rabbinic
+//     TRADITION, square feet flush with the corners rounding into round
+//     tapered horns that lean outward (dims inferred; U-10).
+//   * Ledge (karkov, 27:5 names it as the net's landmark): a frame below the
+//     rim, top face 2.25c up (tradition); dimensions NOT stated — inferred.
+//   * Bronze network grating (27:4; 38:4 — explicit): a diagonal lattice
+//     hung from the ledge's outer edge down to halfway up the altar (27:5 —
+//     position explicit), with 4 bronze rings at its four corners (27:4 —
+//     explicit) on the pole lines; bar size/pitch inferred.
 //   * 2 carrying poles, acacia overlaid with bronze (27:6 — explicit),
 //     through the rings "on the two sides" when carried (27:7 — explicit;
-//     pole COUNT inferred: plural + one pair per side).
+//     pole COUNT inferred: plural + one pair per side). The acacia core
+//     shows at the ends.
+//   * Hearth + top grate (NOT in the text — inferred scene structure): an
+//     ember bed (earth fill 0.9c below the rim — tradition) under a cast
+//     bronze grate 0.18c below the rim, for the explicit perpetual fire.
 //   * Utensils: pots, shovels, basins, forks, fire pans — ALL BRONZE
 //     (27:3; 38:3 — explicit; Num 4:14 lists the same set). Counts and
-//     placement NOT stated — inferred scene choices.
+//     placement NOT stated — inferred scene choices (2 of each, ground at
+//     the altar's EAST side). Shapes: lathe profiles from the reference
+//     reconstruction (traditional forms, inferred).
 //   * Fire: kept burning on the altar (Lev 6:12–13 ESV — perpetual fire is
 //     explicit; Lev 6 now in docs/source-verses/, fetched 2026-12-14 in the
-//     T13 source sweep). The flame is an ANIMATED scene representation
-//     (inferred): shader-driven flame tongues swaying over a bed of glowing
-//     coals, rising sparks, flickering light — driven per frame by the
+//     T13 source sweep). T19: the flame is the reference project's fire
+//     chain (src/scene/fire*.js + altarFire.js): a raymarched flame volume
+//     rising through the grate over the ember bed, sparks/embers/ash/smoke
+//     and a flickering shadow-casting light — driven per frame by the
 //     SceneManager render loop via the returned updateFire(elapsed).
 //   * Basin (laver): ONE bronze bowl + ONE bronze foot (30:17–21; 38:8 —
 //     explicit, singular; the foot is bronze, explicit). FOR WASHING hands
@@ -36,10 +47,32 @@
 //     (27:3, explicitly plural), not to a second laver.
 //   * Gate hangings: already complete in T03 (court.js gate screen); T06
 //     verifies presence, rebuilds nothing.
+// ----------------------------------------------------------------------------
+// T19 port divergences from the reference (documented):
+//   * ESV counts win: 4 horns / 4 rings / 2 poles as before; the reference
+//     geometry (square-foot horns, ledge, diagonal net, grate + hearth,
+//     acacia-cored poles, lathe utensils) is ported around them.
+//   * Horn height adopts the reference's traditional 1c (rabbinic tradition)
+//     replacing this project's earlier 0.5c inferred value (lampstand
+//     precedent, U-10).
+//   * The wear/blood/bounce shaders patch a BUILDER-LOCAL bronze clone (the
+//     reference patches its shared BRONZE_PLATED) so no other object is
+//     affected (ark precedent).
+//   * The reference's cubit-mode plate texture on the horns/walls is not
+//     ported (this project's materials are untextured; constant UVs).
+//   * The ember bed's earth texture (EARTH.map) is replaced by a generated
+//     mottle texture (materials are untextured here).
+//   * Colliders stay the declared body footprint: the ledge, net and poles
+//     are non-colliding decorative extensions (project convention; the T10
+//     walk route is unchanged).
 // ============================================================================
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cubits, ALTAR, LAVER, TENT_ANCHORS } from '../config/layout.js';
+import { part, boxPart, merge } from './arkParts.js';
+import { createAltarFire } from '../scene/altarFire.js';
+import { addBronzeWear, addAltarBlood, addFireBounce } from '../materials/metalWear.js';
 
 /**
  * Build the court furnishings group (altar + laver + utensils + fire).
@@ -57,13 +90,14 @@ export function buildCourtFurnishings(materials) {
       boardsBuilt: 0, // hollow "with boards" (27:8) — 4 sides; joinery inferred
       hornsBuilt: 0, // 4 at the corners (27:2; 38:2) — explicit
       ledgeBuilt: false,
-      latticeVerticalBars: 0,
-      latticeRails: 0,
+      latticeBars: 0, // diagonal lattice bars (count; bar size/pitch inferred)
+      latticeRails: 0, // frame rails + corner posts + stays
       ringsBuilt: 0, // 4 bronze rings at the net's corners (27:4) — explicit
       polesBuilt: 0, // 2 (27:6–7; count inferred from plural + pair-per-side)
       footprintM: { x: 0, z: 0 },
       bodyHeightM: 0,
-      hornTopM: 0,
+      hornTopM: 0, // MEASURED from the merged horn geometry (float32)
+      hearth: null, // { grateTopM, bedM, innerM } — facts (inferred structure)
     },
     utensilsBuilt: { pots: 0, shovels: 0, basins: 0, forks: 0, firepans: 0 },
     laver: {
@@ -93,35 +127,35 @@ export function buildCourtFurnishings(materials) {
       id: 'altarLedge',
       refs: ['Ex 27:5'],
       certainty: 'explicit',
-      note: 'The ledge is named explicitly as the landmark the bronze net is set under (27:5), but its dimensions and shape are NOT stated: the band around the top is an inferred reconstruction.',
+      note: 'The ledge is named explicitly as the landmark the bronze net is set under (27:5), but its dimensions and shape are NOT stated: the frame below the rim (top face 2.25 cubits up, per tradition) is a traditional reconstruction.',
     },
     altarHorn: {
       label: 'Altar horn',
       id: 'altarHorn',
       refs: ['Ex 27:2', 'Ex 38:2'],
       certainty: 'explicit',
-      note: 'Four horns on the four corners, "of one piece with it" (27:2; 38:2, explicit). Height and shape are NOT stated: ~0.5-cubit tapered horn inferred.',
+      note: 'Four horns on the four corners, "of one piece with it" (27:2; 38:2, explicit). Height and shape are NOT stated: 1-cubit horns per rabbinic TRADITION, square feet flush with the corners rounding into round tapered horns that lean outward (dims inferred; U-10).',
     },
     altarLattice: {
       label: 'Bronze grating',
       id: 'altarGrating',
       refs: ['Ex 27:4', 'Ex 27:5', 'Ex 38:4'],
       certainty: 'explicit',
-      note: 'Bronze grating: "a network of bronze", set under the ledge so the net extends halfway down the altar (27:4–5; 38:4, explicit). Band edges and bar count/thickness are inferred; the halfway-down position is explicit (27:5).',
+      note: 'Bronze grating: "a network of bronze", set under the ledge so the net extends halfway down the altar (27:4–5; 38:4, explicit — the halfway position and the ledge landmark are explicit). Rendered as a diagonal lattice; bar size and pitch are inferred.',
     },
     altarRing: {
       label: 'Altar ring',
       id: 'altarRing',
       refs: ['Ex 27:4', 'Ex 27:7'],
       certainty: 'explicit',
-      note: 'Four bronze rings at the net\'s four corners (27:4, explicit). Exact offsets are not stated: rings modeled on the pole lines at the corners so the poles pass through them (27:7); offsets inferred.',
+      note: 'Four bronze rings at the net\'s four corners (27:4, explicit). Exact offsets are not stated: rings modeled at the net\'s mid-height on the pole lines so the poles pass through them (27:7); offsets inferred.',
     },
     altarPole: {
       label: 'Altar pole',
       id: 'altarPole',
       refs: ['Ex 27:6', 'Ex 27:7', 'Num 4:8'],
       certainty: 'explicit',
-      note: 'Poles of acacia wood overlaid with bronze (27:6, explicit), put through the rings so the poles are on the two sides when carried (27:7, explicit; Num 4:8 confirms carrying). Pole LENGTH and the count of 2 (one pair per side) are inferred.',
+      note: 'Poles of acacia wood overlaid with bronze (27:6, explicit), put through the rings so the poles are on the two sides when carried (27:7, explicit; Num 4:8 confirms carrying). The acacia core shows at the ends. Pole radius, overhang and the count of 2 (one pair per side) are inferred.',
     },
     altarUtensil: {
       label: 'Altar utensils',
@@ -135,7 +169,7 @@ export function buildCourtFurnishings(materials) {
       id: 'altarFire',
       refs: ['Lev 6:12–13', 'Ex 27:3'],
       certainty: 'explicit',
-      note: 'Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV). The flame is an animated scene representation (inferred): flame tongues swaying over a bed of glowing coals, with rising sparks and flickering light, toggleable for inspection.',
+      note: 'Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV). The flame is an animated scene representation (inferred): a raymarched flame volume rising through a cast grate over an ember bed, with sparks, embers, ash, smoke and flickering light. The grate and hearth are NOT in the text — inferred structure (toggleable for inspection).',
     },
     laverBowl: {
       label: 'Laver basin',
@@ -182,607 +216,501 @@ export function buildCourtFurnishings(materials) {
   const L = A.lengthM; // 2.286 (E–W)
   const W = A.widthM; // 2.286 (N–S)
   const H = A.heightM; // 1.3716
-  const t = A.boardThicknessM; // 0.1143 (inferred)
+  const t = A.boardThicknessM; // 0.16002 (inferred)
 
   // ------------------------------------------------------------------
-  // Altar body — hollow, 4 boards, bronze overlay (27:1–2, 8; 38:1–2, 7).
-  // Boards' OUTER faces flush with the 5 × 5-cubit footprint; the interior
-  // is hollow with an open top (joinery not described — inferred).
+  // The altar is built in its LOCAL frame (origin on the floor at the
+  // altar's center, like the reference); each merged mesh is then placed
+  // at (cx, 0, cz). The wear shaders mask in world space via modelMatrix.
   // ------------------------------------------------------------------
-  const addBoard = (w, h, d, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), materials.bronze);
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    tag(m, 'altarBoard');
-    altarGroup.add(m);
-    diagnostics.altar.boardsBuilt++;
-  };
-  // East and west boards span the full N–S width; north and south boards
-  // fit between them (corner overlap avoided — scene choice, noted).
-  addBoard(t, H, W, cx - L / 2 + t / 2, H / 2, cz);
-  addBoard(t, H, W, cx + L / 2 - t / 2, H / 2, cz);
-  addBoard(L - 2 * t, H, t, cx, H / 2, cz - W / 2 + t / 2);
-  addBoard(L - 2 * t, H, t, cx, H / 2, cz + W / 2 - t / 2);
 
+  // --- Body: 4 bronze-overlaid walls, hollow with an open top -----------
+  // (27:1–2, 8; 38:1–2, 7). Boards' OUTER faces flush with the 5 × 5-cubit
+  // footprint; N/S boards span the full length, E/W boards fit between them
+  // (corner joinery not described — scene choice, noted).
+  const boardParts = [
+    boxPart(L, H, t, [0, H / 2, -(W - t) / 2]),
+    boxPart(L, H, t, [0, H / 2, (W - t) / 2]),
+    boxPart(t, H, W - 2 * t, [-(L - t) / 2, H / 2, 0]),
+    boxPart(t, H, W - 2 * t, [(L - t) / 2, H / 2, 0]),
+  ];
+  diagnostics.altar.boardsBuilt = boardParts.length;
   diagnostics.altar.footprintM = { x: L, z: W };
   diagnostics.altar.bodyHeightM = H;
 
-  // ------------------------------------------------------------------
-  // Ledge — band around the top (27:5 names it; dimensions inferred).
-  // ------------------------------------------------------------------
-  const ledgeBottomY = H - A.ledge.heightM;
-  const ov = A.ledge.overhangM;
-  const addLedgeRail = (w, d, x, z) => {
-    const m = new THREE.Mesh(
-      new THREE.BoxGeometry(w, A.ledge.heightM, d),
-      materials.bronze
+  // --- Horns: tapered, outward-curving, square feet flush with the
+  // corners (27:2; 38:2 — "of one piece"; dims TRADITION/inferred, U-10).
+  // Ported from the reference: the upper horn is a round tube along a curve;
+  // toward the bottom its cross-section morphs into a square whose two outer
+  // faces are flush with the altar's outer walls, so the horn grows out of
+  // the corner as one cast piece. Own mesh so they don't cast shadows: the
+  // real fire is a broad source whose flames rise above the horns, so their
+  // shadows would be very soft, not the long hard wedges a point light
+  // throws across the courtyard.
+  const hornGeometry = (sx, sz) => {
+    const hh = A.hornHeightM;
+    const out = A.hornOutwardM;
+    const outDir = new THREE.Vector3(sx, 0, sz).normalize();
+    const pts = [[0, 0], [0.05, 0.4], [0.35, 0.75], [1, 1]].map(
+      ([o, h]) => new THREE.Vector3(outDir.x * o * out, h * hh, outDir.z * o * out),
     );
-    m.position.set(x, H - A.ledge.heightM / 2, z);
-    m.castShadow = true;
-    tag(m, 'altarLedge');
-    altarGroup.add(m);
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const ts = 24, rs = 32; // rs divisible by 8 so ring vertices land on the square's corners
+    const rBase = A.hornBaseRadiusM, rTip = A.hornTipRadiusM;
+    // Square foot: outer faces on the outer walls (half a wall thickness out
+    // from the corner center), side = the horn's base diameter, so it
+    // overhangs the rim inward a little.
+    const half = rBase, outer = t / 2;
+    const sqC = new THREE.Vector3(sx * (outer - half), 0, sz * (outer - half));
+    const f = A.hornFootFrac; // fraction of the horn over which the square foot rounds into the horn
+    const c = new THREE.Vector3(), tan = new THREE.Vector3(), v = new THREE.Vector3(), sq = new THREE.Vector3();
+    const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    const pos = [];
+    for (let i = 0; i <= ts; i++) {
+      const tt = i / ts;
+      curve.getPointAt(tt, c);
+      curve.getTangentAt(tt, tan);
+      q.setFromUnitVectors(up, tan);
+      const r = THREE.MathUtils.lerp(rBase, rTip, Math.pow(tt, 1.4)); // stays stout, then rounds off
+      const w = 1 - THREE.MathUtils.smoothstep(tt, 0, f); // 1 = square foot, 0 = round horn
+      for (let j = 0; j <= rs; j++) {
+        const a = (j / rs) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        v.set(ca * r, 0, sa * r).applyQuaternion(q).add(c);
+        if (w > 0) {
+          const k = half / Math.max(Math.abs(ca), Math.abs(sa));
+          sq.set(sqC.x + ca * k, c.y, sqC.z + sa * k);
+          v.lerp(sq, w);
+        }
+        pos.push(v.x, v.y, v.z);
+      }
+    }
+    const idx = [];
+    for (let i = 0; i < ts; i++) {
+      // j < rs: the seam column (j = rs) duplicates column 0 geometrically,
+      // so the rs quads per ring tile the full turn (j = rs would wrap into
+      // the NEXT ring's vertices — and out of range on the last ring).
+      for (let j = 0; j < rs; j++) {
+        const a = i * (rs + 1) + j, b = a + rs + 1;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    // Weld the normals along the ring seam (first and last vertex of each ring coincide).
+    const n = g.attributes.normal;
+    for (let i = 0; i <= ts; i++) {
+      const a = i * (rs + 1), b = a + rs;
+      v.set(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize();
+      n.setXYZ(a, v.x, v.y, v.z);
+      n.setXYZ(b, v.x, v.y, v.z);
+    }
+    // Bottom cap (the foot overhangs the hollow, so it can be seen from inside).
+    const cap = new THREE.PlaneGeometry(2 * half, 2 * half).rotateX(Math.PI / 2).translate(sqC.x, 0, sqC.z);
+    return [g, cap, new THREE.SphereGeometry(rTip, 8, 6).translate(pts[3].x, pts[3].y, pts[3].z)];
   };
-  addLedgeRail(L + 2 * ov, ov, cx, cz - W / 2 - ov / 2); // north
-  addLedgeRail(L + 2 * ov, ov, cx, cz + W / 2 + ov / 2); // south
-  addLedgeRail(ov, W + 2 * ov, cx - L / 2 - ov / 2, cz); // west
-  addLedgeRail(ov, W + 2 * ov, cx + L / 2 + ov / 2, cz); // east
-  diagnostics.altar.ledgeBuilt = true;
-
-  // ------------------------------------------------------------------
-  // Horns — 4 at the corners, "of one piece" (27:2; 38:2). Tapered square
-  // frusta; height/shape inferred (U-10). Base centers inset so each horn
-  // sits on the corner boards; bases flush with the outer edges.
-  // ------------------------------------------------------------------
-  const hornBaseR = A.hornBaseM / Math.SQRT2; // square side → cylinder radius
-  const hornTipR = A.hornTipM / Math.SQRT2;
+  const hornParts = [];
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      const horn = new THREE.Mesh(
-        new THREE.CylinderGeometry(hornTipR, hornBaseR, A.hornHeightM, 4),
-        materials.bronze
-      );
-      horn.rotation.y = Math.PI / 4; // align square faces with the axes
-      horn.position.set(
-        cx + sx * (L / 2 - A.hornBaseM / 2),
-        H + A.hornHeightM / 2,
-        cz + sz * (W / 2 - A.hornBaseM / 2)
-      );
-      horn.castShadow = true;
-      tag(horn, 'altarHorn');
-      altarGroup.add(horn);
-      diagnostics.altar.hornsBuilt++;
+      for (const g of hornGeometry(sx, sz)) {
+        hornParts.push(part(g, { pos: [sx * (L - t) / 2, H - 0.005, sz * (W - t) / 2] }));
+      }
     }
   }
-  diagnostics.altar.hornTopM = H + A.hornHeightM;
+  const hornGeo = merge(hornParts);
+  hornGeo.computeBoundingBox();
+  diagnostics.altar.hornsBuilt = 4;
+  diagnostics.altar.hornTopM = hornGeo.boundingBox.max.y; // MEASURED (float32)
 
-  // ------------------------------------------------------------------
-  // Grating/net — bronze lattice band from HALF HEIGHT (explicit, 27:5:
-  // "the net extends halfway down the altar") up to the ledge underside.
-  // Vertical bars + top/bottom rails on all four faces. Bar count per side
-  // and thickness inferred (layout constants).
-  // ------------------------------------------------------------------
-  const lat = A.lattice;
-  const barR = lat.barRadiusM;
-  const bandBottomY = H / 2; // explicit: halfway down
-  const bandTopY = ledgeBottomY;
-  const bandMidY = (bandBottomY + bandTopY) / 2;
-  const bandH = bandTopY - bandBottomY;
+  // --- Ledge (karkov): a frame around the altar below the rim (27:5 names
+  // it; dims TRADITION/inferred).
+  const proj = A.ledge.projectionM, lt = A.ledge.thicknessM;
+  const ly = A.ledge.topM - lt / 2;
+  const oL = L + 2 * proj, oW = W + 2 * proj;
+  const ledgeParts = [
+    boxPart(oL, lt, proj, [0, ly, -(W + proj) / 2]),
+    boxPart(oL, lt, proj, [0, ly, (W + proj) / 2]),
+    boxPart(proj, lt, W, [-(L + proj) / 2, ly, 0]),
+    boxPart(proj, lt, W, [(L + proj) / 2, ly, 0]),
+  ];
+  diagnostics.altar.ledgeBuilt = true;
 
-  const addVerticalBar = (x, z) => {
-    const bar = new THREE.Mesh(
-      new THREE.CylinderGeometry(barR, barR, bandH, 6),
-      materials.bronze
-    );
-    bar.position.set(x, bandMidY, z);
-    bar.castShadow = true;
-    tag(bar, 'altarLattice');
-    altarGroup.add(bar);
-    diagnostics.altar.latticeVerticalBars++;
-  };
-  const addRail = (w, d, x, z, y) => {
-    const rail = new THREE.Mesh(
-      new THREE.BoxGeometry(w, lat.bandHeightM, d),
-      materials.bronze
-    );
-    rail.position.set(x, y, z);
-    rail.castShadow = true;
-    tag(rail, 'altarLattice');
-    altarGroup.add(rail);
-    diagnostics.altar.latticeRails++;
-  };
-
-  // Bar centerlines just outside each board face; nets sit UNDER the ledge
-  // overhang (ledge overhang > bar offset — scene geometry, noted).
-  const barLineX = L / 2 + barR; // east/west face centerline offset
-  const barLineZ = W / 2 + barR; // north/south face centerline offset
-  const innerMinX = cx - L / 2 + barR;
-  const innerMaxX = cx + L / 2 - barR;
-  const innerMinZ = cz - W / 2 + barR;
-  const innerMaxZ = cz + W / 2 - barR;
-  // Import-free even spacing: replicate centeredPositions logic inline to
-  // keep this module independent of post-count conventions.
-  const evenly = (min, max, count) =>
-    Array.from({ length: count }, (_, i) => min + ((i + 0.5) * (max - min)) / count);
-
-  for (const x of evenly(innerMinX, innerMaxX, lat.barsPerSide)) {
-    addVerticalBar(x, cz - barLineZ); // north face
-    addVerticalBar(x, cz + barLineZ); // south face
+  // --- Bronze network grating: hangs from the ledge's outer edge down to
+  // halfway up the altar (27:5 — explicit). Diagonal lattice (bar size/pitch
+  // inferred) in a frame of top/bottom rails, corner posts and stays tying
+  // the net back to the walls at the bottom corners.
+  const gr = A.grating;
+  const bar = gr.barSizeM;
+  const gHalf = L / 2 + proj - bar / 2; // grating plane distance from the center (square footprint)
+  const gTop = A.ledge.topM - lt, gBot = gr.bottomM;
+  const gw = 2 * gHalf, gh = gTop - gBot;
+  const gRail = bar * 1.8;
+  const gratingParts = [];
+  let railsBuilt = 0;
+  // Frame: top & bottom rails and four corner posts.
+  for (const yy of [gTop - gRail / 2, gBot + gRail / 2]) {
+    gratingParts.push(boxPart(2 * gHalf + gRail, gRail, gRail, [0, yy, gHalf]));
+    gratingParts.push(boxPart(2 * gHalf + gRail, gRail, gRail, [0, yy, -gHalf]));
+    gratingParts.push(boxPart(gRail, gRail, 2 * gHalf, [gHalf, yy, 0]));
+    gratingParts.push(boxPart(gRail, gRail, 2 * gHalf, [-gHalf, yy, 0]));
+    railsBuilt += 4;
   }
-  for (const z of evenly(innerMinZ, innerMaxZ, lat.barsPerSide)) {
-    addVerticalBar(cx - barLineX, z); // west face
-    addVerticalBar(cx + barLineX, z); // east face
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      gratingParts.push(boxPart(gRail, gh, gRail, [sx * gHalf, gBot + gh / 2, sz * gHalf]));
+      // Stays tying the net back to the altar wall at the bottom corners.
+      gratingParts.push(boxPart(proj, bar, bar, [sx * (L / 2 + proj / 2), gBot + gRail, sz * (W / 2 - t / 2)]));
+      gratingParts.push(boxPart(bar, bar, proj, [sx * (L / 2 - t / 2), gBot + gRail, sz * (W / 2 + proj / 2)]));
+      railsBuilt += 3;
+    }
   }
-
-  const railLenNS = L + 4 * barR; // spans past corner bars
-  const railLenEW = W + 4 * barR;
-  const railTopY = bandTopY - lat.bandHeightM / 2;
-  const railBotY = bandBottomY + lat.bandHeightM / 2;
-  for (const y of [railTopY, railBotY]) {
-    addRail(railLenNS, 2 * barR, cx, cz - barLineZ, y);
-    addRail(railLenNS, 2 * barR, cx, cz + barLineZ, y);
-    addRail(2 * barR, railLenEW, cx - barLineX, cz, y);
-    addRail(2 * barR, railLenEW, cx + barLineX, cz, y);
+  // Diagonal lattice on each side (local frame: width along x, normal +z).
+  const gratingSide = (w, h, yaw, y0) => {
+    const parts = [];
+    const add = (len, ang, cu, cv, nOff) => {
+      const g = new THREE.BoxGeometry(len, bar, bar);
+      g.rotateZ(ang);
+      g.translate(cu - w / 2, y0 + cv, gHalf + nOff);
+      g.rotateY(yaw);
+      parts.push(part(g));
+    };
+    const r2 = Math.SQRT2;
+    for (let c = -h; c <= w; c += gr.spacingM) {
+      // y = x - c  (rising)
+      const a0 = Math.max(0, c), a1 = Math.min(w, c + h);
+      if (a1 - a0 > bar) add((a1 - a0) * r2, Math.PI / 4, (a0 + a1) / 2, (a0 - c + a1 - c) / 2, bar / 2);
+    }
+    for (let c = 0; c <= w + h; c += gr.spacingM) {
+      // y = c - x  (falling)
+      const a0 = Math.max(0, c - h), a1 = Math.min(w, c);
+      if (a1 - a0 > bar) add((a1 - a0) * r2, -Math.PI / 4, (a0 + a1) / 2, (c - a0 + c - a1) / 2, -bar / 2);
+    }
+    return parts;
+  };
+  const innerH = gh - 2 * gRail;
+  for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    const side = gratingSide(gw - gRail, innerH, yaw, gBot + gRail);
+    gratingParts.push(...side);
   }
+  diagnostics.altar.latticeRails = railsBuilt;
+  diagnostics.altar.latticeBars = gratingParts.length - railsBuilt;
 
-  // ------------------------------------------------------------------
-  // Rings — 4 bronze at the net's corners (27:4 — explicit). Modeled on
-  // the POLE LINES (offset out from the net face) so the carrying poles
-  // pass through them (27:7); ring plane normal along X (east–west).
-  // Offsets/radius inferred; the count and corner placement are explicit.
-  // ------------------------------------------------------------------
-  const ringY = bandTopY - A.ring.radiusM - A.ring.tubeM; // hang under ledge
-  const poleZOff = W / 2 + A.poles.faceOffsetM; // pole line from center
-  const ringXOff = barLineX; // at the net's corner x positions
-  const addRing = (x, z) => {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(A.ring.radiusM, A.ring.tubeM, 10, 24),
-      materials.bronze
+  // --- Rings: 4 bronze at the grating's corners (27:4 — explicit), at the
+  // net's mid-height on the pole lines, with two poles (E–W, on the north
+  // and south sides) through them (27:6–7). The acacia core shows at both
+  // ends of the bronze overlay.
+  const ringR = A.ring.radiusM, ringTube = A.ring.tubeM, poleR = A.poles.radiusM;
+  const ry = (gBot + gTop) / 2;
+  const poleHalf = gHalf + A.poles.overhangM;
+  const poleZ = gHalf + ringR; // distance of each pole from the altar's E-W axis
+  const ringParts = [];
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      ringParts.push(
+        part(new THREE.TorusGeometry(ringR, ringTube, 8, 24).rotateY(Math.PI / 2), {
+          pos: [sx * gHalf, ry, sz * poleZ],
+        }),
+      );
+    }
+  }
+  diagnostics.altar.ringsBuilt = ringParts.length;
+  const poleParts = [];
+  const coreParts = [];
+  for (const sz of [-1, 1]) {
+    const shell = new THREE.CylinderGeometry(poleR, poleR, 2 * poleHalf, 14, 1, true).rotateZ(Math.PI / 2);
+    poleParts.push(part(shell, { pos: [0, ry, sz * poleZ] }));
+    // Acacia core, showing at both ends of the bronze overlay.
+    coreParts.push(
+      new THREE.CylinderGeometry(poleR * 0.8, poleR * 0.8, 2 * poleHalf + 0.006, 10)
+        .rotateZ(Math.PI / 2)
+        .translate(0, ry, sz * poleZ),
     );
-    ring.rotation.y = Math.PI / 2; // hole axis along X (poles run E–W)
-    ring.position.set(x, ringY, z);
-    ring.castShadow = true;
-    tag(ring, 'altarRing');
-    altarGroup.add(ring);
-    diagnostics.altar.ringsBuilt++;
-  };
-  addRing(cx - ringXOff, cz - poleZOff);
-  addRing(cx + ringXOff, cz - poleZOff);
-  addRing(cx - ringXOff, cz + poleZOff);
-  addRing(cx + ringXOff, cz + poleZOff);
+  }
+  diagnostics.altar.polesBuilt = poleParts.length;
 
-  // ------------------------------------------------------------------
-  // Poles — acacia overlaid with bronze (27:6 — explicit; bronze is the
-  // visible overlay surface). 2 poles, one per side, through that side's
-  // two corner rings (27:7; count inferred). Length inferred (10 cubits:
-  // extends 2.5 cubits past each altar end for carrying).
-  // ------------------------------------------------------------------
-  const addPole = (z) => {
-    const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(A.poles.radiusM, A.poles.radiusM, A.poles.lengthM, 10),
-      materials.bronze
-    );
-    pole.rotation.z = Math.PI / 2; // axis along X (east–west)
-    pole.position.set(cx, ringY, z);
-    pole.castShadow = true;
-    tag(pole, 'altarPole');
-    altarGroup.add(pole);
-    diagnostics.altar.polesBuilt++;
+  // --- Hearth + grate (NOT in the text — inferred structure for the
+  // explicit perpetual fire, Lev 6:12–13). Earth fill 0.9c below the rim
+  // (tradition), slightly uneven; the ember bed glows through the grate.
+  const hy = H - A.hearth.dropM;
+  const inner = L - 2 * t;
+  const hearthGeo = new THREE.PlaneGeometry(inner, inner, 14, 14).rotateX(-Math.PI / 2);
+  const hp = hearthGeo.attributes.position, huv = hearthGeo.attributes.uv;
+  for (let i = 0; i < hp.count; i++) {
+    const x = hp.getX(i), z = hp.getZ(i);
+    hp.setY(i, hy + 0.012 * Math.sin(x * 23.0) * Math.cos(z * 19.0) + 0.008 * Math.sin((x + z) * 41.0));
+    huv.setXY(i, huv.getX(i) * 3, huv.getY(i) * 3);
+  }
+  hearthGeo.computeVertexNormals();
+  // Procedural mottle for the bed (map + emissiveMap): the reference carries
+  // an earth texture (EARTH.map); this project's materials are untextured,
+  // so the mottling is generated here (deterministic, tileable, no draws).
+  const emberMottleTexture = () => {
+    const N = 32;
+    const data = new Uint8Array(N * N * 4);
+    const T2 = Math.PI * 2;
+    for (let z = 0; z < N; z++) {
+      for (let x = 0; x < N; x++) {
+        const v =
+          0.55 +
+          0.2 * Math.sin((T2 * 2 * x) / N + Math.sin((T2 * 3 * z) / N) * 1.7) +
+          0.14 * Math.sin((T2 * 3 * z) / N + Math.sin((T2 * 2 * x) / N + 2.0) * 1.3) +
+          0.08 * Math.sin((T2 * (x + z)) / N + 0.7);
+        const g = Math.round(THREE.MathUtils.clamp(v, 0, 1) * 255);
+        const i = (z * N + x) * 4;
+        data[i] = g;
+        data[i + 1] = g;
+        data[i + 2] = g;
+        data[i + 3] = 255;
+      }
+    }
+    const tex = new THREE.DataTexture(data, N, N);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.magFilter = tex.minFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+    return tex;
   };
-  addPole(cz - poleZOff); // north side
-  addPole(cz + poleZOff); // south side
-
-  // ------------------------------------------------------------------
-  // Utensils — pots, shovels, basins, forks, fire pans; ALL BRONZE
-  // (27:3; 38:3 — explicit). Counts (2 each) and placement INFERRED: set
-  // on the ground at the altar's EAST side (the approach side, toward the
-  // gate where offerings arrive) — a scene choice, labeled.
-  // ------------------------------------------------------------------
-  const uCount = ALTAR.utensils;
-  const eastFaceX = cx + L / 2;
-  const utensilSpot = (i, zSpan) => ({
-    x: eastFaceX + 0.45 + (i % 3) * 0.38,
-    z: zSpan * (i % 2 === 0 ? -1 : 1) * (0.55 + Math.floor(i / 3) * 0.5),
+  const emberTex = emberMottleTexture();
+  const hearthMat = new THREE.MeshStandardMaterial({
+    name: 'altar-ember-bed',
+    map: emberTex,
+    color: 0x3a2a20,
+    emissive: 0xff4a10,
+    emissiveMap: emberTex,
+    emissiveIntensity: 1.6,
+    roughness: 1,
   });
 
-  const addUtensil = (mesh, x, z, kind, rotY = 0) => {
-    mesh.position.set(x, mesh.position.y, z);
-    mesh.rotation.y = rotY;
+  // Gradient for the grate's heat glow: uv.x = heat (0 cold .. 1 glowing), sRGB.
+  const heatRamp = () => {
+    const stops = [[0, 0, 0], [0, 0, 0], [26, 3, 0], [90, 14, 2], [190, 52, 8], [255, 120, 34]];
+    const data = new Uint8Array(stops.length * 4);
+    stops.forEach((s, i) => data.set([...s, 255], i * 4));
+    const t = new THREE.DataTexture(data, stops.length, 1);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.magFilter = t.minFilter = THREE.LinearFilter;
+    t.needsUpdate = true;
+    return t;
+  };
+
+  // Heavy cast bronze grate filling the hollow at the top of the altar: a
+  // perimeter frame and a lattice of deep square bars (one piece). Heat is
+  // baked per vertex: soot/heat tint in the colors, a glow (uv.x into the
+  // heat ramp) on the bars' undersides and lower sides, which face the
+  // ember bed. (Ported from the reference.)
+  const grateGeometry = (innerSide, top) => {
+    const b = A.hearth.grateBarM, d = A.hearth.grateDepthM;
+    const n = Math.max(2, Math.round(innerSide / A.hearth.gratePitchM));
+    const p = Array.from({ length: n + 1 }, (_, i) => THREE.MathUtils.lerp(-innerSide / 2 + b / 2, innerSide / 2 - b / 2, i / n));
+    const y = top - d / 2;
+    const boxes = [];
+    for (const z of p) boxes.push(new THREE.BoxGeometry(innerSide, d, b).translate(0, y, z)); // long bars (E-W)
+    for (const x of p) {
+      for (let k = 0; k < n; k++) {
+        const z0 = p[k] + b / 2, z1 = p[k + 1] - b / 2;
+        boxes.push(new THREE.BoxGeometry(b, d * 0.92, z1 - z0).translate(x, y + d * 0.04, (z0 + z1) / 2));
+      }
+    }
+    const g = mergeGeometries(boxes.map((x) => x.toNonIndexed()));
+    boxes.forEach((x) => x.dispose());
+    const pos = g.attributes.position, nor = g.attributes.normal;
+    const uv = new Float32Array(pos.count * 2), col = new Float32Array(pos.count * 3);
+    const soot = new THREE.Color(0.16, 0.13, 0.11), tint = new THREE.Color(0.34, 0.24, 0.3), cast = new THREE.Color(0.7, 0.56, 0.42);
+    const c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), yy = pos.getY(i), z = pos.getZ(i), ny = nor.getY(i);
+      const radial = Math.min(1, Math.hypot(x, z) / (innerSide * 0.62));
+      const low = THREE.MathUtils.clamp((top - yy) / d, 0, 1); // 0 at the top face, 1 at the bottom
+      let heat;
+      if (ny > 0.5) heat = 0.28 * (1 - radial) ** 2; // top: barely warm in the middle
+      else if (ny < -0.5) heat = 0.95 - 0.35 * radial; // underside, over the coals
+      else heat = (0.15 + 0.75 * low * low) * (1 - 0.4 * radial); // sides: hotter low down
+      uv[i * 2] = 0.04 + 0.92 * heat;
+      uv[i * 2 + 1] = 0.5;
+      // Albedo: sooty and heat-tinted toward the middle, browner cast bronze at the frame.
+      c.copy(cast).lerp(soot, 0.55 + 0.35 * (1 - radial)).lerp(tint, 0.35 * (1 - radial) * (ny > 0.5 ? 1 : 0.3));
+      c.toArray(col, i * 3);
+    }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return g;
+  };
+  const grateTop = H - A.hearth.grateDropM;
+  const grateGeo = grateGeometry(inner, grateTop);
+  const grateMat = new THREE.MeshStandardMaterial({
+    name: 'bronze-grate',
+    color: 0x34261a,
+    vertexColors: true,
+    roughness: 0.8,
+    metalness: 0.5,
+    emissive: 0xffffff,
+    emissiveMap: heatRamp(),
+    emissiveIntensity: 2.4,
+  });
+
+  // --- The fire (T19: the reference's fire chain). World-space hearth info
+  // for the fire: center, grate top (the fire's base), the ember bed's
+  // height, the hollow's inner side, and the grate's bars for the flames to
+  // cut. The whole fire lives in the named toggle group; the returned
+  // updateFire(elapsed) is driven from the SceneManager render loop.
+  const gb = A.hearth.grateBarM;
+  const gn = Math.max(2, Math.round(inner / A.hearth.gratePitchM));
+  const grateInfo = { depth: A.hearth.grateDepthM, bar: gb, pitch: (inner - gb) / gn, origin: -inner / 2 + gb / 2, half: inner / 2 };
+  const altarFire = createAltarFire({
+    x: cx, y: grateTop, bedY: hy, z: cz, size: inner, grate: grateInfo,
+  });
+  fireGroup.add(altarFire);
+  // Tag the fire's meshes for the part panels; the flame volume and the
+  // particle quads are see-through effects — they must not intercept
+  // selection rays (mirrors the old sparks.raycast = () => {} convention).
+  altarFire.traverse((o) => {
+    if (o.isMesh) {
+      o.userData.biblical = META.altarFire;
+      if (o.name === 'fire-flames' || o.name === 'fire-particles') o.raycast = () => {};
+    }
+  });
+  diagnostics.altar.hearth = { grateTopM: grateTop, bedM: hy, innerM: inner };
+
+  // --- Bronze material: a BUILDER-LOCAL clone (the reference patches its
+  // shared material; this project patches only the altar's own copy — ark
+  // precedent). Hammered, edge-worn plating, sooted toward the top of the
+  // walls and the horns, blood on the lower walls and horns (Lev 1:5, 4:25,
+  // 30 — the ritual is explicit; the staining is a scene representation),
+  // and the fire's bounce light on the sand-side walls (flicker via the
+  // fire's shared uLevel uniform).
+  const bronzeMat = materials.bronze.clone();
+  bronzeMat.name = 'altar-bronze';
+  const altarCenter = new THREE.Vector3(cx, 0, cz);
+  addBronzeWear(bronzeMat, {
+    strength: 0.02,
+    soot: {
+      center: altarCenter,
+      radius: [L / 2 + 0.2, L / 2 + 0.75],
+      height: [H * 0.5, H + 0.05],
+    },
+  });
+  addAltarBlood(bronzeMat, { center: altarCenter, half: L / 2, height: H });
+  addFireBounce(bronzeMat, {
+    center: altarCenter,
+    inner: 1.0,
+    outer: 4.0,
+    height: 2.4,
+    strength: 2.6,
+    level: altarFire.userData.fire.uniforms.uLevel,
+  });
+  // The fire light sits inside the walls' outline: render the walls'
+  // light-facing (inner) faces into the shadow map too, so the depth at the
+  // wall foot isn't equal to the sand's (that coincidence leaked a thin
+  // bright line along the base).
+  bronzeMat.shadowSide = THREE.DoubleSide;
+
+  // --- Merged meshes per part kind (project convention: merged geometry,
+  // the whole mesh tagged for the T11 panels; mostHolyPlace precedent).
+  const addMerged = (geo, mat, name, tagKey, { cast = true, receive = true } = {}) => {
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.name = name;
+    mesh.position.set(cx, 0, cz);
+    mesh.castShadow = cast;
+    mesh.receiveShadow = receive;
+    tag(mesh, tagKey);
+    altarGroup.add(mesh);
+    return mesh;
+  };
+  addMerged(merge(boardParts), bronzeMat, 'altar-boards', 'altarBoard');
+  addMerged(merge(ledgeParts), bronzeMat, 'altar-ledge', 'altarLedge');
+  addMerged(hornGeo, bronzeMat, 'altar-horns', 'altarHorn', { cast: false });
+  addMerged(merge(gratingParts), bronzeMat, 'altar-grating', 'altarLattice');
+  addMerged(merge(ringParts), bronzeMat, 'altar-rings', 'altarRing');
+  addMerged(merge(poleParts), bronzeMat, 'altar-poles', 'altarPole');
+  addMerged(merge(coreParts), materials.acaciaWood, 'altar-pole-cores', 'altarPole', { cast: false, receive: false });
+  // Hearth + grate: receive only (the walls already shadow everything below
+  // the rim; the grate is not a shadow caster — reference).
+  const hearthMesh = new THREE.Mesh(hearthGeo, hearthMat);
+  hearthMesh.name = 'altar-hearth';
+  hearthMesh.position.set(cx, 0, cz);
+  hearthMesh.receiveShadow = true;
+  tag(hearthMesh, 'altarFire');
+  altarGroup.add(hearthMesh);
+  const grateMesh = new THREE.Mesh(grateGeo, grateMat);
+  grateMesh.name = 'altar-grate';
+  grateMesh.position.set(cx, 0, cz);
+  grateMesh.receiveShadow = true;
+  tag(grateMesh, 'altarFire');
+  altarGroup.add(grateMesh);
+
+  // --- Utensils — pots, shovels, basins, forks, fire pans; ALL BRONZE
+  // (27:3; 38:3 — explicit). Counts (2 each) and placement INFERRED: set
+  // on the ground at the altar's EAST side (the approach side, toward the
+  // gate where offerings arrive) — a scene choice, labeled. Shapes: lathe
+  // profiles ported from the reference (traditional forms, inferred; the
+  // reference places them south of the altar — this project keeps its
+  // east-side placement).
+  const lathe = (profile, segments = 24) =>
+    new THREE.LatheGeometry(
+      profile.map(([r, y]) => new THREE.Vector2(cubits(r), cubits(y))),
+      segments,
+    );
+  const eastFaceX = cx + L / 2;
+  const addUtensil = (geos, x, z, kind, rotY = 0) => {
+    const mesh = new THREE.Mesh(
+      merge(geos.map((g) => part(g, { rot: [0, rotY, 0] }))),
+      bronzeMat,
+    );
+    mesh.position.set(x, 0, z);
     mesh.castShadow = true;
     tag(mesh, 'altarUtensil');
     utensilsGroup.add(mesh);
     diagnostics.utensilsBuilt[kind]++;
   };
-
-  // Pots (for receiving ashes — 27:3).
-  for (let i = 0; i < uCount.pots; i++) {
-    const s = utensilSpot(i, 1.0);
-    const pot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.16, 0.12, 0.24, 14),
-      materials.bronze
-    );
-    pot.position.y = 0.12;
-    addUtensil(pot, s.x, s.z, 'pots');
-  }
-  // Shovels (27:3): shaft + flat blade, laid on the ground (placement
-  // inferred).
-  for (let i = 0; i < uCount.shovels; i++) {
-    const s = utensilSpot(i + 1, 0.8);
-    const shovel = new THREE.Group();
-    const shaft = new THREE.Mesh(
-      new THREE.BoxGeometry(0.72, 0.03, 0.05),
-      materials.bronze
-    );
-    shaft.position.set(0.36, 0.03, 0);
-    const blade = new THREE.Mesh(
-      new THREE.BoxGeometry(0.18, 0.015, 0.2),
-      materials.bronze
-    );
-    blade.position.set(-0.09, 0.02, 0);
-    shovel.add(shaft, blade);
-    shovel.position.set(s.x, 0, s.z);
-    shovel.rotation.y = 0.6 + i * 1.9;
-    shovel.traverse((o) => {
-      if (o.isMesh) {
-        o.castShadow = true;
-        o.userData.biblical = META.altarUtensil;
-      }
-    });
-    utensilsGroup.add(shovel);
-    diagnostics.utensilsBuilt.shovels++;
-  }
-  // Basins (altar utensil basins — 27:3; the PLURAL "basins" of the scope
-  // wording, distinct from the single laver of 30:17).
-  for (let i = 0; i < uCount.basins; i++) {
-    const s = utensilSpot(i + 2, 1.2);
-    const basin = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.15, 0.11, 0.07, 14),
-      materials.bronze
-    );
-    basin.position.y = 0.035;
-    addUtensil(basin, s.x, s.z, 'basins');
-  }
-  // Forks (fleshhooks — 27:3; Num 4:14): shaft + crosspiece, laid down.
-  for (let i = 0; i < uCount.forks; i++) {
-    const s = utensilSpot(i + 3, 0.6);
-    const fork = new THREE.Group();
-    const shaft = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.015, 0.015, 0.55, 8),
-      materials.bronze
-    );
-    shaft.rotation.z = Math.PI / 2;
-    shaft.position.set(0.275, 0.03, 0);
-    const cross = new THREE.Mesh(
-      new THREE.BoxGeometry(0.02, 0.02, 0.14),
-      materials.bronze
-    );
-    cross.position.set(0.05, 0.03, 0);
-    fork.add(shaft, cross);
-    fork.position.set(s.x, 0, s.z);
-    fork.rotation.y = -0.4 + i * 2.3;
-    fork.traverse((o) => {
-      if (o.isMesh) {
-        o.castShadow = true;
-        o.userData.biblical = META.altarUtensil;
-      }
-    });
-    utensilsGroup.add(fork);
-    diagnostics.utensilsBuilt.forks++;
-  }
-  // Fire pans (27:3; Num 4:14): small bronze bowls.
-  for (let i = 0; i < uCount.firepans; i++) {
-    const s = utensilSpot(i + 4, 1.4);
-    const pan = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.13, 0.09, 0.09, 14),
-      materials.bronze
-    );
-    pan.position.y = 0.045;
-    addUtensil(pan, s.x, s.z, 'firepans');
-  }
-
-  // ------------------------------------------------------------------
-  // Fire — kept burning on the altar (Lev 6:12–13 ESV — explicit). The
-  // flame is an ANIMATED scene REPRESENTATION (inferred): a bed of glowing
-  // coals in the altar's open top, shader-driven flame tongues that sway
-  // and lick (simplex-noise vertex displacement + height color ramp),
-  // rising sparks (GPU-animated points — no per-frame CPU work), and a
-  // flickering point light. Everything lives in the named subgroup so
-  // SceneManager.setAltarFireVisible() toggles them; the returned
-  // updateFire(elapsed) is driven from the SceneManager render loop.
-  // ------------------------------------------------------------------
-
-  // Deterministic PRNG (mulberry32) — the coal/spark scatter is stable
-  // across reloads and self-check runs.
-  const rng = (() => {
-    let s = 0x9e3779b9;
-    return () => {
-      s = (s + 0x6d2b79f5) | 0;
-      let t = Math.imul(s ^ (s >>> 15), 1 | s);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  })();
-
-  const fireBaseY = H + 0.02; // flames/sparks rise from the coal bed
-
-  // --- Coal bed: dark base disc + emissive coal chunks (grounds the fire
-  // on the altar top instead of leaving cones suspended in the air) -------
-  const coalBaseMat = new THREE.MeshStandardMaterial({
-    color: 0x14100c,
-    emissive: 0x30100a,
-    emissiveIntensity: 0.5,
-    roughness: 0.95,
-  });
-  const coalMat = new THREE.MeshStandardMaterial({
-    color: 0x1c120c,
-    emissive: 0xff3d00,
-    emissiveIntensity: 0.9,
-    roughness: 0.9,
-  });
-  const coalBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.8, 0.84, 0.06, 24),
-    coalBaseMat
-  );
-  coalBase.position.set(cx, H - 0.01, cz);
-  tag(coalBase, 'altarFire');
-  fireGroup.add(coalBase);
-  for (let i = 0; i < 14; i++) {
-    const coal = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(0.05 + rng() * 0.06, 0),
-      coalMat
-    );
-    const rad = 0.68 * Math.sqrt(rng());
-    const ang = rng() * Math.PI * 2;
-    coal.position.set(
-      cx + Math.cos(ang) * rad,
-      H + 0.03 + rng() * 0.05,
-      cz + Math.sin(ang) * rad
-    );
-    coal.rotation.set(rng() * Math.PI, rng() * Math.PI, rng() * Math.PI);
-    tag(coal, 'altarFire');
-    fireGroup.add(coal);
-  }
-
-  // --- Flame tongues: lathed teardrop profiles, animated in the shader ---
-  // Ashima 3D simplex noise (MIT — Ian McEwan, Asha Arts), vertex stage.
-  const SNOISE_GLSL = `
-    vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-    vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-    vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
-    vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
-    float snoise(vec3 v) {
-      const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
-      const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
-      vec3 i = floor(v + dot(v, C.yyy));
-      vec3 x0 = v - i + dot(i, C.xxx);
-      vec3 g = step(x0.yzx, x0.xyz);
-      vec3 l = 1.0 - g;
-      vec3 i1 = min(g.xyz, l.zxy);
-      vec3 i2 = max(g.xyz, l.zxy);
-      vec3 x1 = x0 - i1 + C.xxx;
-      vec3 x2 = x0 - i2 + C.yyy;
-      vec3 x3 = x0 - D.yyy;
-      i = mod289(i);
-      vec4 p = permute(permute(permute(
-          i.z + vec4(0.0, i1.z, i2.z, 1.0))
-        + i.y + vec4(0.0, i1.y, i2.y, 1.0))
-        + i.x + vec4(0.0, i1.x, i2.x, 1.0));
-      float n_ = 0.142857142857;
-      vec3 ns = n_ * D.wyz - D.xzx;
-      vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
-      vec4 x_ = floor(j * ns.z);
-      vec4 y_ = floor(j - 7.0 * x_);
-      vec4 x = x_ * ns.x + ns.yyyy;
-      vec4 y = y_ * ns.x + ns.yyyy;
-      vec4 h = 1.0 - abs(x) - abs(y);
-      vec4 b0 = vec4(x.xy, y.xy);
-      vec4 b1 = vec4(x.zw, y.zw);
-      vec4 s0 = floor(b0) * 2.0 + 1.0;
-      vec4 s1 = floor(b1) * 2.0 + 1.0;
-      vec4 sh = -step(h, vec4(0.0));
-      vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
-      vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
-      vec3 p0 = vec3(a0.xy, h.x);
-      vec3 p1 = vec3(a0.zw, h.y);
-      vec3 p2 = vec3(a1.xy, h.z);
-      vec3 p3 = vec3(a1.zw, h.w);
-      vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
-      p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-      vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
-      m = m * m;
-      return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
-    }
-  `;
-
-  const FLAME_VERT = `
-    uniform float uTime;
-    uniform float uSeed;
-    uniform float uHeight;
-    varying float vH;
-    varying vec3 vNormalV;
-    varying vec3 vViewDir;
-    ${SNOISE_GLSL}
-    void main() {
-      vH = clamp(position.y / uHeight, 0.0, 1.0);
-      vec3 p = position;
-      float t = uTime * 2.1 + uSeed * 19.0;
-      // Lateral sway grows toward the tip (quadratic): licking motion.
-      float sway = uHeight * 0.16 * vH * vH;
-      p.x += snoise(vec3(p.x * 2.3, p.y * 1.6 - t * 0.8, uSeed)) * sway;
-      p.z += snoise(vec3(p.z * 2.3 + 41.3, p.y * 1.6 - t * 0.8, uSeed + 7.7)) * sway;
-      // Tip curl + slow breathing width.
-      p.y += snoise(vec3(p.x * 3.1, p.y * 2.2 - t, uSeed + 3.3)) * uHeight * 0.05 * vH;
-      float breathe = 1.0 + 0.09 * sin(t * 1.4 + uSeed * 6.0);
-      p.xz *= mix(1.0, breathe, vH);
-      vec4 mv = modelViewMatrix * vec4(p, 1.0);
-      vNormalV = normalize(normalMatrix * normal);
-      vViewDir = normalize(-mv.xyz);
-      gl_Position = projectionMatrix * mv;
-    }
-  `;
-
-  const FLAME_FRAG = `
-    uniform float uTime;
-    uniform float uSeed;
-    varying float vH;
-    varying vec3 vNormalV;
-    varying vec3 vViewDir;
-    void main() {
-      // Height ramp: white-hot base → yellow-orange → deep red tip.
-      vec3 col = mix(vec3(1.0, 0.93, 0.55), vec3(1.0, 0.55, 0.08),
-                     smoothstep(0.0, 0.5, vH));
-      col = mix(col, vec3(0.8, 0.12, 0.02), smoothstep(0.5, 1.0, vH));
-      // Flicker modulation.
-      col *= 0.9 + 0.1 * sin(uTime * 12.0 + uSeed * 40.0 + vH * 8.0);
-      // Soft silhouette: faces seen at a grazing angle fade out.
-      float facing = abs(dot(normalize(vNormalV), normalize(vViewDir)));
-      float a = 0.55 + 0.45 * (1.0 - smoothstep(0.5, 1.0, vH));
-      a *= smoothstep(0.0, 0.5, facing);
-      a *= 0.85 + 0.15 * sin(uTime * 10.0 + uSeed * 23.0);
-      gl_FragColor = vec4(col, a * 0.92);
-    }
-  `;
-
-  // Teardrop flame profile (unit height), lathed and scaled per tongue.
-  const FLAME_PROFILE = [
-    [0.02, 0.0], [0.155, 0.06], [0.195, 0.18], [0.165, 0.38],
-    [0.11, 0.58], [0.055, 0.76], [0.015, 0.92], [0.002, 1.0],
+  // Pots (for receiving ashes — 27:3): bulging pot with a rim, walls thick
+  // enough for front-face-only rendering.
+  const potProfile = [[0, 0], [0.25, 0], [0.33, 0.15], [0.38, 0.38], [0.3, 0.52], [0.34, 0.57], [0.3, 0.57],
+    [0.26, 0.52], [0.33, 0.38], [0.28, 0.15], [0, 0.06]];
+  const basinProfile = [[0, 0], [0.2, 0], [0.48, 0.1], [0.55, 0.26], [0.5, 0.26], [0.44, 0.15], [0, 0.07]];
+  const panProfile = [[0, 0], [0.34, 0], [0.4, 0.1], [0.36, 0.1], [0.3, 0.03], [0, 0.03]];
+  const uSpots = [
+    // [kind, x offset from the east face, z, rotY]
+    ['pots', 0.55, -0.55, 0], ['pots', 0.55, 0.55, 0],
+    ['firepans', 0.85, -0.22, -0.35], ['firepans', 0.85, 0.22, 0.4],
+    ['basins', 1.2, -0.35, 0.4], ['basins', 1.2, 0.35, -0.3],
+    ['shovels', 1.2, -0.95, 0.35], ['shovels', 1.2, 0.95, -0.55],
+    ['forks', 1.85, -0.6, -0.25], ['forks', 1.85, 0.6, 0.3],
   ];
-  const makeFlameGeometry = (rScale, hScale) =>
-    new THREE.LatheGeometry(
-      FLAME_PROFILE.map(([r, y]) => new THREE.Vector2(r * rScale, y * hScale)),
-      20
-    );
-
-  // One central tongue + four offset ones (positions echo the old static
-  // layout; heights/scales are scene choices). Each tongue gets its own
-  // material clone (own uniforms: seed + height).
-  const flameSpots = [
-    { x: 0, z: 0, r: 1.0, h: 0.95 },
-    { x: 0.35, z: 0.2, r: 0.62, h: 0.6 },
-    { x: -0.3, z: 0.25, r: 0.58, h: 0.55 },
-    { x: 0.15, z: -0.35, r: 0.66, h: 0.65 },
-    { x: -0.25, z: -0.2, r: 0.5, h: 0.5 },
-  ];
-  const flameMaterials = [];
-  flameSpots.forEach((s, i) => {
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: FLAME_VERT,
-      fragmentShader: FLAME_FRAG,
-      uniforms: {
-        uTime: { value: 0 },
-        uSeed: { value: i * 0.618 + 0.13 },
-        uHeight: { value: s.h },
-      },
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    const flame = new THREE.Mesh(makeFlameGeometry(s.r, s.h), mat);
-    flame.position.set(cx + s.x, fireBaseY, cz + s.z);
-    tag(flame, 'altarFire');
-    fireGroup.add(flame);
-    flameMaterials.push(mat);
-  });
-
-  // --- Rising sparks: GPU-animated points (age = fract(time·speed+seed),
-  // so the vertex shader does all the work — no per-frame CPU updates) ----
-  const SPARK_COUNT = 90;
-  const sparkPos = new Float32Array(SPARK_COUNT * 3);
-  const sparkSeed = new Float32Array(SPARK_COUNT);
-  const sparkSpeed = new Float32Array(SPARK_COUNT);
-  const sparkSize = new Float32Array(SPARK_COUNT);
-  for (let i = 0; i < SPARK_COUNT; i++) {
-    const rad = 0.5 * Math.sqrt(rng());
-    const ang = rng() * Math.PI * 2;
-    sparkPos[i * 3] = Math.cos(ang) * rad;
-    sparkPos[i * 3 + 1] = 0;
-    sparkPos[i * 3 + 2] = Math.sin(ang) * rad;
-    sparkSeed[i] = rng();
-    sparkSpeed[i] = 0.25 + rng() * 0.3; // life cycles per second
-    sparkSize[i] = 0.05 + rng() * 0.07; // world-ish units
+  for (const [kind, dx, z, rotY] of uSpots) {
+    const x = eastFaceX + dx;
+    if (kind === 'pots') {
+      addUtensil([lathe(potProfile)], x, z, kind);
+    } else if (kind === 'basins') {
+      addUtensil([lathe(basinProfile)], x, z, kind);
+    } else if (kind === 'firepans') {
+      // Shallow pan with a handle.
+      const handle = new THREE.BoxGeometry(cubits(0.08), cubits(0.05), cubits(0.7)).translate(0, cubits(0.1), cubits(-0.7));
+      addUtensil([lathe(panProfile), handle], x, z, kind, rotY);
+    } else if (kind === 'shovels') {
+      // Blade + long handle, lying on the ground.
+      const blade = new THREE.BoxGeometry(cubits(0.32), cubits(0.03), cubits(0.45)).translate(0, cubits(0.03), cubits(0.5));
+      const shaft = new THREE.CylinderGeometry(cubits(0.035), cubits(0.035), cubits(0.9), 8)
+        .rotateX(Math.PI / 2).translate(0, cubits(0.05), cubits(-0.2));
+      addUtensil([blade, shaft], x, z, kind, rotY);
+    } else if (kind === 'forks') {
+      // Handle, cross bar and three tines.
+      const shaft = new THREE.CylinderGeometry(cubits(0.035), cubits(0.035), cubits(0.8), 8)
+        .rotateX(Math.PI / 2).translate(0, cubits(0.05), cubits(-0.3));
+      const cross = new THREE.BoxGeometry(cubits(0.3), cubits(0.04), cubits(0.04)).translate(0, cubits(0.05), cubits(0.1));
+      const tines = [-0.12, 0, 0.12].map((dxT) =>
+        new THREE.BoxGeometry(cubits(0.035), cubits(0.035), cubits(0.4)).translate(cubits(dxT), cubits(0.05), cubits(0.3)),
+      );
+      addUtensil([shaft, cross, ...tines], x, z, kind, rotY);
+    }
   }
-  const sparkGeo = new THREE.BufferGeometry();
-  sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
-  sparkGeo.setAttribute('aSeed', new THREE.BufferAttribute(sparkSeed, 1));
-  sparkGeo.setAttribute('aSpeed', new THREE.BufferAttribute(sparkSpeed, 1));
-  sparkGeo.setAttribute('aSize', new THREE.BufferAttribute(sparkSize, 1));
-  const sparkMat = new THREE.ShaderMaterial({
-    vertexShader: `
-      uniform float uTime;
-      uniform float uScale;
-      attribute float aSeed;
-      attribute float aSpeed;
-      attribute float aSize;
-      varying float vAge;
-      void main() {
-        float age = fract(uTime * aSpeed + aSeed);
-        vAge = age;
-        vec3 p = position;
-        p.y += age * (1.05 + aSeed * 0.85);
-        float swirl = age * 6.28318 + aSeed * 40.0;
-        p.x += sin(swirl) * 0.11 * age;
-        p.z += cos(swirl * 0.9 + aSeed * 13.0) * 0.11 * age;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        float px = aSize * (1.0 - age * 0.6) * uScale / max(1.0, -mv.z);
-        gl_PointSize = clamp(px, 1.5, 60.0);
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: `
-      varying float vAge;
-      void main() {
-        float d = length(gl_PointCoord - 0.5);
-        float glow = smoothstep(0.5, 0.05, d);
-        vec3 col = mix(vec3(1.0, 0.85, 0.35), vec3(1.0, 0.3, 0.05), vAge);
-        float a = glow * smoothstep(0.0, 0.08, vAge) * (1.0 - vAge);
-        gl_FragColor = vec4(col, a * 0.9);
-      }
-    `,
-    uniforms: { uTime: { value: 0 }, uScale: { value: 700 } },
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-  const sparks = new THREE.Points(sparkGeo, sparkMat);
-  sparks.position.set(cx, fireBaseY, cz);
-  sparks.raycast = () => {}; // never intercept selection rays
-  fireGroup.add(sparks);
-
-  // --- Flickering light (animated in updateFire below) --------------------
-  const fireLight = new THREE.PointLight(0xff8a3a, 6, 9, 2);
-  fireLight.position.set(cx, H + 0.5, cz);
-  fireLight.name = 'furnishings.altarFireLight';
-  fireGroup.add(fireLight);
 
   // Per-frame animation driver — the SceneManager render loop calls this
-  // with elapsed seconds. Cheap: uniform writes + a few trig terms, no
-  // per-frame allocation. Skips entirely while the fire is toggled off.
+  // with elapsed seconds. The fire chain is purely time-uniform driven
+  // (no per-frame allocation); skips entirely while the fire is toggled off.
   function updateFire(elapsed) {
     if (!fireGroup.visible) return;
-    const t = elapsed;
-    for (const m of flameMaterials) m.uniforms.uTime.value = t;
-    sparkMat.uniforms.uTime.value = t;
-    // Perspective point-size scale (viewport-dependent; cheap to refresh —
-    // also picks up window resizes / DPR changes).
-    sparkMat.uniforms.uScale.value =
-      (window.innerHeight || 800) *
-      Math.min(window.devicePixelRatio || 1, 2) *
-      0.9;
-    // Light flicker — layered incommensurate sines stand in for noise.
-    const flick =
-      0.55 * Math.sin(t * 9.3) +
-      0.3 * Math.sin(t * 15.7 + 1.3) +
-      0.15 * Math.sin(t * 23.1 + 4.2);
-    fireLight.intensity = 6.5 + 2.4 * flick;
-    fireLight.position.x = cx + 0.05 * Math.sin(t * 7.1);
-    fireLight.position.z = cz + 0.05 * Math.cos(t * 8.3);
-    // Coal glow breathes with the flicker.
-    coalMat.emissiveIntensity =
-      0.85 +
-      0.3 *
-        (0.5 + 0.5 * Math.sin(t * 3.7 + 1.0)) *
-        (0.6 + 0.4 * (flick * 0.5 + 0.5));
+    altarFire.userData.update(elapsed);
   }
 
   // ------------------------------------------------------------------
@@ -889,6 +817,7 @@ export function buildCourtFurnishings(materials) {
   const u = diagnostics.utensilsBuilt;
   const lv = diagnostics.laver;
   const eps = 1e-9;
+  const nearBuilt = (x, y) => Math.abs(x - y) < 1e-6; // float32 geometry slack
   diagnostics.matchesLayout =
     a.boardsBuilt === 4 &&
     a.hornsBuilt === 4 && // explicit (27:2; 38:2)
@@ -898,7 +827,9 @@ export function buildCourtFurnishings(materials) {
     a.footprintM.x === L &&
     a.footprintM.z === W &&
     a.bodyHeightM === H &&
-    Math.abs(a.hornTopM - (H + A.hornHeightM)) < eps &&
+    // MEASURED horn top vs the built geometry's own dimensions (1c horns,
+    // sunk 5 mm into the rim, blunt tip sphere — U-10/tradition):
+    nearBuilt(a.hornTopM, H - 0.005 + A.hornHeightM + A.hornTipRadiusM) &&
     u.pots === ALTAR.utensils.pots &&
     u.shovels === ALTAR.utensils.shovels &&
     u.basins === ALTAR.utensils.basins &&

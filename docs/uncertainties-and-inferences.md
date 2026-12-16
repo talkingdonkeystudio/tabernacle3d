@@ -136,7 +136,12 @@ Horns ~0.5 cubit; grating under the ledge at half height; basin and
 lampstand proportions from later tradition (Josephus, MishnahTamid) — all
 inferred and labeled in-app. **T18 update (2026-12-16):** the lampstand
 portion is rebuilt on Menachot 28b handbreadth proportions (18 hb = 3
-cubits to the lamps' seats) — see U-23.
+cubits to the lamps' seats) — see U-23. **T19 update (2026-12-16):** both
+altars are rebuilt (see U-24); the horn heights are now the reference
+project's rabbinic-tradition figures — 1 cubit (bronze altar) and 0.45
+cubits (incense altar) — superseding the earlier ~0.5-cubit placeholder.
+The text is silent on horn height for both altars; the figures are
+TRADITION, labeled as such in layout.js comments and the in-app META.
 
 ## U-11 — Tachash translation (disputed)
 "tachash" rendered "badgers'" (KJV/ESV), "sealskins," or "dolphins" by
@@ -397,3 +402,66 @@ Measured footprint/height diagnostics (float32, nearBuilt) are checked
 against the declared collider coverage in layout.js
 (ornamentReachHb, baseReachM) - containment, not equality, since the
 ornament is organic.
+
+## U-24 - Both altars realistic reconstruction: ornament, hearth, firepan (inferred; counts + explicit dims unchanged)
+The explicit facts are unchanged: the bronze altar's 5x5x3-cubit
+footprint, boards, 4 horns, grating under the ledge, 4 rings, 2 poles,
+utensils, perpetual fire (Ex 27:1-8; 38:1-7; Lev 6:12-13; Num 4:8) and
+the incense altar's 1x1x2-cubit solid block, 4 horns (count inferred by
+analogy 27:2), crown (30:3), 2 rings (30:4; 37:27), 2 poles (30:5),
+morning/twilight burning (30:7-8; 40:27). Everything else - ornament
+language, sub-structure, fire rendering - is reconstruction. The
+2026-12-16 build ports the reference project Fours/tabernacle's
+altar.js / incenseAltar.js / incenseOrnament.js geometry and its full
+fire chain (src/scene/fireCommon.js, fireVolume.js, fireParticles.js,
+fireSmoke.js, fire.js, firewood.js, altarFire.js) plus a new
+src/materials/metalWear.js (bronze wear, altar blood, gold wear/patina,
+fire bounce), adapted to this project's ESV counts and honesty rules.
+Deliberate divergences from the reference, all labeled:
+
+1. ESV COUNTS, not the reference's figures. The incense altar keeps
+   the ESV's TWO rings (30:4; 37:27) - ONE centered ring per N/S side
+   (ringX = 0) - NOT the reference's four (2 per side at +/-0.3 cubits).
+   The bronze altar's utensils keep this scene's 2-of-each count (10
+   pieces: pots, shovels, basins, forks, firepans; 27:3 gives no count)
+   on the east side, now built with the reference's lathe shapes.
+2. HORN HEIGHTS are TRADITION, per the reference's own dimensions.js
+   labels: 1 cubit (bronze altar, "rabbinic tradition") and 0.45 cubits
+   (incense altar, "smaller than the bronze altar's"). The text is
+   silent; U-10 updated accordingly. Horn FORM is the reference's
+   square-foot tapered horn rounding into a round, outward-leaning tip.
+3. FIRE/LIGHT SCALES to this project's daytime rig. The reference runs
+   a night scene with bloom; this scene is daytime with NoToneMapping
+   and no bloom. Fire light intensity 105 -> 20, fill 14 -> 5 (decay
+   1.5 and distance cutoff kept); coal emissive 10 -> base 2.2 with a
+   pulse. Values above 1 clip at display; the ramp is documented in
+   altarFire.js.
+4. INCENSE FIREPAN + COALS are an inferred scene REPRESENTATION of
+   the explicit burning (30:7-8; 40:27): the text does NOT describe a
+   firepan, coals, or kindling for THIS altar. The Yom Kippur censer
+   coals (Lev 16:12) are NOT claimed to come from this altar - the
+   text does not name the source altar. The smoke ribbon (swaying
+   thread splitting into wisps) is likewise a representation,
+   toggleable ('holyPlace.incenseSmoke').
+5. COLLIDERS unchanged: the declared body footprints (layout.js
+   COLLIDERS) still govern the walk route; the ledge, net, poles,
+   crown, plinth and firepan are non-colliding decorative extensions
+   (documented in layout.js comments).
+6. fireFlames.js is NOT ported - the lampstand's cone flames shipped
+   at ceba8a2 and stay.
+
+Structure notes (all inferred unless marked explicit): bronze altar -
+board thickness 0.35c, ledge frame below the rim (top face 2.25c,
+tradition), diagonal lattice net from the ledge outer edge to 1.5c
+(the halfway position is explicit, 27:5), rings at the net corners on
+the pole lines, hearth with ember bed 0.9c below the rim and a cast
+top grate 0.18c below the rim, acacia-cored poles showing at the ends.
+Incense altar - crown (zer) profiled moulding (astragal/cove/beaded
+band/roll), moulded plinth, framed almond-tree panels, friezes with
+almond scrolls, bead-and-reel corner rolls, leaf calyces at the horn
+feet; the 2-ring adaptation drops the reference's central frieze
+rosette and uses single lobed plates (N/S) + single beaded rosettes
+(E/W) at ringX = 0. New diagnostics: ledgeBuilt, latticeBars,
+latticeRails, measured hornTopM (float32), hearth dims; incense
+ornamentBuilt, firePanBuilt, coalsBuilt, measured hornTopM, centerM.
+matchesLayout checks measured footprints/heights against layout.js.
