@@ -2,6 +2,7 @@
   "name": "tabernacle-3d",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Explorable 3D reconstruction of the Tabernacle of Moses (Exodus 25-40), biblically grounded with certainty labels.",
   "type": "module",
   "scripts": {
