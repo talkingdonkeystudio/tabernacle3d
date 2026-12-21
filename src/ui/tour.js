@@ -23,6 +23,11 @@
 //     tabernacle (the interior stops' view of the Most Holy Place
 //     furnishings must stay clear; scene choice). Step counter, title,
 //     concise narration, refs, Prev / Pause-Resume / Next / Exit buttons.
+//     T23 (mobile): on phone viewports the card is COMPACT by default —
+//     narration clamped to 2 lines, refs to 1, a Details toggle expands
+//     the full text (capped + scrollable), and the bottom slot is raised
+//     above the collapsed object-list bar so the two never overlap.
+//     Desktop is unchanged (full text, bottom:12, no toggle).
 //     Auto-advance dwell of
 //     TOUR_DWELL_MS per stop (SCENE CHOICE — the spec says nothing about
 //     timing); pause freezes the dwell timer; the last stop does not wrap
@@ -41,6 +46,7 @@ import * as THREE from 'three';
 import { TOUR_STOPS } from '../data/tourContent.js';
 import { getObjectById } from '../data/objectData.js';
 import { TENT_ANCHORS } from '../config/layout.js';
+import { isPhoneViewport } from './viewport.js';
 
 const TOUR_TRANSITION_S = 1.6; // SCENE CHOICE — spec silent on timing
 const TOUR_DWELL_MS = 12000; // SCENE CHOICE — auto-advance dwell per stop
@@ -89,10 +95,17 @@ export function createTour(sceneManager) {
   const counterEl = document.createElement('div');
   counterEl.style.cssText =
     'font-size:11px; letter-spacing:0.06em; text-transform:uppercase; opacity:0.75;';
+  // T23: the counter shares a flex row with the Details toggle (phone
+  // only; the toggle is display:none on desktop).
+  const headerRow = document.createElement('div');
+  headerRow.className = 'tour-header-row';
+  headerRow.appendChild(counterEl);
   const titleEl = document.createElement('strong');
   titleEl.style.cssText = 'display:block; font-size:15px; margin:2px 0 6px;';
   const bodyEl = document.createElement('div');
+  bodyEl.className = 'tour-body'; // T23: clamped on phones when collapsed
   const refsEl = document.createElement('div');
+  refsEl.className = 'tour-refs'; // T23: clamped to one line on phones
   refsEl.style.cssText = 'font-size:12px; opacity:0.9; margin-top:6px;';
   const buttonsEl = document.createElement('div');
   buttonsEl.style.cssText = 'display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;';
@@ -116,6 +129,14 @@ export function createTour(sceneManager) {
   exitBtn.type = 'button';
   exitBtn.className = 'tour-btn tour-exit';
   exitBtn.textContent = 'Exit tour';
+  // T23: Details toggle (phone viewports only; display:none on desktop).
+  // Collapsed card clamps the narration to 2 lines; the toggle expands
+  // the full text (capped + scrollable). UI choice, no scriptural content.
+  const expandBtn = document.createElement('button');
+  expandBtn.type = 'button';
+  expandBtn.className = 'tour-btn tour-expand';
+  expandBtn.setAttribute('aria-expanded', 'false');
+  expandBtn.textContent = 'Details ▾';
 
   const cardStyles = document.createElement('style');
   cardStyles.id = 'tour-card-styles';
@@ -128,29 +149,75 @@ export function createTour(sceneManager) {
     }
     #tour-card .tour-btn:disabled { opacity: 0.45; cursor: default; }
     #tour-card .tour-exit { margin-left: auto; }
+    /* T23: counter + Details share one row; the toggle only exists on
+       phone viewports (hidden on desktop, where the full text shows). */
+    #tour-card .tour-header-row {
+      display: flex; align-items: baseline; gap: 8px;
+    }
+    #tour-card .tour-header-row > div { flex: 1 1 auto; }
+    #tour-card .tour-expand { display: none; }
     /* Phone viewport (narrow or short+touch, mirrors isPhoneViewport()):
-       cap the card so long narration scrolls instead of covering the
-       scene; bigger tap targets on the controls. */
+       COMPACT card by default so the tour does not block the view:
+       narration clamped to 2 lines, refs to 1, bigger tap targets on
+       the controls. Details expands the full text (capped + scroll). */
     @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
-      #tour-card { max-height: 42vh; overflow-y: auto; }
+      #tour-card .tour-body {
+        display: -webkit-box; -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical; overflow: hidden;
+      }
+      #tour-card .tour-refs {
+        display: -webkit-box; -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical; overflow: hidden;
+      }
+      #tour-card.tour-expanded { max-height: 45vh; overflow-y: auto; }
+      #tour-card.tour-expanded .tour-body,
+      #tour-card.tour-expanded .tour-refs {
+        display: block; -webkit-line-clamp: none; overflow: visible;
+      }
+      #tour-card .tour-btn.tour-expand {
+        display: inline-block; margin-left: auto; flex: 0 0 auto;
+        padding: 6px 10px; font-size: 12px; min-height: 32px;
+        box-sizing: border-box;
+      }
       #tour-card .tour-btn {
         padding: 9px 15px; font-size: 13px; min-height: 38px;
         box-sizing: border-box;
       }
     }
+    /* Short TOUCH viewports (landscape phones): even the compact card
+       must not cover half the scene; tighter clamp + hard height cap.
+       Scoped to coarse pointers so short DESKTOP windows keep the
+       classic uncapped card. */
+    @media (pointer: coarse) and (max-height: 500px) {
+      #tour-card .tour-body { -webkit-line-clamp: 1; }
+      #tour-card { max-height: 40vh; overflow-y: auto; }
+      #tour-card.tour-expanded { max-height: 60vh; }
+    }
   `;
   document.head.appendChild(cardStyles);
 
+  headerRow.appendChild(expandBtn);
   buttonsEl.appendChild(prevBtn);
   buttonsEl.appendChild(pauseBtn);
   buttonsEl.appendChild(nextBtn);
   buttonsEl.appendChild(exitBtn);
-  card.appendChild(counterEl);
+  card.appendChild(headerRow);
   card.appendChild(titleEl);
   card.appendChild(bodyEl);
   card.appendChild(refsEl);
   card.appendChild(buttonsEl);
   document.body.appendChild(card);
+
+  // T23: compact/expanded state (phone viewports). Collapsed by default
+  // and reset on every start(); preserved across stops within a run.
+  let expanded = false;
+  function setExpanded(v) {
+    expanded = v;
+    card.classList.toggle('tour-expanded', v);
+    expandBtn.textContent = v ? 'Details ▴' : 'Details ▾';
+    expandBtn.setAttribute('aria-expanded', String(v));
+  }
+  expandBtn.addEventListener('click', () => setExpanded(!expanded));
 
   // ------------------------------------------------- adaptive placement
   // "Inside the tabernacle" = camera within the tent footprint (between the
@@ -169,12 +236,18 @@ export function createTour(sceneManager) {
   }
 
   let cardPlacement = null; // 'top' | 'bottom' — last applied
+  let cardBottom = null; // last applied bottom offset (T23)
 
   function positionCard() {
     const inside = isInsideTabernacle(sceneManager.camera.position);
     const placement = inside ? 'top' : 'bottom';
-    if (placement === cardPlacement) return;
+    // T23: on phone viewports the bottom slot is raised above the
+    // collapsed object-list bar (~40 px tall at bottom:12) so the card
+    // and the bar never overlap. Desktop keeps bottom:12.
+    const bottomPx = placement === 'bottom' ? (isPhoneViewport() ? 60 : 12) : 'auto';
+    if (placement === cardPlacement && bottomPx === cardBottom) return;
     cardPlacement = placement;
+    cardBottom = bottomPx;
     if (inside) {
       card.style.top = '100px';
       card.style.left = '12px';
@@ -182,7 +255,7 @@ export function createTour(sceneManager) {
       card.style.transform = 'none';
     } else {
       card.style.top = 'auto';
-      card.style.bottom = '12px';
+      card.style.bottom = bottomPx + 'px';
       card.style.left = '50%';
       card.style.transform = 'translateX(-50%)';
     }
@@ -284,6 +357,7 @@ export function createTour(sceneManager) {
     };
     active = true;
     paused = false;
+    setExpanded(false); // T23: every tour run starts compact
     card.style.display = 'block';
     positionCard(); // correct slot from the first visible frame
     goToStop(0);
@@ -421,6 +495,8 @@ export function createTour(sceneManager) {
     stopIndex: () => stopIndex,
     /** 'top' | 'bottom' — current adaptive card slot (self-check). */
     getCardPlacement: () => cardPlacement,
+    /** T23: compact-card expanded state (self-check / tests). */
+    isExpanded: () => expanded,
     stopCount: TOUR_STOPS.length,
     transitionActive: () => transition !== null,
     /** Current camera pose as arrays (self-check assertions). */

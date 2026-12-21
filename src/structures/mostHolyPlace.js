@@ -156,14 +156,14 @@ export function buildMostHolyPlace(materials) {
       id: 'arkMolding',
       refs: ['Ex 25:11', 'Ex 37:2'],
       certainty: 'explicit',
-      note: '"You shall make a molding of gold round about it" (25:11; 37:2, explicit — the crown/cornice, Hebrew zer). Its PROFILE and dimensions are NOT stated: the moulded crown (astragal, cove, band, roll, inner lip) is an inferred reconstruction.',
+      note: '"You shall make a molding of gold round about it" (25:11; 37:2, explicit - the crown/cornice, Hebrew zer). Its PROFILE and dimensions are NOT stated: the moulded crown (astragal, cove, band, roll, inner lip) is an inferred reconstruction.',
     },
     arkOrnament: {
       label: 'Gold ornament (reconstruction)',
       id: 'arkOrnament',
       refs: ['Ex 25:12'],
       certainty: 'inferred',
-      note: 'INFERRED RECONSTRUCTION — the text names only the crown (25:11). Everything else on the chest is reconstruction detail, NOT in the text: a moulded plinth, framed recessed panels with almond-leaf scrollwork and rosettes, corner pilasters, short leaf feet (the rings sit at the chest\'s four corners, 25:12; 37:3 — the feet\'s form/height are inferred), lobed plates behind the rings, and a palmette-and-almond frieze around the mercy seat. Ancient Near Eastern plant motifs; sizes are scene choices.',
+      note: 'INFERRED RECONSTRUCTION - the text names only the crown (25:11). Everything else on the chest is reconstruction detail, NOT in the text: a moulded plinth, framed recessed panels with almond-leaf scrollwork and rosettes, corner pilasters, short leaf feet (the rings sit at the chest\'s four corners, 25:12; 37:3 - the feet\'s form/height are inferred), lobed plates behind the rings, and a palmette-and-almond frieze around the mercy seat. Ancient Near Eastern plant motifs; sizes are scene choices.',
     },
     arkRings: {
       label: 'Carrying rings',
@@ -184,13 +184,13 @@ export function buildMostHolyPlace(materials) {
       id: 'mercySeat',
       refs: ['Ex 25:17', 'Ex 37:6'],
       certainty: 'explicit',
-      note: 'Mercy seat (kapporet) of PURE GOLD, 2.5 cubits long and 1.5 broad (25:17; 37:6, explicit), lidding the ark (same footprint as the ark, 25:10 vs 25:17). Thickness one handbreadth per rabbinic tradition (Sukkah 5a) — NOT stated in the text (inferred value). The palmette frieze around its border is inferred reconstruction (arkOrnament).',
+      note: 'Mercy seat (kapporet) of PURE GOLD, 2.5 cubits long and 1.5 broad (25:17; 37:6, explicit), lidding the ark (same footprint as the ark, 25:10 vs 25:17). Thickness one handbreadth per rabbinic tradition (Sukkah 5a) - NOT stated in the text (inferred value). The palmette frieze around its border is inferred reconstruction (arkOrnament).',
     },
     cherubim: {
       label: 'Cherubim',
       refs: ['Ex 25:18', 'Ex 25:19', 'Ex 25:20', 'Ex 37:7', 'Ex 37:8', 'Ex 37:9', '1 Kgs 8:7'],
       certainty: 'explicit',
-      note: 'TWO cherubim of HAMMERED GOLD at the two ENDS of the mercy seat (25:18; 37:7–8, explicit). "Of one piece with the mercy seat he made the cherubim" (37:8, explicit): the separate meshes are a scene REPRESENTATION of that scriptural unity (as with the lampstand, 25:36). Wings spread out ABOVE, overshadowing the mercy seat (25:20; 37:9; cf. 1 Kgs 8:7, explicit); faces ONE TOWARD ANOTHER, toward the mercy seat (25:20; 37:9, explicit): with the long axis N–S, the north cherub faces south and the south cherub faces north. FIGURE FORM follows the RABBINIC TRADITION of winged figures with childlike faces (Sukkah 5b; Rashi on 25:18): kneeling, heads bowed toward the seat, hands joined, wings raised and spread forward so the tips nearly meet above the seat\'s centre; wing tips ~10 handbreadths above the seat (tradition, not a biblical dimension). The text gives NO figure details — the shaping (kneeling SDF-sculpted body, layered feather wings) is INFERRED. NOTE: an earlier build in this project followed Ezek 1:5–11 (four wings, straight legs, cloven feet); that prophetic vision describes a different context — the tradition followed here is a labeled choice.',
+      note: 'TWO cherubim of HAMMERED GOLD at the two ENDS of the mercy seat (25:18; 37:7–8, explicit). "Of one piece with the mercy seat he made the cherubim" (37:8, explicit): the separate meshes are a scene REPRESENTATION of that scriptural unity (as with the lampstand, 25:36). Wings spread out ABOVE, overshadowing the mercy seat (25:20; 37:9; cf. 1 Kgs 8:7, explicit); faces ONE TOWARD ANOTHER, toward the mercy seat (25:20; 37:9, explicit): with the long axis N–S, the north cherub faces south and the south cherub faces north. FIGURE FORM follows the RABBINIC TRADITION of winged figures with childlike faces (Sukkah 5b; Rashi on 25:18): kneeling, heads bowed toward the seat, hands joined, wings raised and spread forward so the tips nearly meet above the seat\'s centre; wing tips ~10 handbreadths above the seat (tradition, not a biblical dimension). The text gives NO figure details - the shaping (kneeling SDF-sculpted body, layered feather wings) is INFERRED. NOTE: an earlier build in this project followed Ezek 1:5–11 (four wings, straight legs, cloven feet); that prophetic vision describes a different context - the tradition followed here is a labeled choice.',
     },
     tablets: {
       label: 'Tablets of the covenant',
@@ -218,7 +218,7 @@ export function buildMostHolyPlace(materials) {
       id: 'mercySeatBlood',
       refs: ['Lev 16:14', 'Lev 16:15'],
       certainty: 'inferred',
-      note: 'SCENE EFFECT (not in the ark\'s description): the Day of Atonement\'s sprinkled blood — "and thou shalt sprinkle of the blood with thy finger toward the mercy seat... toward the mercy seat shalt thou sprinkle" (Lev 16:14–15, explicit action) — rendered as a dried stain on the seat between the cherubim\'s knees. Placement, amount and appearance are NOT stated (inferred scene choice); it is a shader stain on the seat material, not a mesh.',
+      note: 'SCENE EFFECT (not in the ark\'s description): the Day of Atonement\'s sprinkled blood - "and thou shalt sprinkle of the blood with thy finger toward the mercy seat... toward the mercy seat shalt thou sprinkle" (Lev 16:14–15, explicit action) - rendered as a dried stain on the seat between the cherubim\'s knees. Placement, amount and appearance are NOT stated (inferred scene choice); it is a shader stain on the seat material, not a mesh.',
     },
   };
 

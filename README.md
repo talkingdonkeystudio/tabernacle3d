@@ -220,7 +220,9 @@ T15 added the tribal camps; T16–T21 are the realistic-reconstruction
 pass (ark, veil weave, lampstand, altars + fire, desert floor, ark
 orientation — credited below); T22 added mobile support (phone panel
 layouts + touch walk controls, KI-12 resolved — verified under device
-emulation, real-phone pass recommended). Build green; the latest
+emulation, real-phone pass recommended); T23 made the tour card
+compact on phones and cleaned the last em-dash content violations
+(src/ scans clean). Build green; the latest
 headless run shows 1191 draw calls / 1,912,362 triangles / 15 scene
 children / 25 valid materials / 29 info entries, with every validation
 block true (only the intended falses). Open items (manual interaction

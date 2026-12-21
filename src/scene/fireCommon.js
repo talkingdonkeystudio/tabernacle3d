@@ -45,7 +45,7 @@ export const FOG_ADDITIVE_GLSL = /* glsl */ `
 #include <fog_pars_fragment>
 float fogAmount() {
 #if defined(USE_FOG) && defined(ATMO_FOG)
-  return atmoFogAmount(); // FogExp2 plus the ground haze (reference's atmosphere.js — not this project)
+  return atmoFogAmount(); // FogExp2 plus the ground haze (reference's atmosphere.js - not this project)
 #elif defined(USE_FOG)
   #ifdef FOG_EXP2
   return 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);

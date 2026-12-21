@@ -141,7 +141,7 @@ export function buildCourtFurnishings(materials) {
       id: 'altarGrating',
       refs: ['Ex 27:4', 'Ex 27:5', 'Ex 38:4'],
       certainty: 'explicit',
-      note: 'Bronze grating: "a network of bronze", set under the ledge so the net extends halfway down the altar (27:4–5; 38:4, explicit — the halfway position and the ledge landmark are explicit). Rendered as a diagonal lattice; bar size and pitch are inferred.',
+      note: 'Bronze grating: "a network of bronze", set under the ledge so the net extends halfway down the altar (27:4–5; 38:4, explicit - the halfway position and the ledge landmark are explicit). Rendered as a diagonal lattice; bar size and pitch are inferred.',
     },
     altarRing: {
       label: 'Altar ring',
@@ -169,7 +169,7 @@ export function buildCourtFurnishings(materials) {
       id: 'altarFire',
       refs: ['Lev 6:12–13', 'Ex 27:3'],
       certainty: 'explicit',
-      note: 'Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV). The flame is an animated scene representation (inferred): a raymarched flame volume rising through a cast grate over an ember bed, with sparks, embers, ash, smoke and flickering light. The grate and hearth are NOT in the text — inferred structure (toggleable for inspection).',
+      note: 'Fire kindled on the altar and kept burning continuously is explicit (Lev 6:12–13 ESV). The flame is an animated scene representation (inferred): a raymarched flame volume rising through a cast grate over an ember bed, with sparks, embers, ash, smoke and flickering light. The grate and hearth are NOT in the text - inferred structure (toggleable for inspection).',
     },
     laverBowl: {
       label: 'Laver basin',

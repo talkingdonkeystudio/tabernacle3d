@@ -132,7 +132,7 @@ export function buildVeilAndScreen(materials) {
       id: 'veil',
       refs: ['Ex 26:31', 'Ex 26:33', 'Ex 36:35'],
       certainty: 'explicit',
-      note: 'Veil of blue, purple, scarlet yarns and fine twined linen, with cherubim skillfully worked into it (26:31; 36:35, materials and design explicit); separates the Holy Place from the Most Holy (26:33, explicit). The cherubim are worked INTO the fabric — not sculpted: this scene renders them as a procedural woven texture (src/materials/cherubimWeave.js): frontal ancient-Near-Eastern-style winged figures in a 3×3 grid with dyed border bands, sacred palms between them (cf. 1 Kgs 6:29). The figure style, hues, grid and counts are NOT stated: artistic reconstruction (inferred). Dimensions are not stated in the text; the scene spans the full 10-cubit width at wall height (inferred).',
+      note: 'Veil of blue, purple, scarlet yarns and fine twined linen, with cherubim skillfully worked into it (26:31; 36:35, materials and design explicit); separates the Holy Place from the Most Holy (26:33, explicit). The cherubim are worked INTO the fabric - not sculpted: this scene renders them as a procedural woven texture (src/materials/cherubimWeave.js): frontal ancient-Near-Eastern-style winged figures in a 3×3 grid with dyed border bands, sacred palms between them (cf. 1 Kgs 6:29). The figure style, hues, grid and counts are NOT stated: artistic reconstruction (inferred). Dimensions are not stated in the text; the scene spans the full 10-cubit width at wall height (inferred).',
     },
     veilPillar: {
       label: 'Veil pillar',

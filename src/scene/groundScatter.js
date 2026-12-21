@@ -258,7 +258,7 @@ const META = {
   id: 'desertScatter',
   refs: [],
   certainty: 'inferred (scene engineering)',
-  note: 'The text never describes the ground, stones, or vegetation of the wilderness (no ground description anywhere in the source range): rocks, pebbles, dry-grass tufts, and low scrub are scene engineering — the Sinai wilderness read as stony steppe. Counts, placement, tints, and species are all invented; nothing here is biblical data (U-25).',
+  note: 'The text never describes the ground, stones, or vegetation of the wilderness (no ground description anywhere in the source range): rocks, pebbles, dry-grass tufts, and low scrub are scene engineering - the Sinai wilderness read as stony steppe. Counts, placement, tints, and species are all invented; nothing here is biblical data (U-25).',
 };
 const MAT_META = {
   rock: {

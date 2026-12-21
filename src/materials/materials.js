@@ -199,7 +199,7 @@ export function createMaterials() {
         id: 'veilNeedlework',
         refs: ['Ex 26:31', 'Ex 26:33', 'Ex 36:35'],
         certainty: CERTAINTY.INFERRED,
-        note: 'Veil needlework: blue, purple, scarlet yarns and fine twined linen with cherubim skillfully worked into it (26:31; 36:35 — yarns and worked design explicit); separates the Holy Place from the Most Holy (26:33, explicit). Rendered as a procedural woven texture (src/materials/cherubimWeave.js): frontal ancient-Near-Eastern-style winged figures in a 3x3 grid with border bands and palms between them (cf. 1 Kgs 6:29). The figure style, hues, grid and counts are NOT stated: artistic reconstruction (inferred). The cherubim are woven into the fabric, NOT sculpted.',
+        note: 'Veil needlework: blue, purple, scarlet yarns and fine twined linen with cherubim skillfully worked into it (26:31; 36:35 - yarns and worked design explicit); separates the Holy Place from the Most Holy (26:33, explicit). Rendered as a procedural woven texture (src/materials/cherubimWeave.js): frontal ancient-Near-Eastern-style winged figures in a 3x3 grid with border bands and palms between them (cf. 1 Kgs 6:29). The figure style, hues, grid and counts are NOT stated: artistic reconstruction (inferred). The cherubim are woven into the fabric, NOT sculpted.',
       }
     );
   })();

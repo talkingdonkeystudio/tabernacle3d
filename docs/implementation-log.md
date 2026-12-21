@@ -2511,3 +2511,83 @@ cover the scene on phones (collapsed controls, sheet panel, capped
 tour card); walk mode works with a virtual stick + drag-look + sprint
 toggle. Desktop behavior unchanged (self-check bit-identical). KI-12
 resolved in known-issues.md with the hardware caveat recorded.
+
+## 2026-12-21 — Tour card compact on phones + content em-dash cleanup (T23) (VERIFIED)
+
+### Scope
+Two user-reported follow-ups to T22: (1) the guided tour card still
+blocked the view on a phone; (2) the pre-existing em-dash content-rule
+violations (77 string-literal hits in 9 files, already shipping live)
+get cleaned up. No scriptural content changed by either item; the
+compact-card geometry is a UI choice, and the cleanup is a mechanical
+string substitution that preserves wording (em-dash -> hyphen inside
+the parenthetical asides; wording untouched).
+
+### What shipped — compact tour card (tour.js)
+- Phone viewports (same composite query as T22: narrow <= 700px OR
+  coarse + height <= 500px): the card is COMPACT by default.
+  Narration clamped to 2 lines (-webkit-line-clamp), refs to 1; a
+  "Details" toggle (aria-expanded, hidden on desktop) expands the full
+  text, capped at 45vh + scrollable. State resets to collapsed on every
+  start(); preserved across stops within a run.
+- The bottom slot is raised to 60px on phone viewports so the card
+  never overlaps the collapsed object-list bar (~40px tall at
+  bottom:12). Desktop keeps bottom:12.
+- Short TOUCH viewports (landscape phones): 1-line clamp + hard 40vh
+  cap (60vh expanded), scoped to coarse pointers so short desktop
+  windows keep the classic uncapped card (caught in testing: the first
+  pass used a bare (max-height: 500px) query, which capped the
+  424px-tall test window's card).
+- Desktop unchanged: full text, no cap, no toggle, bottom:12, 560px.
+- Measurement (390x844 emulation): compact card 204px tall (was up to
+  354px = 42vh, a 42% reduction); body box 43px with 121-184px of
+  hidden narration (clamp verified truncating, not just declared);
+  card height stays 204px on the longest stop; expanded 340px <= 45vh;
+  no overlap with the list bar (card bottom 784 <= bar top 792).
+  Landscape 844x390: card 156px (40vh), fits. Desktop 424px-tall
+  window: uncapped, toggle hidden, full text.
+
+### What shipped — em-dash cleanup (9 files, 77 strings)
+- String-literal-aware rewrite (same state machine as dash-scan.mjs;
+  comments untouched): every spaced " - " em-dash inside a string
+  literal became " - " (spaced hyphen). All 77 hits were verified
+  uniformly spaced before rewriting; the fixer aborts on any other
+  spacing. Wording is unchanged (pure punctuation substitution).
+- Files/counts: objectData 45, holyPlaceFurnishings 12, mostHolyPlace
+  8, tourContent 6, courtFurnishings 2, materials 1, fireCommon 1
+  (GLSL chunk), groundScatter 1, veilAndScreen 1.
+- The structures <-> objectData verbatim duplication is preserved
+  (uniform substitution across both copies; spot-checked a replaced
+  phrase appearing identically in courtFurnishings.js and
+  objectData.js). Comment em-dashes (allowed) untouched:
+  holyPlaceFurnishings went 132 -> 120 occurrences (exactly 12
+  replaced).
+
+### Verification (2026-12-21, final bundle index-BRYkGLua.js)
+- npm run build green. dash-scan on src/: 0 string em-dashes (was 77),
+  exit 0. verify-object-data: ALL CHECKS PASSED (baseline match).
+- FULL headless self-check green, desktop numbers bit-identical to the
+  T21/T22 baseline (drawCalls 1191, triangles 1,912,362,
+  sceneChildren 15, consoleErrors 0, navigation routeCompleted +
+  posRestored, t13 all blocks true, tour block green incl.
+  cardAtBottom/counterOk/walkOk, infoPanel 29, materials valid).
+- Device emulation (390x844@3x touch): compact height 204px, clamp
+  truncating (body 43px box vs 121-184px content), Details toggle
+  expand/collapse/aria/label, state preserved across stops, reset on
+  restart, raised bottom slot (no list-bar overlap) all measured.
+- Landscape 844x390@3x: 156px card (40vh cap), 1-line clamp, fits.
+- Desktop regression (754x424 window): classic uncapped card, bottom
+  12, toggle hidden, full text, 560px wide.
+- CAVEAT (same as T22): synthetic input under CDP emulation; not
+  verified on real hardware. The clamp uses -webkit-line-clamp
+  (supported by iOS Safari, Android Chrome, and Firefox 68+); the
+  harness Chrome computed it as display: flow-root yet truncated
+  correctly (measured), and the effect was confirmed by box height,
+  not by pixels.
+
+### Current state
+Tour card is compact on phones (204px vs 354px before) with an
+explicit Details expansion, raised above the object-list bar, and
+bounded in landscape. The content rule is satisfied again: 0 string
+em-dashes in src/ (SERVER-NOTES correction note updated). Live bundle
+index-BRYkGLua.js deployed 2026-12-21.

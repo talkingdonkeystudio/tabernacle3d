@@ -50,7 +50,7 @@ export const TOUR_STOPS = [
     title: '3. The Bronze Altar of Burnt Offering',
     body: [
       'On the court axis stands the altar of burnt offering: 5 cubits square and 3 high, shittim wood overlaid with bronze (Ex 27:1–2; 38:1–2, explicit), with four horns "of one piece with it" (27:2, explicit). Fire was kindled on it and kept burning continuously (Lev 6:12–13, explicit).',
-      'It was carried on acacia-wood poles overlaid with bronze, through four bronze rings, when Israel traveled (Ex 27:6–7; Num 4:8, explicit). The scene shows the traditional reconstruction: 1-cubit horns per rabbinic tradition (the text is silent), a ledge and diagonal bronze net with the net halfway down (27:4–5 — the position explicit), and a hearth under a cast grate for the fire (inferred structure).',
+      'It was carried on acacia-wood poles overlaid with bronze, through four bronze rings, when Israel traveled (Ex 27:6–7; Num 4:8, explicit). The scene shows the traditional reconstruction: 1-cubit horns per rabbinic tradition (the text is silent), a ledge and diagonal bronze net with the net halfway down (27:4–5 - the position explicit), and a hearth under a cast grate for the fire (inferred structure).',
     ],
     refs: ['Ex 27:1–8', 'Ex 38:1–7', 'Lev 6:12–13', 'Num 4:8'],
     entryIds: ['brazenAltar'],
@@ -116,7 +116,7 @@ export const TOUR_STOPS = [
     title: '9. The Golden Lampstand',
     body: [
       'The lampstand (menorah) is PURE GOLD, hammered work: base, stem, cups, calyxes, and flowers "of one piece with it," a talent of pure gold (Ex 25:31, 36, 39, explicit): six branches (three per side) and seven lamps (25:32, 37, explicit counts).',
-      'The lamps were kept burning regularly, evening to morning (Lev 24:2–4, explicit). The overall shape and size are NOT stated in the text: the scene is a realistic reconstruction (tripod base — Rashi on 25:31; semicircular arms; almond-blossom cups each with its own calyx and flower; spouted oil lamps), with the vertical layout following Menachot 28b tradition — 18 handbreadths (about 3 cubits) to the lamps\' seats — a tradition, not a biblical dimension.',
+      'The lamps were kept burning regularly, evening to morning (Lev 24:2–4, explicit). The overall shape and size are NOT stated in the text: the scene is a realistic reconstruction (tripod base - Rashi on 25:31; semicircular arms; almond-blossom cups each with its own calyx and flower; spouted oil lamps), with the vertical layout following Menachot 28b tradition - 18 handbreadths (about 3 cubits) to the lamps\' seats - a tradition, not a biblical dimension.',
     ],
     refs: ['Ex 25:31–40', 'Ex 37:17–24', 'Lev 24:2–4'],
     entryIds: ['lampstand'],
@@ -126,7 +126,7 @@ export const TOUR_STOPS = [
     title: '10. The Altar of Incense',
     body: [
       'Before the veil stands the altar of incense: 1 cubit long, 1 broad, 2 high, shittim wood overlaid with PURE GOLD, horns "of one piece with it" (Ex 30:1–3, explicit). Aaron burns fragrant incense on it morning and twilight (30:7–8; 40:27, explicit).',
-      'Unlike the burnt-offering altar, the text does NOT say "with boards": a solid block is the plain reading. The crown is explicit (30:3); the scene\'s profiled moulding and almond-tree panels are a traditional reconstruction — the text describes no other ornament. On the Day of Atonement a censer of coals "from off the altar before the LORD" is carried within the veil (Lev 16:12–13, explicit); the text does not name that altar, and the scene claims no coals on this one.',
+      'Unlike the burnt-offering altar, the text does NOT say "with boards": a solid block is the plain reading. The crown is explicit (30:3); the scene\'s profiled moulding and almond-tree panels are a traditional reconstruction - the text describes no other ornament. On the Day of Atonement a censer of coals "from off the altar before the LORD" is carried within the veil (Lev 16:12–13, explicit); the text does not name that altar, and the scene claims no coals on this one.',
     ],
     refs: ['Ex 30:1–10', 'Ex 37:25–28', 'Ex 40:26–27', 'Lev 16:12–13'],
     entryIds: ['incenseAltar'],
@@ -158,7 +158,7 @@ export const TOUR_STOPS = [
     body: [
       'The ark of the testimony: 2.5 cubits long, 1.5 broad, 1.5 high, shittim wood overlaid with PURE GOLD inside and out (Ex 25:10–11, explicit), carried on poles of acacia overlaid with gold that "shall not be taken from it" (25:13–15, explicit: always in the rings).',
       'On its lid, the mercy seat, the two Cherubim of hammered gold spread their wings "over the mercy seat," faces toward one another and toward the seat (25:17–20, explicit). God promised to meet with Israel "from above the mercy seat, from between the two cherubim" (25:22, explicit).',
-      'The figures follow the rabbinic tradition of winged figures with childlike faces (Sukkah 5b; Rashi on 25:18): kneeling, heads bowed toward the mercy seat, hands joined, and two wings each raised and spread forward so the tips nearly meet above the seat\'s centre (the text gives no figure details; the shaping and size are a labeled reconstruction — an earlier version of this model followed Ezekiel 1:5–11, a prophetic vision describing a different context).',
+      'The figures follow the rabbinic tradition of winged figures with childlike faces (Sukkah 5b; Rashi on 25:18): kneeling, heads bowed toward the mercy seat, hands joined, and two wings each raised and spread forward so the tips nearly meet above the seat\'s centre (the text gives no figure details; the shaping and size are a labeled reconstruction - an earlier version of this model followed Ezekiel 1:5–11, a prophetic vision describing a different context).',
       'Contents: at the dedication "nothing was found in the ark except the two tablets of stone" (1 Kgs 8:9, explicit; the scene\'s default). Hebrews 9:4 ALSO lists the golden urn of manna and Aaron\'s rod that budded (Heb 9:4, explicit); this model presents the tension without resolving it; toggle the optional overlay in Scene controls.',
     ],
     refs: ['Ex 25:10–22', 'Ex 37:1–9', '1 Kgs 8:6–9', 'Heb 9:4', 'Num 17:10'],
