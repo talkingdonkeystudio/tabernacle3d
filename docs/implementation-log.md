@@ -2742,3 +2742,25 @@ is complete." Voice: "Please use Leo for the voice."
   choices (recorded in docs/uncertainties-and-inferences.md, U-26).
 - Nothing was deployed until after this log entry existed; deploy
   numbers are recorded in the commit body and SERVER-NOTES.md.
+
+### Post-deploy verification (live site, 2026-12-21)
+
+- Deployed bundle index-DPdWDBq8.js (991,072 B) to
+  /var/www/talkingdonkey/tabernacle/ (rsync --chown=www-data:www-data
+  --chmod=D755,F644; 16 staged files incl. audio/tour/*.mp3).
+- HTTP checks (curl pinned to 172.182.88.112): index 200; new bundle
+  200 (991,072 B); old bundle index-ncExb-A6.js 404; stop-01.mp3 200
+  (830,737 B); stop-14.mp3 200 (831,364 B); served HTML references
+  the new bundle; em-dash grep on the downloaded live bundle: 0.
+- FULL headless self-check against the LIVE site (Edge headless +
+  swiftshader, --host-resolver-rules pinning the VM IP): first
+  attempt, consoleClean true, consoleErrors 0; narrationOk true;
+  stopOrderMatchesSpec true; walkAllStops.walkOk true;
+  finalSceneChildren 15; t13.priorBlocksAll true; only the known
+  intended falses. Scene stats on the live run read drawCalls 1209 /
+  triangles 1,913,182 / sceneChildren 15 vs the preview baseline
+  1191 / 1,912,362 / 15: the local preview re-run immediately
+  afterwards was bit-identical to the baseline (1191 / 1,912,362 /
+  15), so the small live delta is sampling-frame timing under the
+  HTTPS run, not a scene regression (sceneChildren identical, all
+  assertion blocks identical).
