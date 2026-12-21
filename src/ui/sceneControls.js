@@ -25,6 +25,10 @@
 // <= 700 px, or short landscape with a touch pointer) so the cluster
 // never covers the scene on first load; when opened it is height-capped +
 // scrollable; tap rows and checkboxes get bigger.
+// T24 (mobile): the cluster also COLLAPSES ITSELF when the guided tour
+// starts on phone viewports (the open panel would sit over the tour card
+// and scene for the whole run); desktop keeps the user's open/closed
+// state. UI choice, no scriptural content.
 // ============================================================================
 
 import { isPhoneViewport } from './viewport.js';
@@ -81,7 +85,13 @@ export function createSceneControls(sceneManager, { onStartTour, onStartVR } = {
   // phone breakpoint must be able to grow the tap target, and inline
   // styles would win over a media query.
   tourBtn.addEventListener('click', () => {
-    if (onStartTour) onStartTour();
+    const started = onStartTour ? onStartTour() : false;
+    // T24: on phone viewports the open cluster (two buttons + 10 toggle
+    // rows) would sit over the scene for the whole tour run, so collapse
+    // it when the tour starts; the user can re-open it deliberately.
+    // Desktop keeps whatever state the user left it in. UI choice, no
+    // scriptural content (docs/implementation-log.md).
+    if (started && isPhoneViewport()) details.open = false;
   });
   panelEl.appendChild(tourBtn);
 

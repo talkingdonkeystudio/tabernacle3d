@@ -2591,3 +2591,58 @@ explicit Details expansion, raised above the object-list bar, and
 bounded in landscape. The content rule is satisfied again: 0 string
 em-dashes in src/ (SERVER-NOTES correction note updated). Live bundle
 index-BRYkGLua.js deployed 2026-12-21.
+
+## 2026-12-21 — Scene controls collapse when the tour starts on phones (T24) (VERIFIED)
+
+### Scope
+User report (Slack, tabernacle3d): on a phone the Scene controls cluster
+can stay open over the scene for the whole guided tour. T22 collapses
+the cluster BY DEFAULT at boot on phone viewports, but a user who opens
+it and then taps "Start guided tour" was left with the open panel (two
+buttons + 10 toggle rows, up to 52vh) covering the scene beside the
+compact tour card (T23). T24 collapses the cluster at tour start on
+phone viewports. UI choice, no scriptural content (same labeling as the
+T22/T23 UI choices).
+
+### What shipped (src/ui/sceneControls.js)
+- The tour-start button handler now collapses the <details> cluster
+  when the tour ACTUALLY starts (onStartTour() returned true) AND the
+  current viewport is a phone viewport (isPhoneViewport(): narrow
+  <= 700px OR coarse pointer + height <= 500px, the T22 composite).
+- Desktop is unchanged: the cluster keeps whatever open/closed state
+  the user left it in across tour starts.
+- The cluster stays re-openable during a run (the summary bar remains);
+  the collapse happens per tour START, so restarting the tour collapses
+  it again. No tour.js / main.js changes; the headless self-check drives
+  tour.start() directly and is untouched.
+
+### Verification (2026-12-21)
+- npm run build green. verify-object-data: ALL CHECKS PASSED (baseline
+  match). dash-scan on src/: 0 string em-dashes, exit 0.
+- FULL headless self-check green (Edge headless + SwiftShader, first
+  attempt), desktop numbers bit-identical to the T21/T22/T23 baseline
+  (drawCalls 1191, triangles 1,912,362, sceneChildren 15, consoleErrors
+  0, navigation routeCompleted + posRestored, t13 all blocks true incl.
+  priorBlocksAll, tour block green incl. cardAtBottom/counterOk/
+  walkOk/restartOk/toggles, infoPanel 29, camps + groundScatter + VR
+  green). Expected for a UI-only change: the self-check runs on a
+  desktop viewport and drives tour.start() directly, so the new
+  collapse path cannot move any number.
+- Device emulation (CDP + synthetic clicks):
+  * Portrait 390x844@3x touch: cluster collapsed at boot (T22 default
+    unchanged); user opens it and taps Start guided tour -> details
+    COLLAPSES, tour active, card visible with 'stop 1 of 14'; re-open
+    works mid-tour; exit + restart collapses again.
+  * Landscape 844x390@3x touch: same (collapsed at boot; open -> start
+    -> collapsed; tour active).
+  * Desktop regression (1280x800, fine pointer): cluster open at boot;
+    starting the tour KEEPS it open (state preserved); a user-closed
+    cluster stays closed across a tour start.
+- CAVEAT (same as T22/T23): synthetic input under CDP device emulation,
+  not real hardware; a human pass on a physical phone is recommended.
+
+### Current state
+On phones the scene-controls cluster no longer sits over the scene once
+the guided tour starts: it collapses itself at each tour start and
+remains re-openable on demand. Desktop behavior is unchanged.
+
