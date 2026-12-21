@@ -918,6 +918,9 @@ async function runSelfCheck() {
           (s) =>
             s.body.length > 0 &&
             s.refs.length > 0 &&
+            // T25: every stop carries a spoken narration script (the card
+            // displays audio, not text; the data keeps both).
+            typeof s.narration === 'string' && s.narration.length > 0 &&
             Array.isArray(s.entryIds) &&
             s.entryIds.length > 0 &&
             s.entryIds.every((id) => getObjectById(id) !== null) &&
@@ -957,7 +960,14 @@ async function runSelfCheck() {
         // Stop 1 is far outside the court → bottom-centre slot.
         cardAtBottom: t.getCardPlacement() === 'bottom',
       };
-      // Deterministic auto-advance: 100 ms dwell + one 150 ms tick.
+      // T25: narration-driven advance. The headless run has no user
+      // gesture, so real audio may or may not start; every narration
+      // branch below is driven by SYNTHETIC media events dispatched on
+      // the exposed element (t.audio), so the assertions are
+      // deterministic either way.
+      // (a) Fallback dwell path (audio unavailable): a synthetic 'error'
+      //     forces 'failed', then the original dwell-timer test runs.
+      t.audio.dispatchEvent(new Event('error'));
       const realDwell = t.dwellMs;
       t.dwellMs = 100;
       t.update(0.15);
@@ -965,7 +975,7 @@ async function runSelfCheck() {
       t.dwellMs = realDwell;
       settle(); // arrive at stop 1
       results.dwellDefault = realDwell === 12000;
-      // Pause freezes the dwell timer.
+      // Pause freezes the tour (narration + timers).
       t.pause();
       const frozenStop = t.stopIndex();
       t.update(30); // 30 s of ticks while paused — must NOT advance
@@ -974,6 +984,42 @@ async function runSelfCheck() {
         frozen: t.stopIndex() === frozenStop,
       };
       t.resume();
+      // (b) The tour advances ONLY when the narration completes: a
+      //     synthetic 'ended' arms the post-narration beat, and the
+      //     advance waits for that beat to elapse.
+      t.audio.dispatchEvent(new Event('ended'));
+      const realPost = t.postNarrationDwellMs;
+      t.postNarrationDwellMs = 50;
+      t.update(0.02); // 20 ms < 50 ms: must NOT advance yet
+      const notYet = t.stopIndex();
+      t.update(0.04); // 60 ms total > 50 ms: advance to stop 3
+      results.narrationAdvance = {
+        gatedBeforeBeatEnd: notYet === 1,
+        stopIndexAfterEnd: t.stopIndex(),
+      };
+      t.postNarrationDwellMs = realPost;
+      // (c) While the narration plays, 30 s of ticks must NOT advance.
+      t.audio.dispatchEvent(new Event('play')); // -> 'playing', beat reset
+      t.update(30); // also lands the flight begun by (b)
+      results.narrationGate = { frozenWhilePlaying: t.stopIndex() === 2 };
+      settle();
+      // (d) Pause also freezes the post-narration beat.
+      t.audio.dispatchEvent(new Event('ended'));
+      t.pause();
+      const frozenStop2 = t.stopIndex();
+      t.update(30); // beat would elapse; the tour must hold
+      results.pauseDuringBeat = { frozen: t.stopIndex() === frozenStop2 };
+      t.resume();
+      t.prev(); // back to stop 2 (index 1) so the walk below covers 2..13
+      settle();
+      results.narrationOk =
+        results.autoAdvance.stopIndexAfterTick === 1 &&
+        results.dwellDefault === true &&
+        results.pause.frozen === true &&
+        results.narrationAdvance.gatedBeforeBeatEnd === true &&
+        results.narrationAdvance.stopIndexAfterEnd === 2 &&
+        results.narrationGate.frozenWhilePlaying === true &&
+        results.pauseDuringBeat.frozen === true;
       // Walk stops 2..13 with next(); each must settle on its pose.
       let walkOk = true;
       for (let i = 2; i < 14; i++) {
@@ -1769,6 +1815,10 @@ async function runSelfCheck() {
         tourOut.exit?.targetRestored === true &&
         tourOut.restartOk === true &&
         tourOut.toggles?.allDefaultsRestored === true &&
+        // T25: narration-driven advance (fallback dwell, advance-on-end,
+        // play-gating, pause-freeze) — assertions follow intentional
+        // change (KI-13 precedent).
+        tourOut.narrationOk === true &&
         // Scene-children baseline history (counts are the totals; the camp
         // ring sits 14th and the ground scatter 15th in the constructor
         // order): T13 12 → T15 camp ring → T16 ark glow → 14 total before

@@ -3,6 +3,19 @@
 //
 // Design:
 //   - 14 ordered stops from src/data/tourContent.js (§3.5 wording verbatim).
+//   - T25 NARRATION: each stop's card text was replaced by a spoken
+//     narration (src/data/tourContent.js `narration`, synthesized with
+//     KittenTTS voice Leo into public/audio/tour/stop-NN.mp3). The card
+//     now shows ONLY the step counter, the title, and a narration player
+//     (play/pause, seek bar, elapsed/total time). The tour advances ONLY
+//     when the narration audio has completed: the 'ended' event arms a
+//     short post-narration beat (POST_NARRATION_DWELL_MS, SCENE CHOICE),
+//     then the next flight begins. While audio plays, no auto-advance
+//     happens at all.
+//   - FALLBACK: if the audio cannot play (missing file, autoplay blocked),
+//     the state goes 'failed' and the original dwell-timer behavior
+//     (TOUR_DWELL_MS per stop) carries the tour, so it never stalls. The
+//     player button can still start audio manually.
 //   - Camera transitions: ease-in-out-cubic lerp of camera.position AND
 //     orbit target over TOUR_TRANSITION_S seconds, driven by update(dt).
 //     Interactive frames come from sceneManager.onFrame (SceneManager calls
@@ -13,7 +26,9 @@
 //   - Orbit controls are DISABLED during a transition and re-enabled on
 //     arrival; a user pointerdown during a transition CANCELS it
 //     (interrupt()) so dragging never fights the tour and the user is never
-//     trapped. Exit always restores the exact pre-tour camera state.
+//     trapped. An interrupted flight still counts as arriving: the stop's
+//     narration starts once, whether the flight completed or was cancelled.
+//     Exit always restores the exact pre-tour camera state.
 //   - Highlight: Box3 union of the active stop's objectData entries, drawn
 //     as a Box3Helper named 'tourHighlight' (cool blue, distinct from the
 //     info panel's gold 'infoPanelHighlight'; raycast stubbed). Removed on
@@ -21,17 +36,13 @@
 //   - Card UI: ADAPTIVE placement — bottom-centre for exterior viewpoints,
 //     top-left below the navigation HUD while the CAMERA is inside the
 //     tabernacle (the interior stops' view of the Most Holy Place
-//     furnishings must stay clear; scene choice). Step counter, title,
-//     concise narration, refs, Prev / Pause-Resume / Next / Exit buttons.
-//     T23 (mobile): on phone viewports the card is COMPACT by default —
-//     narration clamped to 2 lines, refs to 1, a Details toggle expands
-//     the full text (capped + scrollable), and the bottom slot is raised
-//     above the collapsed object-list bar so the two never overlap.
-//     Desktop is unchanged (full text, bottom:12, no toggle).
-//     Auto-advance dwell of
-//     TOUR_DWELL_MS per stop (SCENE CHOICE — the spec says nothing about
-//     timing); pause freezes the dwell timer; the last stop does not wrap
-//     (auto-advance pauses there instead).
+//     furnishings must stay clear; scene choice).
+//     T23 (mobile): the phone tap-target sizing and short-viewport height
+//     cap remain; the T23 text clamp / Details toggle were REMOVED by T25
+//     (there is no card text left to expand).
+//   - Pause/Resume freezes everything: the narration audio and the
+//     post-narration beat together (the player button mirrors the same
+//     state). The last stop does not wrap (auto-advance pauses there).
 //   - Navigation coexistence: start() exits walk mode first (FP would own
 //     the camera); while the tour is active, main.js routes V/walk-button
 //     through exit({instant:true}) so FP entry never snapshots a
@@ -49,12 +60,20 @@ import { TENT_ANCHORS } from '../config/layout.js';
 import { isPhoneViewport } from './viewport.js';
 
 const TOUR_TRANSITION_S = 1.6; // SCENE CHOICE — spec silent on timing
-const TOUR_DWELL_MS = 12000; // SCENE CHOICE — auto-advance dwell per stop
+const POST_NARRATION_DWELL_MS = 2000; // SCENE CHOICE — beat after the last word
+const TOUR_DWELL_MS = 12000; // FALLBACK dwell per stop (audio unavailable only)
 const HIGHLIGHT_COLOR = 0x7ab8e8; // cool blue — distinct from panel gold
 const HIGHLIGHT_NAME = 'tourHighlight';
 
 const easeInOutCubic = (t) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+const fmtTime = (sec) => {
+  if (!isFinite(sec) || sec < 0) return '--:--';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ':' + String(s).padStart(2, '0');
+};
 
 export function createTour(sceneManager) {
   const canvas = sceneManager.renderer.domElement;
@@ -63,11 +82,67 @@ export function createTour(sceneManager) {
   let active = false;
   let stopIndex = 0;
   let paused = false;
-  let dwellMs = TOUR_DWELL_MS;
+  let dwellMs = TOUR_DWELL_MS; // fallback timer (audio 'failed' only)
   let dwellElapsedMs = 0;
+  let postMs = 0; // post-narration beat timer (narration 'ended' only)
+  let postNarrationDwellMs = POST_NARRATION_DWELL_MS;
+  // Narration state machine: 'idle' | 'pending' (loaded, not started)
+  // | 'playing' | 'paused' (mid-narration) | 'ended' | 'failed'.
+  let narrState = 'idle';
+  let narrPending = false; // narration start owed for the current stop
   let transition = null; // { fromPos, fromTarget, toPos, toTarget, t } | null
   let savedState = null; // { pos: Vector3, target: Vector3 } pre-tour camera
   let highlight = null; // THREE.Box3Helper | null
+
+  // ------------------------------------------------------------ narration
+  const narration = new Audio();
+  narration.preload = 'auto';
+
+  function narrationUrl(index) {
+    const nn = String(index + 1).padStart(2, '0');
+    return new URL('audio/tour/stop-' + nn + '.mp3', document.baseURI).href;
+  }
+
+  function tryPlayNarration() {
+    if (!active || paused || narrState !== 'pending') return;
+    const p = narration.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        // Autoplay blocked or file missing: fall back to the dwell timer
+        // so the tour never stalls; the player button can still play.
+        if (narrState === 'pending') {
+          narrState = 'failed';
+          updatePlayerUI();
+        }
+      });
+    }
+  }
+
+  narration.addEventListener('play', () => {
+    if (!active) return;
+    narrState = 'playing';
+    postMs = 0; // a (re)play re-arms the wait: the tour holds again
+    updatePlayerUI();
+  });
+  narration.addEventListener('pause', () => {
+    if (!active) return;
+    if (narrState === 'playing') narrState = 'paused';
+    updatePlayerUI();
+  });
+  narration.addEventListener('ended', () => {
+    if (!active) return;
+    narrState = 'ended';
+    postMs = 0;
+    updatePlayerUI();
+  });
+  narration.addEventListener('error', () => {
+    if (!active) return;
+    narrState = 'failed'; // fallback: the dwell timer carries the tour
+    updatePlayerUI();
+  });
+  narration.addEventListener('timeupdate', updatePlayerUI);
+  narration.addEventListener('durationchange', updatePlayerUI);
+  narration.addEventListener('loadedmetadata', updatePlayerUI);
 
   // ---------------------------------------------------------------- card UI
   const card = document.createElement('div');
@@ -95,18 +170,39 @@ export function createTour(sceneManager) {
   const counterEl = document.createElement('div');
   counterEl.style.cssText =
     'font-size:11px; letter-spacing:0.06em; text-transform:uppercase; opacity:0.75;';
-  // T23: the counter shares a flex row with the Details toggle (phone
-  // only; the toggle is display:none on desktop).
   const headerRow = document.createElement('div');
   headerRow.className = 'tour-header-row';
   headerRow.appendChild(counterEl);
   const titleEl = document.createElement('strong');
   titleEl.style.cssText = 'display:block; font-size:15px; margin:2px 0 6px;';
-  const bodyEl = document.createElement('div');
-  bodyEl.className = 'tour-body'; // T23: clamped on phones when collapsed
-  const refsEl = document.createElement('div');
-  refsEl.className = 'tour-refs'; // T23: clamped to one line on phones
-  refsEl.style.cssText = 'font-size:12px; opacity:0.9; margin-top:6px;';
+
+  // T25: narration player row (replaces the old body/refs text block).
+  const playerRow = document.createElement('div');
+  playerRow.className = 'tour-player';
+  playerRow.setAttribute('role', 'group');
+  playerRow.setAttribute('aria-label', 'Narration player');
+  const playBtn = document.createElement('button');
+  playBtn.type = 'button';
+  playBtn.className = 'tour-btn tour-play';
+  playBtn.textContent = '▶'; // ▶
+  playBtn.setAttribute('aria-label', 'Play narration');
+  const trackEl = document.createElement('div');
+  trackEl.className = 'tour-track';
+  trackEl.setAttribute('role', 'slider');
+  trackEl.setAttribute('aria-label', 'Narration position');
+  trackEl.setAttribute('aria-valuemin', '0');
+  trackEl.setAttribute('aria-valuemax', '100');
+  trackEl.tabIndex = 0;
+  const fillEl = document.createElement('div');
+  fillEl.className = 'tour-fill';
+  trackEl.appendChild(fillEl);
+  const timeEl = document.createElement('div');
+  timeEl.className = 'tour-time';
+  timeEl.textContent = '0:00 / --:--';
+  playerRow.appendChild(playBtn);
+  playerRow.appendChild(trackEl);
+  playerRow.appendChild(timeEl);
+
   const buttonsEl = document.createElement('div');
   buttonsEl.style.cssText = 'display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;';
 
@@ -129,14 +225,6 @@ export function createTour(sceneManager) {
   exitBtn.type = 'button';
   exitBtn.className = 'tour-btn tour-exit';
   exitBtn.textContent = 'Exit tour';
-  // T23: Details toggle (phone viewports only; display:none on desktop).
-  // Collapsed card clamps the narration to 2 lines; the toggle expands
-  // the full text (capped + scrollable). UI choice, no scriptural content.
-  const expandBtn = document.createElement('button');
-  expandBtn.type = 'button';
-  expandBtn.className = 'tour-btn tour-expand';
-  expandBtn.setAttribute('aria-expanded', 'false');
-  expandBtn.textContent = 'Details ▾';
 
   const cardStyles = document.createElement('style');
   cardStyles.id = 'tour-card-styles';
@@ -149,75 +237,160 @@ export function createTour(sceneManager) {
     }
     #tour-card .tour-btn:disabled { opacity: 0.45; cursor: default; }
     #tour-card .tour-exit { margin-left: auto; }
-    /* T23: counter + Details share one row; the toggle only exists on
-       phone viewports (hidden on desktop, where the full text shows). */
     #tour-card .tour-header-row {
       display: flex; align-items: baseline; gap: 8px;
     }
-    #tour-card .tour-header-row > div { flex: 1 1 auto; }
-    #tour-card .tour-expand { display: none; }
+    /* T25: narration player row. */
+    #tour-card .tour-player {
+      display: flex; align-items: center; gap: 8px; margin-top: 4px;
+    }
+    #tour-card .tour-play {
+      flex: 0 0 auto; min-width: 40px; text-align: center;
+      font-size: 13px; line-height: 1;
+    }
+    #tour-card .tour-track {
+      flex: 1 1 auto; height: 6px; border-radius: 3px;
+      background: rgba(232, 226, 212, 0.2);
+      position: relative; cursor: pointer; touch-action: none;
+    }
+    #tour-card .tour-track:focus-visible {
+      outline: 2px solid #7ab8e8; outline-offset: 2px;
+    }
+    #tour-card .tour-fill {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+      border-radius: 3px; background: #7ab8e8;
+    }
+    #tour-card .tour-time {
+      flex: 0 0 auto; font-size: 11px; opacity: 0.75;
+      font-variant-numeric: tabular-nums;
+    }
     /* Phone viewport (narrow or short+touch, mirrors isPhoneViewport()):
-       COMPACT card by default so the tour does not block the view:
-       narration clamped to 2 lines, refs to 1, bigger tap targets on
-       the controls. Details expands the full text (capped + scroll). */
+       bigger tap targets on the controls. */
     @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
-      #tour-card .tour-body {
-        display: -webkit-box; -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical; overflow: hidden;
-      }
-      #tour-card .tour-refs {
-        display: -webkit-box; -webkit-line-clamp: 1;
-        -webkit-box-orient: vertical; overflow: hidden;
-      }
-      #tour-card.tour-expanded { max-height: 45vh; overflow-y: auto; }
-      #tour-card.tour-expanded .tour-body,
-      #tour-card.tour-expanded .tour-refs {
-        display: block; -webkit-line-clamp: none; overflow: visible;
-      }
-      #tour-card .tour-btn.tour-expand {
-        display: inline-block; margin-left: auto; flex: 0 0 auto;
-        padding: 6px 10px; font-size: 12px; min-height: 32px;
-        box-sizing: border-box;
-      }
       #tour-card .tour-btn {
         padding: 9px 15px; font-size: 13px; min-height: 38px;
         box-sizing: border-box;
       }
+      #tour-card .tour-btn.tour-play {
+        min-width: 44px; padding: 9px 12px;
+      }
     }
-    /* Short TOUCH viewports (landscape phones): even the compact card
-       must not cover half the scene; tighter clamp + hard height cap.
-       Scoped to coarse pointers so short DESKTOP windows keep the
-       classic uncapped card. */
+    /* Short TOUCH viewports (landscape phones): even the card must not
+       cover half the scene; hard height cap. Scoped to coarse pointers so
+       short DESKTOP windows keep the classic uncapped card. */
     @media (pointer: coarse) and (max-height: 500px) {
-      #tour-card .tour-body { -webkit-line-clamp: 1; }
       #tour-card { max-height: 40vh; overflow-y: auto; }
-      #tour-card.tour-expanded { max-height: 60vh; }
     }
   `;
   document.head.appendChild(cardStyles);
 
-  headerRow.appendChild(expandBtn);
   buttonsEl.appendChild(prevBtn);
   buttonsEl.appendChild(pauseBtn);
   buttonsEl.appendChild(nextBtn);
   buttonsEl.appendChild(exitBtn);
   card.appendChild(headerRow);
   card.appendChild(titleEl);
-  card.appendChild(bodyEl);
-  card.appendChild(refsEl);
+  card.appendChild(playerRow);
   card.appendChild(buttonsEl);
   document.body.appendChild(card);
 
-  // T23: compact/expanded state (phone viewports). Collapsed by default
-  // and reset on every start(); preserved across stops within a run.
-  let expanded = false;
-  function setExpanded(v) {
-    expanded = v;
-    card.classList.toggle('tour-expanded', v);
-    expandBtn.textContent = v ? 'Details ▴' : 'Details ▾';
-    expandBtn.setAttribute('aria-expanded', String(v));
+  // --------------------------------------------------------------- player UI
+  function updatePlayerUI() {
+    const playing = !paused && narrState === 'playing';
+    playBtn.textContent = playing ? '❚❚' : '▶';
+    playBtn.setAttribute(
+      'aria-label',
+      playing ? 'Pause narration' : 'Play narration'
+    );
+    const dur = narration.duration;
+    timeEl.textContent =
+      fmtTime(narration.currentTime) + ' / ' + fmtTime(dur);
+    const frac =
+      isFinite(dur) && dur > 0
+        ? Math.min(1, Math.max(0, narration.currentTime / dur))
+        : 0;
+    fillEl.style.width = (frac * 100).toFixed(1) + '%';
+    trackEl.setAttribute('aria-valuenow', String(Math.round(frac * 100)));
   }
-  expandBtn.addEventListener('click', () => setExpanded(!expanded));
+
+  // Seek: click/drag on the track, or keyboard (arrows / Home / End).
+  // Seeking backwards after the narration ended counts as a replay: the
+  // tour must wait for the narration again (state leaves 'ended').
+  let seeking = false;
+  function seekToClientX(clientX) {
+    const rect = trackEl.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const dur = narration.duration;
+    if (!isFinite(dur) || dur <= 0) return;
+    narration.currentTime = frac * dur;
+    if (narrState === 'ended') {
+      narrState = 'paused';
+      postMs = 0;
+    }
+    updatePlayerUI();
+  }
+  trackEl.addEventListener('pointerdown', (e) => {
+    if (!active) return;
+    e.preventDefault();
+    seeking = true;
+    try { trackEl.setPointerCapture(e.pointerId); } catch (_) { /* ok */ }
+    seekToClientX(e.clientX);
+  });
+  trackEl.addEventListener('pointermove', (e) => {
+    if (seeking) seekToClientX(e.clientX);
+  });
+  const endSeek = (e) => {
+    if (!seeking) return;
+    seeking = false;
+    try { trackEl.releasePointerCapture(e.pointerId); } catch (_) { /* ok */ }
+  };
+  trackEl.addEventListener('pointerup', endSeek);
+  trackEl.addEventListener('pointercancel', endSeek);
+  trackEl.addEventListener('keydown', (e) => {
+    if (!active) return;
+    const dur = narration.duration;
+    if (!isFinite(dur) || dur <= 0) return;
+    let t = null;
+    if (e.key === 'ArrowLeft') t = Math.max(0, narration.currentTime - 5);
+    else if (e.key === 'ArrowRight') t = Math.min(dur, narration.currentTime + 5);
+    else if (e.key === 'Home') t = 0;
+    else if (e.key === 'End') t = Math.max(0, dur - 0.25);
+    if (t === null) return;
+    e.preventDefault();
+    narration.currentTime = t;
+    if (narrState === 'ended') {
+      narrState = 'paused';
+      postMs = 0;
+    }
+    updatePlayerUI();
+  });
+
+  // Player button: one toggle for the whole narration. While it plays it
+  // pauses (tour pauses with it); when paused it resumes; after the
+  // narration ended it replays from the top; in 'failed'/'pending' it
+  // attempts a manual start (also the recovery path when autoplay was
+  // blocked).
+  function onPlayToggle() {
+    if (!active) return;
+    if (paused) {
+      resume();
+      return;
+    }
+    if (narrState === 'playing') {
+      pause();
+      return;
+    }
+    if (narrState === 'ended') narration.currentTime = 0;
+    const p = narration.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        if (narrState === 'pending') narrState = 'failed';
+        updatePlayerUI();
+      });
+    }
+  }
+  playBtn.addEventListener('click', onPlayToggle);
 
   // ------------------------------------------------- adaptive placement
   // "Inside the tabernacle" = camera within the tent footprint (between the
@@ -300,14 +473,6 @@ export function createTour(sceneManager) {
       `Guided tour: stop ${stopIndex + 1} of ${TOUR_STOPS.length}` +
       (paused ? ' (paused)' : '');
     titleEl.textContent = stop.title;
-    bodyEl.textContent = '';
-    for (const paragraph of stop.body) {
-      const p = document.createElement('p');
-      p.style.cssText = 'margin:4px 0;';
-      p.textContent = paragraph;
-      bodyEl.appendChild(p);
-    }
-    refsEl.textContent = 'References: ' + stop.refs.join(' · ');
     prevBtn.disabled = stopIndex === 0;
     nextBtn.disabled = stopIndex === TOUR_STOPS.length - 1;
     pauseBtn.textContent = paused ? 'Resume' : 'Pause';
@@ -328,13 +493,19 @@ export function createTour(sceneManager) {
   function goToStop(index) {
     stopIndex = Math.max(0, Math.min(TOUR_STOPS.length - 1, index));
     dwellElapsedMs = 0;
+    postMs = 0;
     const stop = TOUR_STOPS[stopIndex];
+    narration.pause();
+    narrState = 'pending';
+    narrPending = true;
+    narration.src = narrationUrl(stopIndex);
     beginTransition(
       new THREE.Vector3(...stop.pose.pos),
       new THREE.Vector3(...stop.pose.target)
     );
     setHighlight(stop.entryIds);
     renderCard();
+    updatePlayerUI();
   }
 
   /** Cancel an in-flight transition (user grabbed the camera mid-flight). */
@@ -357,7 +528,6 @@ export function createTour(sceneManager) {
     };
     active = true;
     paused = false;
-    setExpanded(false); // T23: every tour run starts compact
     card.style.display = 'block';
     positionCard(); // correct slot from the first visible frame
     goToStop(0);
@@ -368,6 +538,10 @@ export function createTour(sceneManager) {
     if (!active) return false;
     active = false;
     paused = false;
+    narrPending = false;
+    postMs = 0;
+    narrState = 'idle';
+    narration.pause();
     card.style.display = 'none';
     clearHighlight();
     const home = savedState;
@@ -406,14 +580,23 @@ export function createTour(sceneManager) {
   function pause() {
     if (!active) return false;
     paused = true;
+    if (narrState === 'playing') narration.pause(); // 'pause' event -> 'paused'
     renderCard();
+    updatePlayerUI();
     return true;
   }
 
   function resume() {
     if (!active) return false;
     paused = false;
+    if (narrState === 'paused') {
+      const p = narration.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } else if (narrState === 'pending') {
+      tryPlayNarration(); // paused mid-flight: start now that we are resumed
+    }
     renderCard();
+    updatePlayerUI();
     return true;
   }
 
@@ -422,11 +605,20 @@ export function createTour(sceneManager) {
   }
 
   /**
-   * Advance the tour by dt seconds: transitions (ease), then the dwell
-   * timer (auto-advance). A RETURN flight (exit animation) keeps running
-   * even though `active` is already false — it must finish so the camera
-   * lands home and controls re-enable. Returns false when nothing to do.
-   * Pure time-step — the headless self-check drives this with fixed dt.
+   * Advance the tour by dt seconds: transitions (ease), then the
+   * narration-gated advance. A RETURN flight (exit animation) keeps
+   * running even though `active` is already false — it must finish so the
+   * camera lands home and controls re-enable. Returns false when nothing
+   * to do. Pure time-step — the headless self-check drives this with
+   * fixed dt.
+   *
+   * T25 advance rules (after the flight lands):
+   *   - narration 'ended': wait POST_NARRATION_DWELL_MS, then advance
+   *     (last stop: pause, never wrap). The tour moves forward ONLY when
+   *     the narration has completed.
+   *   - narration 'failed': the fallback dwell timer (dwellMs) advances,
+   *     exactly like the pre-T25 behavior, so the tour never stalls.
+   *   - 'pending' / 'playing' / 'paused': no auto-advance at all.
    */
   function update(dt) {
     if (!active && !transition) return false;
@@ -446,11 +638,34 @@ export function createTour(sceneManager) {
         sceneManager.controls.enabled = true;
         sceneManager.controls.update();
         if (wasReturn) return true; // exit animation finished; already inert
+        narrPending = false; // arrived: the narration start is owed no more
+        tryPlayNarration();
       }
       return true;
     }
-    if (!active) return true; // (unreachable today, kept for safety)
-    if (!paused) {
+    if (!active) return true;
+    if (narrPending) {
+      // No flight in progress but the narration never started: an
+      // interrupted transition (drag-cancel) still counts as arriving.
+      narrPending = false;
+      tryPlayNarration();
+    }
+    if (paused) return true;
+    if (narrState === 'ended') {
+      postMs += dt * 1000;
+      if (postMs >= postNarrationDwellMs) {
+        postMs = 0;
+        if (stopIndex < TOUR_STOPS.length - 1) {
+          goToStop(stopIndex + 1);
+        } else {
+          paused = true; // last stop: auto-advance pauses, never wraps
+          renderCard();
+          updatePlayerUI();
+        }
+      }
+      return true;
+    }
+    if (narrState === 'failed') {
       dwellElapsedMs += dt * 1000;
       if (dwellElapsedMs >= dwellMs) {
         dwellElapsedMs = 0;
@@ -459,6 +674,7 @@ export function createTour(sceneManager) {
         } else {
           paused = true; // last stop: auto-advance pauses, never wraps
           renderCard();
+          updatePlayerUI();
         }
       }
     }
@@ -495,10 +711,12 @@ export function createTour(sceneManager) {
     stopIndex: () => stopIndex,
     /** 'top' | 'bottom' — current adaptive card slot (self-check). */
     getCardPlacement: () => cardPlacement,
-    /** T23: compact-card expanded state (self-check / tests). */
-    isExpanded: () => expanded,
     stopCount: TOUR_STOPS.length,
     transitionActive: () => transition !== null,
+    /** T25: 'idle'|'pending'|'playing'|'paused'|'ended'|'failed'. */
+    narrationState: () => narrState,
+    /** T25: the narration media element (self-check drives synthetic events). */
+    audio: narration,
     /** Current camera pose as arrays (self-check assertions). */
     getCameraPose() {
       return {
@@ -517,11 +735,19 @@ export function createTour(sceneManager) {
     // a nested { get(), set() } object — the latter is just a plain object
     // with two methods and never touches the closure variable (T12 bug,
     // caught by the auto-advance self-check).
+    /** FALLBACK dwell (audio 'failed' only). */
     get dwellMs() {
       return dwellMs;
     },
     set dwellMs(v) {
       dwellMs = v;
+    },
+    /** T25: post-narration beat before the next flight. */
+    get postNarrationDwellMs() {
+      return postNarrationDwellMs;
+    },
+    set postNarrationDwellMs(v) {
+      postNarrationDwellMs = v;
     },
     card,
   };

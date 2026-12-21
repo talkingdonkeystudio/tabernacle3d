@@ -535,3 +535,43 @@ all labeled:
    asserts terrain flatness/bounds, field-vs-mesh agreement, scatter
    counts/determinism/keep-out/wind, and the camp tents-on-relief audit.
    New objectData entry: desertScatter (one card for all scatter tiles).
+
+
+## U-26 - Guided tour narration: spoken adaptation, voice, player UI, advance gating (UI choices; the narration text stays faithful to the spec wording)
+T25 (2026-12-21) turned the guided tour into a spoken one. The content
+rule is unchanged and load-bearing: each stop's `narration` (T25) is a
+faithful SPOKEN ADAPTATION of the same `body` text - same claims, same
+explicit/inferred/disputed labels, same scripture references (expanded
+to spoken form, e.g. "Ex 27:9-19" becomes "Exodus chapter 27 verses 9
+through 19"). No new content, no settled-vs-disputed shifts. If `body`
+ever changes, `narration` must change with it and the MP3s must be
+regenerated (SYNC RULE, recorded in src/data/tourContent.js's header).
+The choices below are UI/production choices with no scriptural content:
+
+1. VOICE AND ENGINE. KittenTTS (kitten-tts-nano-0.8, Apache-2.0, runs
+   locally, no API), voice Leo (expr-voice-5-m) at speed 1.0 with the
+   voice's built-in 0.8 prior; 96 kbps mono MP3, generated once at
+   build time (scripts/generate-tour-narration.py) and bundled in
+   public/audio/tour/. The voice choice was the user's. The model is
+   15M parameters: serviceable but audibly synthetic; re-rendering any
+   stop is one command.
+2. CARD CONTENT. The tour card shows ONLY the step counter + title +
+   narration player (play/pause, seek bar, elapsed/total time), per
+   the user's request to remove the text except the title. The body/
+   refs text remains in tourContent.js as the honest source and is
+   still asserted by the self-check; the T23 Details toggle is retired
+   with the text it toggled.
+3. ADVANCE GATING (SCENE CHOICE). A stop advances only after its
+   narration ends, plus a 2.0 s post-narration beat (POST_NARRATION_
+   DWELL_MS) before the next flight begins. The original 12 s dwell
+   timer is retained as the FALLBACK whenever audio is missing or
+   playback is blocked (headless autoplay, strict browser gesture
+   policies), so the tour can never stall. Pause freezes narration and
+   beat; Prev/Next/Exit cancel and re-gate immediately.
+4. SELF-CHECK DETERMINISM. The advance assertions drive the exposed
+   audio element with synthetic media events ('error' -> fallback
+   dwell; 'ended' -> beat gating measured at 20 ms vs 60 ms; 'play' ->
+   frozen while playing; 'ended'+Pause -> beat frozen), because
+   headless has no user gesture and real autoplay there is not
+   guaranteed. Real-audio playback was exercised in the user's
+   preview-server review, not by headless.

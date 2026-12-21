@@ -2646,3 +2646,99 @@ On phones the scene-controls cluster no longer sits over the scene once
 the guided tour starts: it collapses itself at each tour start and
 remains re-openable on demand. Desktop behavior is unchanged.
 
+
+## 2026-12-21 — T25: spoken tour narration (KittenTTS, voice Leo), narration-gated advance, title-only card
+
+### What was asked (user, Slack)
+
+"Convert the text in the guided tour to a narration and then convert to
+speech using kitchentts. Remove the text from the guided tour card
+altogether (except the title) and offer player controls for the
+narration. Ensure that the tour only moves forward when the narration
+is complete." Voice: "Please use Leo for the voice."
+
+### Implementation
+
+- src/data/tourContent.js: every stop gains a `narration` field - a
+  faithful spoken adaptation of the same `body` text (same claims, same
+  explicit/inferred/disputed labels, scripture citations expanded to
+  spoken form, no em-dashes). `body`/`refs` stay in the data as the
+  honest source and for the self-check. SYNC RULE documented in the
+  header: edit `body` -> update `narration` -> re-run the generator.
+- scripts/generate-tour-narration.py (new): extracts the narration
+  scripts straight from tourContent.js via node (single source of
+  truth), synthesizes each with KittenTTS (kitten-tts-nano-0.8, voice
+  Leo = expr-voice-5-m, speed 1.0 with the voice's built-in 0.8 prior),
+  writes WAV via soundfile (24 kHz native), converts to 96 kbps mono
+  MP3 via ffmpeg into public/audio/tour/stop-NN.mp3. Output: 14 clips,
+  13.0 MB, durations 53.0s - 156.2s, total 18m04s of audio.
+- src/ui/tour.js: the card now shows ONLY the step counter + title +
+  a narration player row (play/pause, seek bar, elapsed/total time).
+  Body text, refs line, and the T23 Details toggle are gone from the
+  display. Advance is gated on narration: each stop's clip autoplays on
+  landing (tour start is a user gesture), the next stop flies only
+  after 'ended' + a 2.0 s POST_NARRATION_DWELL_MS beat (SCENE CHOICE).
+  Pause freezes narration + beat; Resume continues. Prev/Next/Exit
+  cancel and re-gate immediately. If audio is missing or playback is
+  blocked, the stop falls back to the original 12 s dwell timer, so
+  the tour can never stall. Audio URLs derive from document.baseURI,
+  so the same build works at any mount point (including the /tabernacle/
+  subpath).
+- src/main.js self-check: stopOrderMatchesSpec now also asserts every
+  stop carries a non-empty narration string. The dwell test drives the
+  exposed audio element with synthetic media events for determinism:
+  (a) 'error' -> fallback dwell path still auto-advances (dwellMs 100,
+  one tick) and dwellDefault still === 12000; (b) 'ended' at stop 2
+  gates the advance - 20 ms of ticks must NOT advance, 60 ms does
+  (stopIndexAfterEnd === 2); (c) 'play' -> 30 s of ticks must not
+  advance (frozenWhilePlaying); (d) 'ended' then Pause -> beat frozen
+  across 30 s. The tour aggregate gate gained tourOut.narrationOk.
+- README: tour description, architecture note (bundled audio +
+  generator script), runtime-claims paragraph, and status sentence
+  updated. No user-visible string in the new narration text carries an
+  em-dash (dash-scan: 0 hits in src/, exit 0).
+
+### Verification (real numbers)
+
+- npm run build green: 49 modules, bundle assets/index-DPdWDBq8.js
+  990.11 kB (gzip 288.59 kB), >500 kB warning pre-existing. dist/audio/
+  tour/ carries all 14 MP3s.
+- verify-object-data.mjs: ALL CHECKS PASSED.
+- dash-scan on C:/Users/asish/tabernacle3d/src: 0 hits, exit 0.
+- Full headless self-check (Edge headless + swiftshader vs vite
+  preview, first attempt, unique user-data-dir): consoleClean true,
+  consoleErrors 0; drawCalls 1191 / triangles 1912362 / sceneChildren
+  15 / 25 valid materials - BIT-IDENTICAL to the T21-T24 baseline
+  (UI-only change, as required). Navigation green; infoPanel 29
+  objects; tour: stopOrderMatchesSpec (incl. narration assertion),
+  autoAdvance.stopIndexAfterTick 1 (fallback path), dwellDefault true,
+  pause.frozen true, narrationAdvance {gatedBeforeBeatEnd true,
+  stopIndexAfterEnd 2}, narrationGate.frozenWhilePlaying true,
+  pauseDuringBeat.frozen true, narrationOk TRUE, walkAllStops.walkOk
+  true (stops 2..13, nextDisabledAtEnd, prevWorks), interrupt green,
+  exit posRestored/targetRestored/highlightGone/cardHidden/
+  savedStateCleared all true, restartOk true, toggles
+  allDefaultsRestored true, finalSceneChildren 15. t13.priorBlocksAll
+  TRUE (tour gate now includes narrationOk). Only the known intended
+  falses (contextLost false = desired; overlay hidden by default;
+  highlight absent in textOnly/closed infoPanel states).
+- Audio sanity: stop-01.mp3 decodes clean (volumedetect mean -18.2 dB,
+  max -0.4 dB - real speech, not silence). All 14 MP3s present with
+  expected durations (see above).
+- User reviewed the narration on the preview server (http://localhost:
+  4173/) and approved push + deploy.
+
+### Caveats
+
+- The self-check advances are driven by synthetic media events on the
+  exposed audio element (deterministic); real-audio playback in a real
+  browser was exercised in the user's preview review, not by headless
+  (headless has no user gesture, so autoplay may be blocked there -
+  the fallback dwell covers that case by design).
+- KittenTTS is a 15M-parameter model: the voice is serviceable but
+  noticeably synthetic. Re-rendering any stop is one command
+  (python scripts/generate-tour-narration.py).
+- The 2.0 s post-narration beat and the 12 s fallback dwell are scene
+  choices (recorded in docs/uncertainties-and-inferences.md, U-26).
+- Nothing was deployed until after this log entry existed; deploy
+  numbers are recorded in the commit body and SERVER-NOTES.md.
