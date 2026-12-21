@@ -4,13 +4,17 @@
 //   * PointerLockControls drives mouse-look while the pointer is locked;
 //     a drag-to-look fallback (no lock needed) serves embedded / headless
 //     contexts. Both write the same yaw/pitch state.
-//   * Movement: WASD + arrows, Shift = sprint. The controller moves the
-//     player in the CAMERA-relative ground plane (flattened view direction),
-//     resolved through the pure axis-separated slide resolver in
-//     collision.js — the player can never cross a solid box.
+//   * Movement: WASD + arrows, Shift = sprint on keyboard; on touch
+//     devices src/ui/touchControls.js writes an analog vector into
+//     this.touch (virtual stick + sprint toggle), folded into the SAME
+//     camera-relative input path in step() (T22). The controller moves
+//     the player in the CAMERA-relative ground plane (flattened view
+//     direction), resolved through the pure axis-separated slide resolver
+//     in collision.js — the player can never cross a solid box.
 //   * Determinism: step(dt) is a pure state update; the self-check drives
 //     it with a fixed dt and scripted key state, so its numbers are
-//     reproducible regardless of frame timing.
+//     reproducible regardless of frame timing. (this.touch defaults to
+//     zero, so the touch path cannot perturb those numbers.)
 //   * Exit: Esc releases the pointer lock (browser behaviour), which
 //     returns to orbit mode; the F key and the on-screen "Exit walk mode"
 //     button do the same programmatically. Enabling/disabling saves and
@@ -60,6 +64,15 @@ export class FirstPersonController {
     this.keys = new Set();
     this.dragging = false;
     this.lastPointer = { x: 0, y: 0 };
+    // pointerId owning the drag-look (multi-touch safe, T22): only this
+    // pointer's moves rotate the view, so a second finger on the virtual
+    // stick (src/ui/touchControls.js) never fights the look finger.
+    this.dragPointerId = null;
+    // Analog touch input (mobile, T22): written by touchControls.js.
+    // x = strafe (+right), y = forward (+stick up), sprint = run toggle.
+    // Defaults zero, so keyboard behavior and the deterministic
+    // self-check numbers are unchanged.
+    this.touch = { x: 0, y: 0, sprint: false };
 
     // Fixed-look helper used by the scripted self-check (yaw in radians).
     this._euler = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -71,6 +84,7 @@ export class FirstPersonController {
     this._onMouseMove = this._handleMouseMove.bind(this);
     this._onPointerDown = this._handlePointerDown.bind(this);
     this._onPointerUp = this._handlePointerUp.bind(this);
+    this._onPointerCancel = this._handlePointerCancel.bind(this);
     this._onLockChange = this._handleLockChange.bind(this);
 
     // Pointer-lock exit via Esc (browser fires unlock automatically):
@@ -96,6 +110,13 @@ export class FirstPersonController {
     this.pitch = 0;
     this.position = { x: SPAWN.x, z: SPAWN.z };
     this.keys.clear();
+    // Touch state resets too (T22): a stale deflected stick or sprint
+    // toggle from a previous walk session must not carry over.
+    this.touch.x = 0;
+    this.touch.y = 0;
+    this.touch.sprint = false;
+    this.dragging = false;
+    this.dragPointerId = null;
     this._applyLook();
 
     // Take the camera out of orbit hands:
@@ -106,6 +127,7 @@ export class FirstPersonController {
     window.addEventListener('keyup', this._onKeyUp);
     // Drag-look fallback listeners (also harmless when locked):
     this.dom.addEventListener('pointerdown', this._onPointerDown);
+    this.dom.addEventListener('pointercancel', this._onPointerCancel);
     window.addEventListener('pointermove', this._onMouseMove);
     window.addEventListener('pointerup', this._onPointerUp);
   }
@@ -121,6 +143,7 @@ export class FirstPersonController {
     window.removeEventListener('keydown', this._onKeyDown);
     window.removeEventListener('keyup', this._onKeyUp);
     this.dom.removeEventListener('pointerdown', this._onPointerDown);
+    this.dom.removeEventListener('pointercancel', this._onPointerCancel);
     window.removeEventListener('pointermove', this._onMouseMove);
     window.removeEventListener('pointerup', this._onPointerUp);
 
@@ -143,8 +166,17 @@ export class FirstPersonController {
   /** Request pointer lock. Returns true when the request was issued. */
   requestLock() {
     if (!this.enabled) return false;
-    this.controls.lock();
-    return true;
+    // Pointer lock does not exist on most touch browsers (iOS Safari has
+    // no pointer lock at all) and can throw in sandboxed frames: fail
+    // soft instead of throwing, so touch devices simply use the
+    // drag-look fallback (T22).
+    if (typeof this.dom.requestPointerLock !== 'function') return false;
+    try {
+      this.controls.lock();
+      return true;
+    } catch (err) {
+      return false;
+    }
   }
 
   _handleLockChange() {
@@ -169,12 +201,20 @@ export class FirstPersonController {
       return;
     }
     if (!this.dragging) return;
+    // Multi-touch (T22): only the pointer that started the drag looks
+    // around. A second finger belongs to the virtual stick (a separate
+    // element), but its moves still bubble to window — filter them out
+    // here so stick + look never fight over lastPointer.
+    if (event.pointerId !== this.dragPointerId) return;
     const dx = event.clientX - this.lastPointer.x;
     const dy = event.clientY - this.lastPointer.y;
     this.lastPointer = { x: event.clientX, y: event.clientY };
-    // Drag-look: yaw opposite the drag (natural "grab the world"):
-    this.yaw -= dx * 0.0032;
-    this.pitch -= dy * 0.0032;
+    // Drag-look: yaw opposite the drag (natural "grab the world").
+    // Touch swipes are shorter than mouse drags on a phone, so touch
+    // pointers get a slightly higher sensitivity (UI choice, T22):
+    const sensitivity = event.pointerType === 'touch' ? 0.0045 : 0.0032;
+    this.yaw -= dx * sensitivity;
+    this.pitch -= dy * sensitivity;
     const lim = Math.PI / 2 - 0.01;
     this.pitch = Math.min(lim, Math.max(-lim, this.pitch));
     this._applyLook();
@@ -182,12 +222,26 @@ export class FirstPersonController {
 
   _handlePointerDown(event) {
     if (!this.enabled) return;
+    // One look finger at a time (T22): a second canvas finger is ignored
+    // until the first lifts (pointerId tracked for multi-touch safety).
+    if (this.dragPointerId !== null) return;
     this.dragging = true;
+    this.dragPointerId = event.pointerId;
     this.lastPointer = { x: event.clientX, y: event.clientY };
   }
 
-  _handlePointerUp() {
+  _handlePointerUp(event) {
+    if (this.dragPointerId === null) return;
+    if (event && event.pointerId !== undefined
+      && event.pointerId !== this.dragPointerId) return;
     this.dragging = false;
+    this.dragPointerId = null;
+  }
+
+  // System gestures can cancel a pointer mid-drag (T22): treat exactly
+  // like a pointer-up so the look state cannot get stuck.
+  _handlePointerCancel(event) {
+    this._handlePointerUp(event);
   }
 
   _applyLook() {
@@ -258,8 +312,15 @@ export class FirstPersonController {
     if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) fwd -= 1;
     if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) strafe += 1;
     if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) strafe -= 1;
+    // Analog touch stick (mobile, T22): folds into the SAME camera-
+    // relative vector as the keys; the normalization below keeps the
+    // combined magnitude at walk speed. Defaults zero, so the keyboard
+    // path (and the deterministic self-check) is bit-identical.
+    fwd += this.touch.y;
+    strafe += this.touch.x;
 
-    const sprinting = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
+    const sprinting = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight')
+      || this.touch.sprint;
     const speed = sprinting ? SPRINT_SPEED_MPS : WALK_SPEED_MPS;
 
     this._moveVec.set(0, 0);

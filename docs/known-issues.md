@@ -143,14 +143,26 @@ stray scene content. Full decomposition would require instrumenting the
 renderer internals; not attempted. Kept open as a diagnostic curiosity,
 downgraded in practical impact.
 
-## KI-12 — No touch controls in walk mode (deferred, spec-optional)
+## KI-12 — No touch controls in walk mode (RESOLVED 2026-12-21, T22)
 Spec line 701 asks for touch controls "if practical". T10 shipped
-keyboard + mouse only: WASD/arrows + Shift sprint, pointer-lock or
-drag-to-look. Rationale: a virtual joystick + look-pad is a substantial
-UX component with no scriptable headless verification path, and the
-spec marks it optional. Mitigations shipped: drag-to-look works without
-pointer lock, and the walk-mode button is a plain clickable element.
-Revisit if T13's polish pass has room; do not claim touch support.
+keyboard + mouse only (WASD/arrows + Shift sprint, pointer-lock or
+drag-to-look). T22 resolved it: phone viewports get a virtual movement
+stick + RUN sprint toggle (src/ui/touchControls.js) folded into the
+existing first-person input path, pointerId-aware drag-to-look (a stick
+finger never fights the look finger; pointercancel ends a drag), and a
+guarded requestPointerLock (iOS Safari has none). Walk-mode object
+selection on touch is tap-at-point. Panel layouts were made phone-safe
+in the same task: scene controls collapsed by default on phone
+viewports, info panel becomes a bottom sheet above the object list,
+tour card capped + scrollable (see docs/implementation-log.md,
+2026-12-21 entry). VERIFIED under CDP device emulation (portrait
+390x844 and landscape 844x390, touch, synthetic pointer events):
+stick movement matches the configured speeds exactly, look filter
+holds under simulated multi-touch, all panel caps measured. CAVEAT:
+NOT verified on real hardware — real finger multi-touch semantics, iOS
+Safari specifics, and device frame rate remain untested; a human pass
+on a physical phone is recommended before treating touch support as
+field-proven.
 
 ## KI-13 — Dead META id `tentMiddleBar` + part-id accounting
 tent.js's META table DEFINES `tentMiddleBar` (Ex 26:28; 36:33 middle

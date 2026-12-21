@@ -24,6 +24,10 @@ import { WALK_SPEED_MPS, PLAYER_RADIUS_M, EYE_HEIGHT_M } from './scene/collision
 import { createInfoPanel } from './ui/infoPanel.js';
 import { createTour } from './ui/tour.js';
 import { createSceneControls } from './ui/sceneControls.js';
+// T22: mobile support — shared responsive/touch detection + the virtual
+// walk-mode stick shown on coarse-pointer devices.
+import { isTouchPrimary } from './ui/viewport.js';
+import { createTouchControls } from './ui/touchControls.js';
 import { TOUR_STOPS, TOUR_SPEC_TITLES } from './data/tourContent.js';
 import { getObjectByPartId, getObjectById } from './data/objectData.js';
 // T20: desert floor — terrain relief + ground scatter (self-check probes).
@@ -101,7 +105,13 @@ hud.style.cssText = [
 ].join(';');
 // Navigation keys only — the walk-mode movement keys (WASD/arrows, Shift)
 // live in fp-help, which appears when walk mode is active.
-hud.innerHTML = `
+// T22: touch-primary devices get gesture hints instead of key hints
+// (they have no keyboard); the walk-mode stick has its own caption in
+// src/ui/touchControls.js.
+const TOUCH_UI = isTouchPrimary();
+hud.innerHTML = TOUCH_UI
+  ? 'Drag: orbit &nbsp;·&nbsp; Pinch: zoom &nbsp;·&nbsp; Tap: object info'
+  : `
   Drag: orbit &nbsp;·&nbsp; Wheel: zoom &nbsp;·&nbsp; Right-drag: pan<br/>
   V: walk mode &nbsp;·&nbsp; F: exit walk mode<br/>
   Esc: close panel / exit tour
@@ -152,6 +162,15 @@ fpHelp.innerHTML = `
 `;
 document.body.appendChild(fpHelp);
 
+// T22: mobile walk controls — virtual stick + sprint toggle, created only
+// on coarse-pointer devices and shown only while walk mode is active
+// (setWalkUI below). Look-around on touch is the controller's existing
+// drag-look (pointerId-aware); taps select objects (infoPanel.js).
+const touchControls = TOUCH_UI
+  ? createTouchControls(sceneManager.firstPerson)
+  : null;
+window.__touchControls = touchControls; // debug/verification handle
+
 // UI sync. Wrapping the instance methods (instead of wiring each caller)
 // keeps every state change in sync — including the Esc/pointer-unlock path,
 // whose hook calls this.exitFirstPerson() and so resolves the wrapper at
@@ -159,8 +178,15 @@ document.body.appendChild(fpHelp);
 const _enterFP = sceneManager.enterFirstPerson.bind(sceneManager);
 const _exitFP = sceneManager.exitFirstPerson.bind(sceneManager);
 function setWalkUI(active) {
-  fpHelp.style.display = active ? 'block' : 'none';
-  walkBtn.textContent = active ? 'Exit walk mode (F)' : 'Enter walk mode (V)';
+  // T22: fp-help is the KEYBOARD help card; touch devices get the stick
+  // caption instead (and the card's bottom-left slot belongs to the
+  // stick), so it never shows on coarse-pointer devices.
+  fpHelp.style.display = active && !TOUCH_UI ? 'block' : 'none';
+  // T22: no key hints on touch devices (no keyboard to hint at).
+  walkBtn.textContent = active
+    ? (TOUCH_UI ? 'Exit walk mode' : 'Exit walk mode (F)')
+    : (TOUCH_UI ? 'Enter walk mode' : 'Enter walk mode (V)');
+  if (touchControls) touchControls.setVisible(active);
 }
 sceneManager.enterFirstPerson = () => {
   const changed = _enterFP();
@@ -192,7 +218,11 @@ window.addEventListener('keydown', (event) => {
 // Click-to-capture mouse-look while walking (enable() deliberately does not
 // auto-lock). PointerLockControls' own pointer handling coexists: the
 // drag-look fallback no-ops while the pointer is locked.
+// T22: skipped on touch-primary devices — there is no pointer lock to
+// capture (iOS Safari has none); taps are handled by infoPanel.js and
+// look-around is drag-based.
 sceneManager.renderer.domElement.addEventListener('click', () => {
+  if (TOUCH_UI) return;
   const fp = sceneManager.firstPerson;
   if (sceneManager.isFirstPerson() && fp.enabled && !fp.controls.isLocked) {
     fp.requestLock();

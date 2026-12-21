@@ -2391,3 +2391,123 @@ assembly. Live on the dev server (http://localhost:5173/), self-check
 green, docs (U-7, U-21, this log, task-tracker T21) synced. Scene: 15
 direct children, 1191 draw calls, ~1.91M triangles, 25 catalog
 materials, 29 info entries.
+
+## 2026-12-21 — Mobile support: phone layouts + touch walk controls (T22) (VERIFIED)
+
+### Scope
+KI-12 (no touch controls) resolved. Two user-facing problems addressed:
+(1) panels covering the 3D view on phones, (2) walk mode unusable on a
+phone (no keyboard, and iOS Safari has no pointer lock at all). No
+scriptural content changed; every new choice below is a UI choice.
+
+### What shipped
+- src/ui/viewport.js (new): shared device detection.
+  `isTouchPrimary()` = matchMedia '(pointer: coarse)', queried live.
+  `isNarrowViewport()` = width <= 700 px. `isPhoneViewport()` = narrow
+  OR (coarse pointer AND height <= 500 px) so landscape phones (844x390)
+  get the phone caps too. Touch-primary vs narrow are kept orthogonal:
+  a touchscreen laptop with a mouse keeps the desktop scheme.
+  Breakpoints (700 px / 500 px) are UI choices for common phone sizes.
+- src/ui/touchControls.js (new): virtual movement stick (bottom-left,
+  116 px, 34 px throw radius, dead zone included) + a RUN sprint toggle
+  (tap to latch) writing into `fp.touch {x, y, sprint}`. Geometry,
+  dead zone, stick vs look-finger split, and sensitivities are UI
+  choices, not scriptural claims.
+- firstPerson.js: the stick folds into the EXISTING keyboard input path
+  in step() (fwd/strafe), so collision, the axis-separated slide
+  resolver, and the deterministic self-check numbers are untouched.
+  Drag-to-look is pointerId-aware (a second finger on the stick never
+  fights the look finger), pointercancel ends a drag (system gestures
+  cannot stick it), requestPointerLock is guarded (absent on iOS
+  Safari), touch look sensitivity 0.0045 vs mouse 0.0032 (UI choice).
+- main.js: TOUCH_UI branch. HUD hint becomes 'Drag: orbit · Pinch:
+  zoom · Tap: object info'. Walk button drops the (V)/(F) key hints on
+  touch. fp-help (keyboard card) never shows on touch; the stick
+  caption replaces it. Click-to-capture-pointer is skipped on touch.
+- infoPanel.js: on phone viewports the panel becomes a full-width
+  bottom SHEET stacked above the object list (capped at min(42vh,
+  space above the list), min 140 px, scrollable); list buttons capped
+  at 32vh with bigger tap targets. Walk-mode object selection on touch:
+  a tap selects at the tap point (no pointer lock to capture); desktop
+  keeps 'unlocked click = pointer-capture only'.
+- sceneControls.js: cluster COLLAPSED by default on phone viewports so
+  it never covers the scene on first load; when opened, capped at 52vh
+  + scrollable; tap rows and checkboxes enlarged.
+- tour.js: card capped at 42vh + scrollable on phone viewports;
+  .tour-btn tap targets enlarged.
+- index.html: viewport meta gains viewport-fit=cover; buttons/summary
+  get touch-action: manipulation (no double-tap zoom delay) and no
+  tap highlight.
+- Box-sizing fix found during verification: scene-controls root and
+  tour card used width/max-width caps with content-box sizing, so
+  padding+border pushed them past the viewport cap (tour card measured
+  396 px on a 390 px screen). Both switched to border-box; the caps are
+  now the total box. Desktop tour card is exactly min(560, vw-24) wide
+  (was 30 px wider).
+
+### Verification (2026-12-21)
+- npm run build green (49 modules, 974 kB bundle; the >500 kB chunk
+  warning is the pre-existing single-chunk pattern).
+- verify-object-data.mjs ALL CHECKS PASSED (no data touched).
+- dash-scan on src/: the 77 flagged string em-dashes are ALL in 9
+  pre-existing files untouched by this work (objectData 45,
+  holyPlaceFurnishings 12, mostHolyPlace 8, tourContent 6,
+  courtFurnishings 2, materials 1, fireCommon 1, groundScatter 1,
+  veilAndScreen 1); zero in the new/modified files. Left as-is
+  (out of scope, committed content).
+- FULL headless self-check (Edge headless + SwiftShader, first attempt,
+  final bundle): consoleClean 0 errors, sceneChildren 15, drawCalls
+  1191, triangles 1,912,362, materials 25 catalogValid, navigation
+  routeCompleted + all booleans true, exit posRestored, t13
+  priorBlocksAll/allDiagnosticsMatch/explicitDimsAll/orientationAll/
+  placementAll/responsiveAll true, infoPanel stateRestored. Desktop
+  numbers bit-identical to the T21 baseline: the touch input path is
+  inert without touch input.
+- Browser-harness device emulation (390x844 @3x, touch, coarse
+  pointer) on the built bundle:
+  * boot: HUD touch hint, scene controls collapsed, walk button
+    'Enter walk mode' (no key hints), stick created.
+  * walk cycle: stick + caption + RUN visible in walk mode, hidden on
+    exit; fp-help never shown.
+  * stick: pointerdown+move up -> fp.touch {x:0, y:1}; 30 steps of
+    1/60 s moved the player 0.700 m west (exactly 1.4 m/s x 0.5 s);
+    RUN latched sprint -> 1.400 m in the same time (2.8 m/s);
+    pointerup zeroed the stick.
+  * drag-look: 50 px horizontal swipe rotated yaw +0.225 rad
+    (= 50 x 0.0045); a second pointer's moves never rotated the view;
+    the stick finger moving during a look drag never rotated the view;
+    pointerup ended the drag.
+  * tap-to-select in walk mode opened the gateScreen card; sheet
+    geometry: left/right 12 px, width 366 px, maxHeight 354 px (42vh),
+    stacked above the list; list expansion capped buttons at 270 px
+    (32vh) scrollable; panel re-stacked above the expanded list and
+    stayed on screen.
+  * scene controls opened: content capped 439 px (52vh) scrollable,
+    17 px checkboxes, 3 px tap-row padding.
+  * tour card: capped 354 px (42vh) scrollable, 366 px wide, fits.
+- Landscape phone (844x390 @3x, touch): scene controls collapsed by
+  default, capped 203 px (52vh) scrollable, bottom edge 311 <= 390;
+  tour card capped 164 px (42vh) and fits; stick + caption fit the
+  390 px height. (First pass FAILED here: the width-only breakpoint
+  classified 844 px as desktop, leaving the cluster uncapped and
+  overflowing; fixed with isPhoneViewport().)
+- Desktop regression (emulation cleared, 754 px window): keyboard HUD,
+  scene controls open by default, 'Enter walk mode (V)', no stick
+  created, tour card exactly 560 px. Unchanged.
+- CAVEAT, recorded honestly: all touch evidence is SYNTHETIC pointer
+  events under CDP device emulation (pointerType 'touch'). The render
+  loop is RAF-driven and the harness tab is hidden (RAF throttled), so
+  movement was driven by calling fp.step() directly (the same pure
+  update the loop calls); DOM geometry and input wiring were exercised
+  for real. NOT verified on real hardware: real finger multi-touch
+  semantics, momentum/overscroll behaviors, iOS Safari specifics
+  (pointer lock absence is handled by a guard, but untested on device),
+  and real-device frame rate. A human pass on a physical phone is
+  recommended before calling T22 fully closed in the field.
+
+### Current state
+Mobile support shipped and verified under emulation. Panels no longer
+cover the scene on phones (collapsed controls, sheet panel, capped
+tour card); walk mode works with a virtual stick + drag-look + sprint
+toggle. Desktop behavior unchanged (self-check bit-identical). KI-12
+resolved in known-issues.md with the hardware caveat recorded.

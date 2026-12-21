@@ -2,12 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Tabernacle of Moses: 3D Reconstruction</title>
     <style>
       html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0b0e14; }
       #app { position: fixed; inset: 0; }
       canvas { display: block; }
+      /* T22 (mobile): buttons/summary must not trigger double-tap zoom or
+         the 300ms click delay on touch; the canvas itself is handled by
+         OrbitControls (touch-action: none) and the walk controller. */
+      button, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     </style>
   </head>
   <body>

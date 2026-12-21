@@ -79,6 +79,11 @@ export function createTour(sceneManager) {
     'background:rgba(11,14,20,0.92)',
     'border:1px solid rgba(232,226,212,0.35)', 'border-radius:10px',
     'padding:12px 14px',
+    // T22: border-box so the width cap (viewport minus the 12px margins)
+    // is the TOTAL box; content-box made the card 30px wider than the
+    // viewport on phones (396px on a 390px screen, overflowing both
+    // edges). Desktop: the card is now exactly min(560, vw-24) wide.
+    'box-sizing:border-box',
   ].join(';');
 
   const counterEl = document.createElement('div');
@@ -92,27 +97,49 @@ export function createTour(sceneManager) {
   const buttonsEl = document.createElement('div');
   buttonsEl.style.cssText = 'display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;';
 
-  const btnCss =
-    'font:12.5px system-ui, sans-serif; color:#e8e2d4;' +
-    'background:rgba(232,226,212,0.1); border:1px solid rgba(232,226,212,0.35);' +
-    'border-radius:6px; padding:5px 12px; cursor:pointer;';
-
+  // T22: button styles live in the #tour-card-styles block below (not
+  // inline) so the phone breakpoint can grow the tap targets; inline
+  // styles would win over a media query.
   const prevBtn = document.createElement('button');
   prevBtn.type = 'button';
+  prevBtn.className = 'tour-btn';
   prevBtn.textContent = '← Previous';
-  prevBtn.style.cssText = btnCss;
   const pauseBtn = document.createElement('button');
   pauseBtn.type = 'button';
+  pauseBtn.className = 'tour-btn';
   pauseBtn.textContent = 'Pause';
-  pauseBtn.style.cssText = btnCss;
   const nextBtn = document.createElement('button');
   nextBtn.type = 'button';
+  nextBtn.className = 'tour-btn';
   nextBtn.textContent = 'Next →';
-  nextBtn.style.cssText = btnCss;
   const exitBtn = document.createElement('button');
   exitBtn.type = 'button';
+  exitBtn.className = 'tour-btn tour-exit';
   exitBtn.textContent = 'Exit tour';
-  exitBtn.style.cssText = btnCss + ' margin-left:auto;';
+
+  const cardStyles = document.createElement('style');
+  cardStyles.id = 'tour-card-styles';
+  cardStyles.textContent = `
+    #tour-card .tour-btn {
+      font: 12.5px system-ui, sans-serif; color: #e8e2d4;
+      background: rgba(232, 226, 212, 0.1);
+      border: 1px solid rgba(232, 226, 212, 0.35);
+      border-radius: 6px; padding: 5px 12px; cursor: pointer;
+    }
+    #tour-card .tour-btn:disabled { opacity: 0.45; cursor: default; }
+    #tour-card .tour-exit { margin-left: auto; }
+    /* Phone viewport (narrow or short+touch, mirrors isPhoneViewport()):
+       cap the card so long narration scrolls instead of covering the
+       scene; bigger tap targets on the controls. */
+    @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+      #tour-card { max-height: 42vh; overflow-y: auto; }
+      #tour-card .tour-btn {
+        padding: 9px 15px; font-size: 13px; min-height: 38px;
+        box-sizing: border-box;
+      }
+    }
+  `;
+  document.head.appendChild(cardStyles);
 
   buttonsEl.appendChild(prevBtn);
   buttonsEl.appendChild(pauseBtn);

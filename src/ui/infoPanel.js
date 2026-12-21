@@ -38,6 +38,8 @@ import {
   getObjectById,
   getObjectByPartId,
 } from '../data/objectData.js';
+// T22: mobile layout + touch rules (shared helpers).
+import { isNarrowViewport, isTouchPrimary } from './viewport.js';
 
 const HIGHLIGHT_COLOR = 0xe8c87a; // warm gold — decorative only
 const HIGHLIGHT_NAME = 'infoPanelHighlight';
@@ -132,6 +134,14 @@ export function createInfoPanel(sceneManager) {
     #object-list button:hover, #object-list button:focus {
       background: rgba(232, 226, 212, 0.18);
     }
+    /* Phone viewport (narrow or short+touch, mirrors isPhoneViewport()):
+       larger tap targets on the object list; the panel and list keep
+       their corners, positionPanel()/syncListToPanel() apply the sheet
+       geometry in JS. */
+    @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+      #object-list button { padding: 8px 10px; font-size: 12.5px; }
+      #object-list summary { padding: 2px 0; }
+    }
   `;
   document.head.appendChild(style);
 
@@ -212,6 +222,31 @@ export function createInfoPanel(sceneManager) {
   let placementMode = 'beside';
   function positionPanel() {
     const listRect = listWrap.getBoundingClientRect();
+
+    if (isNarrowViewport()) {
+      // Phone (T22): full-width bottom SHEET stacked above the object
+      // list, height-capped so the 3D view keeps most of the screen.
+      // The list stays reachable beneath it; UI choice, no scriptural
+      // content — recorded in docs/implementation-log.md.
+      placementMode = 'sheet';
+      panel.style.top = 'auto';
+      panel.style.left = '12px';
+      panel.style.right = '12px';
+      panel.style.width = 'auto';
+      panel.style.bottom =
+        `${window.innerHeight - listRect.top + PANEL_GAP_PX}px`;
+      panel.style.maxHeight =
+        `${Math.max(140, Math.min(
+          Math.round(window.innerHeight * 0.42),
+          listRect.top - PANEL_GAP_PX * 2
+        ))}px`;
+      return;
+    }
+
+    // Desktop-ish: clear any sheet-mode remnants (phone -> wide resize),
+    // then beside-or-above as before.
+    panel.style.left = '';
+    panel.style.width = '';
     const panelW = Math.min(360, window.innerWidth - 24);
     if (listRect.left >= panelW + PANEL_GAP_PX * 2) {
       // Beside the list: right edge PANEL_GAP_PX left of the list's left.
@@ -277,6 +312,17 @@ export function createInfoPanel(sceneManager) {
 
   function syncListToPanel() {
     if (!listDetails.open) return resetListSizing();
+    // Phone (T22): the list is an independent scrollable sheet; no height
+    // matching against the panel (in sheet mode the panel stacks ABOVE
+    // the list and is capped separately in positionPanel). The buttons
+    // area gets a simple viewport cap instead of the measured match.
+    if (isNarrowViewport()) {
+      listWrap.style.height = '';
+      listWrap.style.boxSizing = '';
+      listWrap.style.overflow = '';
+      buttons.style.maxHeight = '32vh';
+      return;
+    }
     // Beside: match the panel's RENDERED height while it is open (exact —
     // the placement is bottom-aligned and does not depend on the list's
     // height). Above: the panel's cap is derived from the list's top, so
@@ -506,10 +552,15 @@ export function createInfoPanel(sceneManager) {
 
     if (sceneManager.isFirstPerson()) {
       const fp = sceneManager.firstPerson;
-      // Unlocked walk-mode click = pointer capture only (main.js owns that
-      // path); selection happens via the crosshair while locked.
-      if (fp && fp.enabled && fp.controls && !fp.controls.isLocked) return;
-      const hit = pick();
+      const locked = !!(fp && fp.enabled && fp.controls
+        && fp.controls.isLocked);
+      // Desktop: an unlocked walk-mode click belongs to the pointer-
+      // capture path (main.js owns that); selection happens via the
+      // crosshair while locked. Touch devices have no pointer lock, so
+      // taps select directly at the tap point, like orbit mode (T22 —
+      // the drag threshold above already filters look-drags).
+      if (!locked && !isTouchPrimary()) return;
+      const hit = locked ? pick() : pick(event.clientX, event.clientY);
       if (hit) openEntry(hit.entry, hit.part);
       else if (isOpen()) close();
       return;

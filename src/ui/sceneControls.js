@@ -21,7 +21,13 @@
 // list + info panel (bottom-right; the info panel opens NEXT TO the list),
 // tour card (bottom-centre, or top-left below the HUD while the camera is
 // inside the tent) and fp-help (bottom-left, walk mode only).
+// T22 (mobile): COLLAPSED by default on phone viewports (narrow portrait
+// <= 700 px, or short landscape with a touch pointer) so the cluster
+// never covers the scene on first load; when opened it is height-capped +
+// scrollable; tap rows and checkboxes get bigger.
 // ============================================================================
+
+import { isPhoneViewport } from './viewport.js';
 
 // Layer keys exactly as SceneManager.setCoveringLayerVisible expects them,
 // in stack order (innermost → outermost, transport-order scene choice).
@@ -45,10 +51,19 @@ export function createSceneControls(sceneManager, { onStartTour, onStartVR } = {
     'background:rgba(11,14,20,0.85)',
     'border:1px solid rgba(232,226,212,0.25)', 'border-radius:8px',
     'padding:8px 12px', 'max-width:min(420px, calc(100vw - 24px))',
+    // T22: border-box so the max-width cap (viewport minus the 12px
+    // margins) is the TOTAL box; content-box let padding+border push the
+    // panel wider than the cap on phones (measured 378px on a 390px
+    // viewport, overflowing the left margin).
+    'box-sizing:border-box',
   ].join(';');
 
   const details = document.createElement('details');
-  details.open = true;
+  // T22: open on desktop; COLLAPSED on phone viewports (narrow portrait,
+  // or short landscape with a touch pointer) so the cluster (buttons +
+  // 10 toggles) never covers the scene on first load. The user opens it
+  // deliberately; the cap below keeps it scrollable.
+  details.open = !isPhoneViewport();
   const summary = document.createElement('summary');
   summary.textContent = 'Scene controls';
   summary.style.cssText = 'cursor:pointer;';
@@ -62,12 +77,9 @@ export function createSceneControls(sceneManager, { onStartTour, onStartVR } = {
   tourBtn.type = 'button';
   tourBtn.id = 'tour-start-btn';
   tourBtn.textContent = 'Start guided tour (14 stops)';
-  tourBtn.style.cssText = [
-    'font:12.5px system-ui, sans-serif', 'color:#e8e2d4',
-    'background:rgba(122,184,232,0.18)',
-    'border:1px solid rgba(122,184,232,0.5)', 'border-radius:6px',
-    'padding:5px 10px', 'cursor:pointer', 'margin-bottom:4px',
-  ].join(';');
+  // Styling lives in the #tabernacle-ui-styles block below (T22): the
+  // phone breakpoint must be able to grow the tap target, and inline
+  // styles would win over a media query.
   tourBtn.addEventListener('click', () => {
     if (onStartTour) onStartTour();
   });
@@ -80,12 +92,6 @@ export function createSceneControls(sceneManager, { onStartTour, onStartVR } = {
   vrBtn.type = 'button';
   vrBtn.id = 'vr-start-btn';
   vrBtn.textContent = 'Enter VR';
-  vrBtn.style.cssText = [
-    'font:12.5px system-ui, sans-serif', 'color:#e8e2d4',
-    'background:rgba(88,200,184,0.16)',
-    'border:1px solid rgba(88,200,184,0.5)', 'border-radius:6px',
-    'padding:5px 10px', 'cursor:pointer', 'margin-bottom:4px',
-  ].join(';');
   if (onStartVR) {
     vrBtn.addEventListener('click', () => onStartVR());
   } else {
@@ -204,6 +210,47 @@ export function createSceneControls(sceneManager, { onStartTour, onStartVR } = {
 
   details.appendChild(panelEl);
   root.appendChild(details);
+
+  // T22: stylesheet for this cluster. Base styles for the tour/VR buttons
+  // live here (not inline) so the phone breakpoint can grow their tap
+  // targets; the narrow rules cap the open panel (scrollable) and enlarge
+  // rows/checkboxes. The root's own inline styles are untouched.
+  const narrowStyles = document.createElement('style');
+  narrowStyles.id = 'tabernacle-ui-styles';
+  narrowStyles.textContent = `
+    #tour-start-btn, #vr-start-btn {
+      font: 12.5px system-ui, sans-serif; color: #e8e2d4;
+      border-radius: 6px; padding: 5px 10px; cursor: pointer;
+      margin-bottom: 4px;
+    }
+    #tour-start-btn {
+      background: rgba(122, 184, 232, 0.18);
+      border: 1px solid rgba(122, 184, 232, 0.5);
+    }
+    #vr-start-btn {
+      background: rgba(88, 200, 184, 0.16);
+      border: 1px solid rgba(88, 200, 184, 0.5);
+    }
+    #vr-start-btn:disabled { opacity: 0.5; cursor: default; }
+    /* Phone viewport: narrow (portrait) or short + touch (landscape).
+       Mirrors isPhoneViewport() in src/ui/viewport.js. */
+    @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+      #scene-controls summary { padding: 5px 0; }
+      #scene-controls details[open] > div {
+        max-height: 52vh; overflow-y: auto;
+      }
+      #scene-controls label { padding: 3px 0; }
+      #scene-controls input[type="checkbox"] {
+        width: 17px; height: 17px; flex: 0 0 auto;
+      }
+      #tour-start-btn, #vr-start-btn {
+        padding: 9px 12px; font-size: 13px; min-height: 38px;
+        box-sizing: border-box;
+      }
+    }
+  `;
+  document.head.appendChild(narrowStyles);
+
   document.body.appendChild(root);
 
   return {

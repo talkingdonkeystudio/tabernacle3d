@@ -79,6 +79,12 @@ tabernacle 30 × 10, altar 5 × 5 × 3, and so on — all audited in
   Escape to release. Fabric partitions (gate screen, door screen, veil)
   are walk-through by design (D-14); pillars, boards, and furniture are
   solid.
+- **On a phone (T22):** walk mode gets a virtual movement stick
+  (bottom-left) with a RUN sprint toggle, and drag-anywhere-to-look;
+  tap an object to open its card. Panels adapt: the scene-controls
+  cluster starts collapsed, the info panel becomes a bottom sheet above
+  the object list, and the tour card is capped and scrollable. Verified
+  under device emulation, not yet on real hardware (KI-12).
 - **Guided tour:** a 14-stop narrated tour in the order given by the
   spec (§3.5), from the court's orientation to the ark — smooth camera
   flights, per-stop highlighting, concise narration with references, and
@@ -128,11 +134,14 @@ src/
   scene/fire*.js          raymarched fire chain (volume, particles,
                           smoke, embers) + the altar fire rig (T19)
   scene/arkGlow.js        mercy-seat blood + glow surface effects (T16)
-  scene/firstPerson.js    walk controller (pointer lock / drag-look)
+  scene/firstPerson.js    walk controller (pointer lock / drag-look /
+                          touch stick input)
   scene/collision.js      deterministic circle-vs-AABB slide resolver
   data/objectData.js      29-entry object catalog (refs, certainty,
                           verbatim per-part notes) + part-id lookups
   data/tourContent.js     the 14 tour stops (narration, refs, poses)
+  ui/viewport.js          phone/touch viewport detection (T22)
+  ui/touchControls.js     virtual movement stick + sprint toggle (T22)
   ui/infoPanel.js         click-to-inspect panel + object list
   ui/tour.js              tour controller + card UI
   ui/sceneControls.js     toggle cluster UI
@@ -154,7 +163,8 @@ docs/implementation-log.md.
 
 - Node.js 18+ (Vite 5)
 - npm
-- A WebGL2-capable browser (any current desktop browser)
+- A WebGL2-capable browser (any current desktop browser; phone browsers
+  supported since T22 — touch walk controls + phone layouts)
 
 ## Launch
 
@@ -204,23 +214,24 @@ Used for docs/screenshots/t13-*.png.
 ## Status
 
 T00–T13 (the original build: source extraction through the final
-validation/handoff sweep) and T15–T21 are VERIFIED. T14 (VR mode) is
+validation/handoff sweep) and T15–T22 are VERIFIED. T14 (VR mode) is
 IMPLEMENTED pending real-hardware verification (docs/vr-compatibility.md).
 T15 added the tribal camps; T16–T21 are the realistic-reconstruction
 pass (ark, veil weave, lampstand, altars + fire, desert floor, ark
-orientation — credited below). Build green; the latest headless run
-shows 1191 draw calls / 1,912,362 triangles / 15 scene children / 25
-valid materials / 29 info entries, with every validation block true
-(only the intended falses). Open items (manual interaction feel, touch
-controls KI-12, the KI-11 renderer-stat curiosity, VR hardware
-verification) are listed honestly in docs/known-issues.md and
-docs/task-tracker.md.
+orientation — credited below); T22 added mobile support (phone panel
+layouts + touch walk controls, KI-12 resolved — verified under device
+emulation, real-phone pass recommended). Build green; the latest
+headless run shows 1191 draw calls / 1,912,362 triangles / 15 scene
+children / 25 valid materials / 29 info entries, with every validation
+block true (only the intended falses). Open items (manual interaction
+feel, the KI-11 renderer-stat curiosity, VR hardware verification) are
+listed honestly in docs/known-issues.md and docs/task-tracker.md.
 
 ## Documentation map
 
 | File | Purpose |
 |---|---|
-| `docs/task-tracker.md` | Task statuses T00–T21 + per-task notes |
+| `docs/task-tracker.md` | Task statuses T00–T22 + per-task notes |
 | `docs/implementation-log.md` | Session-by-session build record |
 | `docs/validation-report.md` | **Final T13 validation/handoff report** |
 | `docs/biblical-specification.md` | Dimension/placement audit vs Scripture |
